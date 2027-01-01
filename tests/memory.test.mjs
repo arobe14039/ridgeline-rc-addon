@@ -20,3 +20,8 @@ test('what another course still uses stays',()=>{
  free([course(a,shared,shared)],[course(b,shared,null)],gl)
  assert.deepEqual(gone,[a])
 })
+test('a shape for near by that was let go already does not stop the rest',()=>{
+ const gone=[],map=picture(gone),scene=course(map,null,null);scene.userData.far=[{shapes:[null,new T.BufferGeometry()]}]
+ free([scene],[],gl)
+ assert.deepEqual(gone,[map])
+})

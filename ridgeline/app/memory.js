@@ -14,8 +14,8 @@ function gather(roots,used){
  for(const root of roots)root?.traverse(o=>{
    for(const t of [o.background,o.environment,(o.userData.studio??o.userData.lit)?.pano])if(t?.isTexture)held.textures.add(t)
    if(o.geometry)held.geometries.add(o.geometry)
-   // Versions of it for other distances, see distance.js.
-   for(const {shapes} of o.userData.far??[])for(const g of shapes)held.geometries.add(g)
+   // Versions of it for other distances, see distance.js. One that was let go is empty.
+   for(const {shapes} of o.userData.far??[])for(const g of shapes)if(g)held.geometries.add(g)
    for(const list of [o.material,o.customDepthMaterial,o.customDistanceMaterial])for(const m of parts(list)){
      if(held.materials.has(m))continue
      held.materials.add(m)

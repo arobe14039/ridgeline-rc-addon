@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.282.0
+
+**Time trials and offroad trials together**
+
+- Start a time trial or an offroad trial with others in the room, and they are invited. Join or decline within 20 seconds, as for the small games.
+- Three, two, one, go: everybody starts at the same moment on the same course. The best time wins, each fault adds five seconds, and the clock keeps running if you start again.
+- Once the first has arrived, the others have 90 seconds left. If nobody joins, you drive alone as before.
+- Changing from the Kitchen to another course no longer hangs on the loading screen.
+
 ## 1.281.0
 
 **The pantry behind the red door**

@@ -240,7 +240,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
        say(gap(delta),delta<0?'good':'bad',2.5)
      }else idle()
    }else if(news==='finish'){
-     told()
+     told(event,lap.finished)
      const {finished}=lap,old=best
      let tell=old&&event.offroad?'Your best stays '+clock(old.time):''
      const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring||event.once,first=once?'First run ':'First lap '

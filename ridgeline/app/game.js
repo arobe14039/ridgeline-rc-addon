@@ -788,7 +788,7 @@ const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
 },podium(){setTimeout(()=>{if(!arrival&&!race)account.invite('board')},1800)}})
 const trials=createTrials({storage,times,dt:STEP,applause:createApplause({sound,pulse:rumble.pulse,ground:(x,z,y)=>terrainHeight(x,z,y)}),
- finished:()=>specials.add('trial',1),
+ finished:(event,{faults=0})=>{specials.add('trial',1);games.ran(event.id,faults)},
  pose:(rig,p,q,...rest)=>rig.fly?rig.fly(p,q,1,1/60):pose(rig,p,q,...rest),
  build:(scene,id,settings)=>makeRig(scene,tune(ghostRig(id),settings)),
  fit:(rig,id,settings)=>{if(!rig.fly){fitVehicle(rig,tune(ghostRig(id),settings));fitKit(rig)}},
@@ -813,6 +813,8 @@ function startTrial(event=trials.event){
  debris?.reset()
  trials.begin(event,sim)
 }
+// From the menu or a start line: with others in the room, it is offered to them first.
+const enter=event=>{if(!games.together(event.id))startTrial(event)}
 const earned=event=>{const best=trials.best(event.id,sim.model.id);return best&&medalOf(event,best)}
 const eventName=event=>event.name+(event.offroad||event.ring?'':' time trial')
 const challenge=createChallenge(),pins=createPins(new V()),driverTags=createDrivers(new V())
@@ -891,7 +893,7 @@ function openCourse(){
  trials.roam(course,scene,terrainHeight)
  treasure.open(course,scene,terrainHeight)
  challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
-   accept:()=>startTrial(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
+   accept:()=>enter(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
    board:()=>times.board(event.id),
    detail:rows=>[event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
  // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
@@ -1709,7 +1711,7 @@ function drivePane(pane){
    const best=trials.best(event.id,sim.model.id),[top]=times.board(event.id)
    return (event.grade?event.grade+', ':'')+(best?(event.offroad?medalOf(event,best)+', ':'')+'best '+clock(best.time):trials.outdated(event.id,sim.model.id)?'new layout, no run yet':event.offroad||event.ring||event.once?'no run yet':'set a first lap')+(top?', record '+clock(top.time)+' by '+top.name:'')
  }
- if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.name,act(()=>startTrial(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':'Time trial, ')+entry(event)}))
+ if(!trials.active)for(const event of open.filter(e=>!e.offroad))lead.push(button(event.name,act(()=>enter(event)),{icon:'flag',lead:true,id:lead.length?undefined:'trialStart',detail:(event.ring?'Ring trial, ':'Time trial, ')+entry(event)}))
 
  // On the left what a driver opens the menu for in a hurry, on the right things to do.
  section(now,'',[resumeButton()],'lead')
@@ -1735,7 +1737,7 @@ function drivePane(pane){
  if(course===1&&!trials.active&&!games.on)section(things,'Kitchen jobs',chores.JOBS.map(({id:job,name,what,start})=>button(name,act(()=>{if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(start);teleport(spot);safe.push(spot)}),{icon:'box',lead:true,detail:(games.done(job)?'Done. ':'')+what})),'lead').id='jobs'
  if(lead.length)section(things,'Race the clock',lead,'lead')
  const climbs=trials.active?[]:open.filter(e=>e.offroad)
- if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>startTrial(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
+ if(climbs.length)section(things,'Offroad trials',climbs.map(event=>button(event.name,act(()=>enter(event)),{icon:'peak',lead:true,detail:entry(event)})),'lead').id='climbs'
  if(climbs.length)things.append(medalCase())
  if(selection===HELI)rescue.menu(things,sim,states,course)
  const starts=startPoints()
@@ -2270,7 +2272,15 @@ const standing=()=>podium.on?podium:roamPodium.on?roamPodium:null
 let landRig=START
 const games=createRoamGames({storage,cam,others:null,canvas:gl.domElement,
  scene:()=>scene,course:()=>course,me:()=>id,car:()=>car,sim:()=>sim,name:nameOf,onPad:()=>activePad!==null,touch:()=>document.body.classList.contains('touch'),keyed:()=>document.body.classList.contains('keyed'),
- flying:()=>winged()||selection===HELI,over:(...l)=>specials.over(...l),land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),
+ flying:()=>winged()||selection===HELI,over:(...l)=>specials.over(...l),land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),busy:uid=>trying.includes(uid),clock,
+ trialName:key=>{const e=events.find(e=>String(e.id)===key);return e&&eventName(e)},onTrial:key=>!!trials.active&&String(trials.event.id)===key,
+ // Sets down for a trial somebody else may have chosen, in a vehicle that may drive it.
+ startTrial(key){
+   const event=events.find(e=>String(e.id)===String(key)&&e.course===course);if(!event)return false
+   if(!eligible(event,sim.model.body)){const fit=[landRig,...builds.keys()].find(i=>eligible(event,builds[i].body)&&!account.barred('vehicle',i));if(fit===undefined)return false;choose(fit)}
+   for(const d of [panel,atlas])if(d.open)d.close();if(garage.openNow)garage.key('escape')
+   startTrial(event);return !!trials.active
+ },
  close(){for(const d of [panel,atlas])if(d.open)d.close();if(garage.openNow)garage.key('escape')},
  teleport(spot){keys={};drag=null;teleport(spot);safe.push({x:sim.p.x,z:sim.p.z,a:sim.yaw,y:sim.p.y})},
  height:(x,z,y,head)=>terrainHeight(x,z,y,head),

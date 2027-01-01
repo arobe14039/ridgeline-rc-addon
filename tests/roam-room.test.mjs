@@ -45,3 +45,16 @@ test('Nonsense from a browser does nothing',()=>{
  for(const m of [null,1,{do:'offer',what:'x',middle:[0,0,0]},{do:'offer',what:'jam',middle:[0,'a',0]},{do:'vote'},{do:'sees',ids:[1]},{do:'bot',id:4,state:[]},{do:'place'},{do:'stop'},{do:'join'},{do:'leave'}])roam.message(list[0],m)
  run(1);assert.equal(roam.busy,false);assert.equal(view().game,undefined)
 })
+test('A trial together: a count, times with faults, and who gives up is last',()=>{
+ const {roam,list,run,view}=setup(3)
+ roam.message(list[0],{do:'trial',event:'no good!'});assert.equal(roam.busy,false)
+ roam.message(list[0],{do:'trial',event:'spud-quarry'});assert.equal(view().invite.event,'spud-quarry')
+ roam.message(list[1],{do:'answer',round:view().round,yes:true});roam.message(list[2],{do:'answer',round:view().round,yes:false})
+ run(.2);assert.deepEqual(view().run.rows,[[1,0],[2,0]]);assert.equal(view().run.stage,'count');assert.equal(roam.busy,false,'the third may play something')
+ run(4.2);assert.equal(view().run.stage,'on');list[0].trial=list[1].trial=true
+ roam.message(list[1],{do:'ran',time:41.234});roam.message(list[2],{do:'ran',time:1});run(.2);assert.deepEqual(view().run.rows,[[1,0],[2,41.23]]);assert.ok(view().run.left<=90)
+ roam.message(list[0],{do:'ran',time:-1});run(.2);assert.equal(view().run.stage,'result');run(7);assert.equal(view().run,undefined)
+ // Nobody says yes: whoever asked drives alone.
+ list[0].trial=list[1].trial=false
+ roam.message(list[0],{do:'trial',event:'1'});for(const i of [1,2])roam.message(list[i],{do:'answer',round:view().round,yes:false});run(.2);assert.deepEqual(view().run.rows,[[1,0]])
+})

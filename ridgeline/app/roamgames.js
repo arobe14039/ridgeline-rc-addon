@@ -5,6 +5,7 @@ import * as T from 'three'
 import {loadRoamModels,roamModel,roamCrowd,roamShape,dressed} from './roammodels.js'
 import {createRaceFx} from './racefx.js'
 import {createPodium} from './podium.js'
+import {ranked} from './roamrun.js'
 import {createRoamHud,shot} from './roamhud.js'
 import {createRivals,CREW} from './roamrivals.js'
 import {TITLE,SHORT,about,score,doing,tag,many} from './roamwords.js'
@@ -90,6 +91,42 @@ export function createRoamGames(o){
    // A swap of vehicles has to be known to the room first.
    setTimeout(()=>o.send({do:'offer',what:kind,middle:triple(found.middle),spots:kind==='spill'?found.spots.map(triple):[],pool:kind==='party'?pool():undefined}),o.settling()?500:0)
  }
+ // ---- A trial together ------------------------------------------------------------------
+ // `mine`: {event, rank, down, go, told}. The clock of the run never stops: whoever starts again loses that time.
+ let mine_=null,offered=null
+ const titleOf=i=>i.what==='trial'?o.trialName(i.event)??'A trial':TITLE[i.what],shortOf=i=>i.what==='trial'?'Everybody on the same course, the best time wins':SHORT[i.what]
+ const company=()=>[...o.others.keys()].some(id=>!bot(id)&&!o.busy(id))
+ // Every trial is offered to the others first. False where there is nobody to ask.
+ function together(event){
+   if(now.invite||now.game||now.party||now.run||o.trial()||!company())return false
+   if(offered&&performance.now()-offered.at<1500)return true
+   offered={event,at:performance.now()};echo=null
+   setTimeout(()=>o.send({do:'trial',event:String(event)}),o.settling()?500:0);return true
+ }
+ function ran(was){
+   const r=now.run,id=me(),row=r?.rows.find(x=>x[0]===id)
+   if(!row){mine_=null;return}
+   if(!mine_)mine_={event:r.event,alone:r.rows.length<2,at:performance.now()+(r.rows.length<2?0:min(r.rows.indexOf(row),6)*350)}
+   for(const [n,t] of r.rows)if(n!==id&&t>0&&was?.rows.find(x=>x[0]===n)?.[1]===0&&r.stage==='on')say(who(n)+' finished in '+o.clock(t),'',3)
+   if(r.stage==='result'&&was?.stage!=='result'&&!mine_.alone){
+     const l=ranked(r.rows),win=l[0][1]>0&&l[0][0]===id
+     if(!(l[0][1]>0))say('Nobody arrived','',6)
+     else if(win)say('You win in '+o.clock(l[0][1]),'good',6)
+     else say(who(l[0][0])+' wins. '+(row[1]>0?'You are number '+(l.findIndex(x=>x[0]===id)+1):'You did not finish'),'',6)
+     play(win?'win':'done',.7)
+   }
+ }
+ const give=time=>{mine_.told=true;if(!mine_.alone)o.send({do:'ran',time})}
+ function drive(){
+   if(offered&&performance.now()-offered.at>1500){const {event}=offered;offered=null;if(!now.invite&&!now.run&&!o.trial())o.startTrial(event)}
+   const r=now.run,t=mine_;if(!t||!r)return
+   if(!t.down){if(performance.now()<t.at)return;t.down=true;if(!o.startTrial(t.event)){give(-1);say('Your vehicle cannot drive this trial','',4);return}}
+   if(!t.go){
+     const n=r.stage==='count'?ceil(left(r.left)):0
+     if(t.alone||r.stage!=='count'||!n){t.go=true;t.from=performance.now();if(!t.alone){say('Go!','good',1.5);play('done',.9)}}
+     else if(n!==t.said&&n<4){t.said=n;say(String(n),'',1);play('cog',.7)}
+   }else if(!t.told&&!o.onTrial(t.event))give(-1)
+ }
  // What the server cannot know: where there is room.
  function place({token:t,what,kind,yard}){
    token=t
@@ -148,6 +185,8 @@ export function createRoamGames(o){
  function receive(next){
    const was=now;now=next;heard=performance.now()
    const g=next.game,b=was.game,id=me()
+   if(next.invite||next.run)offered=null
+   ran(was.run)
    if(next.needs?.to===id&&next.needs.token!==token){const n=next.needs;setTimeout(()=>{if(now.needs?.token===n.token||now.needs===undefined)place(n)},0);token=n.token}
    if(next.bots?.to===id)rivals.set(next.bots.list,begun());else if(rivals.on)rivals.clear()
    if(next.invite&&next.invite.stage==='asking'&&was.invite?.stage!=='asking'&&asked(next.invite))play('done',.5)
@@ -347,9 +386,9 @@ export function createRoamGames(o){
    if(i&&i.stage!=='off'){
      const host=i.by===id,ask=asked(i),yes=i.said.some(([n,s])=>n===id&&s==='yes')
      const names=i.said.filter(([n])=>n!==i.by).map(([n,s])=>[n===id?'You':who(n),s])
-     if(i.stage==='asking'&&host)card={key:['host',now.round,names],shot:i.what,small:'Waiting for the others',title:TITLE[i.what],who:names,of:ASK,left:left(i.left),ask:['Cancel','Start now',yes=>answer(yes)]}
-     else if(i.stage==='asking'&&ask&&answered!==now.round)card={key:['ask',now.round],shot:i.what,small:who(i.by)+' invites you',title:TITLE[i.what],lines:[SHORT[i.what]],of:ASK,left:left(i.left),ask:['No thanks','Join',yes=>answer(yes)]}
-     else if(yes||host)card={key:['wait',now.round,i.stage],small:i.stage==='set'?'Get ready':'You are in. Waiting for the others',title:TITLE[i.what],lines:[SHORT[i.what]]}
+     if(i.stage==='asking'&&host)card={key:['host',now.round,names],shot:i.what==='trial'?undefined:i.what,small:'Waiting for the others',title:titleOf(i),who:names,of:ASK,left:left(i.left),ask:['Cancel','Start now',yes=>answer(yes)]}
+     else if(i.stage==='asking'&&ask&&answered!==now.round)card={key:['ask',now.round],shot:i.what==='trial'?undefined:i.what,small:who(i.by)+' invites you',title:titleOf(i),lines:[shortOf(i)],of:ASK,left:left(i.left),ask:['No thanks','Join',yes=>answer(yes)]}
+     else if(yes||host)card={key:['wait',now.round,i.stage],small:i.stage==='set'?'Get ready':'You are in. Waiting for the others',title:titleOf(i),lines:[shortOf(i)]}
    }else if(p?.pick&&p.in.includes(id)){
      const said=p.votes.map(l=>l.map(who).join(', '))
      card={key:['vote',p.at,p.votes,p.chosen],fresh:!p.votes.flat().length&&!p.chosen,small:'Game '+p.at+' of '+p.games+(p.at===p.games?', double points':''),title:p.chosen?TITLE[p.chosen]+' it is!':'Vote for the next game',of:10,left:left(p.left),vote,
@@ -374,8 +413,9 @@ export function createRoamGames(o){
    hud.show(visible)
  }
  function answer(yes){
+   if(answered===now.round||now.invite?.stage!=='asking')return
    answered=now.round;play(yes?'done':'deny',.5)
-   if(yes){if(o.trial())o.leaveTrial();if(o.flying())o.choose(o.land())}
+   if(yes){if(o.trial())o.leaveTrial();if(o.flying()&&now.invite?.what!=='trial')o.choose(o.land())}
    o.send({do:'answer',round:now.round,yes})
  }
  function vote(which){if(now.party?.pick&&!now.party.chosen){o.send({do:'vote',which});play('cog',.4)}}
@@ -388,7 +428,9 @@ export function createRoamGames(o){
    return !now.game&&!now.party&&!i&&echo&&performance.now()<echo.until?repeat:null
  }
  const api={
-   receive,start,award,say,bridge:o,
+   receive,start,award,say,bridge:o,together,
+   // A trial was finished, with its faults.
+   ran(event,faults=0){if(mine_?.go&&!mine_.told&&String(event)===mine_.event)give((performance.now()-mine_.from)/1000+faults*5)},
    // What this player keeps of free roam, also for roamlooks.js and roamspecials.js.
    get kept(){return saved},keep,
    get want(){return now.game?.kind==='order'?now.game.want||0:0},
@@ -401,7 +443,7 @@ export function createRoamGames(o){
    get on(){return !!(now.game||now.party||now.invite)},
    get podium(){return !!podium},
    // The one who seeks waits until the others are hidden, and nobody drives on the podium.
-   get held(){const r=row(now.game,me());return !!podium||!!r&&now.game.kind==='hide'&&now.game.stage==='on'&&!(now.game.gone&1)&&r[2]>0},
+   get held(){const r=row(now.game,me());return !!podium||!!mine_?.down&&!mine_.go||!!r&&now.game.kind==='hide'&&now.game.stage==='on'&&!(now.game.gone&1)&&r[2]>0},
    // The motor of whoever has the butter is a little weaker, eased in and out.
    get power(){return 1-(1-HEAVY)*slow},
    // Names over cars: the computer's drivers have one, and who hides has none for who seeks.
@@ -415,10 +457,11 @@ export function createRoamGames(o){
      slow+=(has?1:-1)*min(dt/.6,1);slow=max(0,min(1,slow))
      if(root.parent!==o.scene())o.scene().add(root)
      if(rivals.on)rivals.update(dt,g&&{...g,left:left(g.left),middle:{x:g.middle[0],y:g.middle[1],z:g.middle[2]},spots:g.spots.map(([x,y,z])=>({x,y,z}))},g?g.rows.filter(([id])=>!bot(id)).flatMap(([id])=>{const b=bodyOf(id);return b?[{id,x:b.p.x,z:b.p.z}]:[]}):[],o.sim(),id=>now.game?ring(id,now.game):beside(id,o.sim().p))
+     drive()
      const r=row(g,me());if(g?.kind==='hide'&&g.stage==='on'&&g.gone&1&&r?.[2])look(g)
      draw(dt);screen(visible)
    },
-   clear(){now={};echo=sign=null;if(podium)uncheer();rivals.clear();fx.clear();hud.board(null);hud.card(null);hud.show(false);root.removeFromParent()},
+   clear(){now={};mine_=offered=null;echo=sign=null;if(podium)uncheer();rivals.clear();fx.clear();hud.board(null);hud.card(null);hud.show(false);root.removeFromParent()},
    // One of each, to be drawn once behind the loading screen.
    samples(){if(!things)return [];dressed(o.course()===1);const l=['Butter','TopCrown','Doily','Podium'].map(roamModel),c=roamCrowd('Candy',1);c.setMatrixAt(0,m.identity());c.setColorAt(0,new T.Color(1,1,1));return [...l,c].filter(Boolean)},
    // The menu's part of it, or nothing where there is no room for games.

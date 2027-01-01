@@ -68,12 +68,18 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await bo.fill('#driverName','Bo')
  await bo.click('#driverSave')
  await online(bo)
+ // With somebody else in the room a trial is offered to them first. Starting at once leaves them where they are.
+ const alone=async page=>{
+   await page.click('#challengeAccept');await page.waitForFunction(()=>{
+     tick(1);const ask=[...document.querySelectorAll('.rgCard button')].find(b=>b.textContent.includes('Start now'));ask?.click()
+     return document.querySelector('#trial').getClientRects().length})
+ }
  // Off the racing line, but close enough for the prompt.
  await bo.evaluate(()=>{pick(3);place(-11,37,-Math.PI/2)})
  assert.equal(await bo.textContent('#challengeDetail'),'No time set yet')
  // Ann sets a time. It reaches Bo's prompt without a reload.
  await ann.evaluate(()=>{pick(3);place(-17,44,-Math.PI/2)})
- await ann.click('#challengeAccept')
+ await alone(ann)
  assert.ok(await ann.evaluate(()=>{window.autopilot=true;return until('First lap',120)}))
  assert.match(await ann.textContent('#trialBoard'),/^1Annx0:\d\d\.\d{3}$/)
  await shot(ann,'after-lap')
@@ -82,7 +88,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await ann.evaluate(()=>{window.autopilot=false;document.querySelector('#trialExit').click();place(-11,37,0);tick(5)})
  // In free roam Bo sees Ann's car, and in the trial too.
  await bo.waitForFunction(()=>{tick(30);return ghosts()===1})
- await bo.click('#challengeAccept')
+ await alone(bo)
  await bo.evaluate(()=>{window.autopilot=true;window.gas=.48;tick(400)})
  assert.equal(await bo.evaluate(()=>ghosts()),1)
  await shot(bo,'phone-ghost')
