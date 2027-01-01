@@ -21,7 +21,7 @@ for(const r of runs)for(const s of r.steps??[]){if(r.id==='skittles')r.line=r.li
  by('up-boxes',r=>{r.line=r.line.map((p,i)=>{const k=Math.max(0,1-i/16)*1.3;return [p[0]+.8*k,p[1],p[2]+.6*k]})})
  by('bowl',r=>{const on=r.line.findIndex(p=>p[0]>150);r.line=[...along([147.4,F,103],[147.4,F,116],13),...along([147.4,F,116],r.line[on],6),...r.line.slice(on)]})}
 // Alone: the sugar holds the gate, the line brings it to the next plate.
-{const on=(x,n)=>[['go',x,-62.5,3,.8,12],['check','on plate '+n,x,F,-62.5,2,2],['wait',1],['hook'],['wind',3],['go',x+3.2,-62.5,3,.5,6],['brake',1],['loose']]
+{const on=(x,n)=>[['go',x,-62.5,3,.8,12],['check','on plate '+n,x,F,-62.5,2,2],['wait',1],['hook'],['wind',3],['go',x+(n===2?4.8:3.2),-62.5,3,.5,8],['brake',1],['loose']]
  task('grater',['at',153.8,F,-62.6,90],['hook'],['go',153.8,-57.6,2,.6,10],['brake',1],['loose'],['at',156.5,F,-62.5,0],...on(166.2,1),...on(178.2,2),['go',191,-62.5,4,1.5,12],['wait',1],['job','grater'])}
 task('hop',['at',176.5,3.1,-36,180],['go',100,-36.8,99,6,12],['go',66,-37.3,14,3,10],['brake',5])
 task('goal',['at',174,F,111.5,0],['go',208,111.5,19,3,10],['wait',3])

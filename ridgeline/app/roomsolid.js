@@ -37,10 +37,15 @@ export function hidden(x,z,y){
  return y<ROOM.floor-.5&&S.tops[start(Math.round((x-S.x0)/S.step),Math.round((z-S.z0)/S.step))+n-1]<ROOM.floor*100-60
 }
 // The ground at a place for a chassis at height y with `head` above it, as in covers.js. -Infinity outside the room.
-export function roomTop(x,z,y=Infinity,head=1.2){
+// Asked for `wheels`: what reaches from below to over the roof of the vehicle is a wall and no ground.
+export function roomTop(x,z,y=Infinity,head=1.2,wheels=false){
  if(!inside(x,z))return NONE
- const u=(x-S.x0)/S.step,v=(z-S.z0)/S.step,i=min(floor(u),S.w-2),j=min(floor(v),S.d-2),a=u-i,b=v-j,high=(y+head)*100
- return (lineTop(i,j,high)*(1-a)+lineTop(i+1,j,high)*a)*(1-b)+(lineTop(i,j+1,high)*(1-a)+lineTop(i+1,j+1,high)*a)*b
+ const u=(x-S.x0)/S.step,v=(z-S.z0)/S.step,i=min(floor(u),S.w-2),j=min(floor(v),S.d-2),a=u-i,b=v-j,top=y+head,high=top*100
+ const c=lineTop(i,j,high),d=lineTop(i+1,j,high),e=lineTop(i,j+1,high),f=lineTop(i+1,j+1,high)
+ if(!wheels||max(c,d,e,f)<=top)return (c*(1-a)+d*a)*(1-b)+(e*(1-a)+f*a)*b
+ let n=0,sum=0;for(const t of [c,d,e,f])if(t<=top){n++;sum+=t}
+ const flat=n?sum/n:y-head,g=t=>t>top?flat:t
+ return (g(c)*(1-a)+g(d)*a)*(1-b)+(g(e)*(1-a)+g(f)*a)*b
 }
 // The underside of the lowest thing above it, or Infinity when that is far away, like the ceiling.
 const NEAR=8

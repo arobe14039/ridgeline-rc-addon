@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.298.1
+
+**Walls in the Kitchen no longer roll you over**
+
+- When you scrape along a wall, a cupboard or a stack of books, your wheels stay on the floor and no longer climb it.
+
 ## 1.298.0
 
 **Vehicles and light from the Unreal game**
