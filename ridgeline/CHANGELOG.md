@@ -1,14 +1,15 @@
 # Changelog
 
-## 1.291.0
+## 1.292.0
 
-<<<<<<< HEAD
 **The Kitchen's surfaces and evening lamps, as in Unreal**
 
 - The floor is laid with clay tiles and small painted flower tiles. The walls under The Big Dipper are striped boards with flowers, a red rail and scallops. Wood, cloth, cupboards, wall tiles and the ceiling have the Unreal version's paint and wear.
 - In the evening the small lamps are lit: over the dinner table, along the worktops and The High Line, round the Helter-Skelter, at Noodle Canyon and at the Crumb Bowl.
 - The turning table shows its star properly, and labels at Top Crumb stay readable from further away.
-=======
+
+## 1.291.0
+
 **Party and small games look like the Unreal version**
 
 - On a computer the scores stand at the left, invitations and questions at the right, and votes, a game's start and its result across the screen. Phones and tablets keep their places.
@@ -21,7 +22,6 @@
 - A bump counts when two vehicles really touch: each goes by its own size, so a wide truck reaches farther than the dirt bike.
 - The ball in the Crumb Bowl is smaller, lighter and bounces less, so it is easier to push where you want it.
 - The Big Reveal: the card sends you under the dome only once it hangs high enough for the tallest truck.
->>>>>>> origin/main
 
 ## 1.290.0
 
