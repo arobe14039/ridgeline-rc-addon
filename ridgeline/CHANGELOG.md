@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.283.0
+
+**Dares**
+
+- Set a dare from the menu: you start where you stand, drive anywhere in the Kitchen and mark the end. Everybody in the room is invited to be faster, by any way they find. Alone you drive against your own time.
+- The last dare stays as two marks on the ground with a sign over its start, and its best time stays to be beaten.
+- On a dare as on a trial you drive through each other. D-pad left goes back to the start, D-pad right gives up.
+- On a trial or a dare together, a list shows who is how far, and the times.
+- Questions are answered with B for yes and N for no on the keyboard.
+
 ## 1.282.0
 
 **Time trials and offroad trials together**

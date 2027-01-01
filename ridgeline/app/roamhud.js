@@ -29,6 +29,9 @@ const CSS=`
 #roam kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border:0;border-radius:6px;background:#e8edf2;color:#10161d;font:700 14px A}
 #roam .dpad{display:inline-block;width:24px;height:24px}.touch:not(.controller) .rgKey{display:none}
 .rgLeft{height:4px;background:#ffffff1f}.rgLeft i{display:block;height:100%;background:var(--hot);transform-origin:left}
+.rgBoard.wide .board{display:none}.rgBoard .rgDo{margin-top:8px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}.rgBoard .rgDo button{min-height:40px;padding:4px 12px;font-size:14px;white-space:nowrap}.touch .rgBoard .rgDo button{min-height:44px}
+#rgCrew{position:absolute;left:var(--l);top:calc(var(--t) + 74px);width:230px;padding:8px 10px;background:var(--plate);border:1px solid var(--line);border-radius:12px;pointer-events:none;zoom:var(--hud,1)}#rgCrew>div{display:flex;justify-content:space-between;font:700 15px/1.2 A;color:var(--hot-soft)}#rgCrew span{font-variant-numeric:tabular-nums}#rgCrew>div span{color:#fff}#rgCrew>div .last{color:#ff9a6b}#rgCrew .board{margin-top:5px}#rgCrew .board li{grid-template-columns:18px minmax(0,1fr) auto auto}
+.touch.narrow #rgCrew,.touch.short #rgCrew,.narrow.carded #rgCrew,:is(.home,.editing,.staged,.race,.cheering) #rgCrew{display:none}
 .rgWho{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .rgWho li{padding:4px 10px;border-radius:12px;background:#ffffff14;font:500 13px A}.rgWho .yes{background:#99f7ab;color:#0d2413;font-weight:700}.rgWho .no{opacity:.5;text-decoration:line-through}
 .rgVote{width:min(640px,calc(100*var(--vw) - 24px))}.rgVote .rgText{padding-bottom:8px}
@@ -48,12 +51,13 @@ const CSS=`
 body:not(.roaming) .rgSay{margin-top:106px;max-width:min(560px,calc(100*var(--vw) - 32px));white-space:normal;text-align:center}.touch:not(.roaming) .rgSay{margin-top:196px}.touch.short:not(.roaming) .rgSay{margin-top:70px;max-width:calc(100*var(--vw) - 460px)}
 /* While a card is up, only the menu button and the driving controls stay beside it. */
 .carded :is(#rescue,#garageBtn,#online,.tl),.touch.carded :is(#dash,#lean,#map,#recover,#camera),.short.voting #drift{visibility:hidden!important}
-.short.roaming:not(.touch) :is(#rescue,#garageBtn){visibility:hidden}
+.short.roaming:not(.touch) :is(#rescue,#garageBtn),.daring :is(#rescue,#garageBtn){visibility:hidden}
 .cheering :is(.tl,#rescue,#garageBtn,#online,#rail,#dash,#lean,#map,#hints,#steeringWheel,#wheelHelp,#drift,#collective,.pedals){visibility:hidden!important}
 .home #roam,.editing #roam,.staged #roam,.race #roam{display:none}
 .duo #roam{top:calc(var(--t) + 58px)}
 body.roaming:not(#_) #cableStatus{top:auto;bottom:calc(var(--b) + 96px)}
 @media(orientation:portrait) and (max-width:700px){.touch #roam{top:calc(var(--t) + 84px)}}
+@media(max-width:900px){#rgCrew{display:none}}.short.daring:not(.touch) .tl{visibility:hidden}.touch.short .rgBoard.wide{max-width:calc(100*var(--vw) - 420px)}.touch.short .rgBoard.wide .rgDo{gap:6px}.touch.short .rgBoard.wide .rgDo button{padding:4px 6px;font-size:13px}.touch.short .rgBoard.wide .rgTop{gap:8px}
 /* Phones on their side: the wheel, the pedals and the buttons keep the corners. */
 .short .rgCard{width:min(400px,calc(100*var(--vw) - 380px));min-width:300px}.short .rgCard .rgShot{display:none}.short .rgText{padding:8px 14px 10px}.short .rgCount{min-width:44px;height:44px;font-size:27px;top:9px;right:10px}.short .rgCard:has(.rgCount) h2{padding:0 40px}.short .rgText h2{font-size:25px}.short .rgText p{font-size:14px}.short .rgText p+p{font-size:13px;margin-top:2px}
 .short .rgVote{width:min(480px,calc(100*var(--vw) - 330px));min-width:320px}.short .rgVote .rgText{padding:7px 12px 5px}.short .rgPair{gap:8px;padding:0 8px 8px}.short .rgPair .rgShot{display:block;aspect-ratio:16/5}.short .rgPair span{padding:5px 9px 7px}.short .rgPair b{font-size:18px}.short .rgPair span small{display:none}.short .rgPair u{min-height:16px;margin-top:2px;font-size:12px}
@@ -80,10 +84,12 @@ export function createRoamHud({how}){
  const root=el('div'),board=el('div','rgBoard'),card=el('div','rgCard'),say=el('div','rgSay'),aim=el('div'),has=el('div'),hasText=el('b')
  root.id='roam';aim.id='rgAim';has.id='rgHas';has.append(hasText);say.setAttribute('role','status');aim.setAttribute('aria-hidden','true');has.setAttribute('aria-hidden','true')
  aim.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><b></b>'
- const head=el('div','rgTop'),name=el('div'),title=el('b'),under=el('small'),time=el('span','rgTime'),now=el('p','rgNow'),rows=el('ol','board')
- name.append(title,under);head.append(name,time);board.append(head,now,rows)
+ const head=el('div','rgTop'),name=el('div'),title=el('b'),under=el('small'),time=el('span','rgTime'),now=el('p','rgNow'),rows=el('ol','board'),keys=el('div','rgDo'),crew=el('div'),crewName=el('b'),crewTime=el('span'),crewRows=el('ol','board')
+ name.append(title,under);head.append(name,time);board.append(head,now,rows,keys)
+ let keyed=''
+ crew.id='rgCrew';crew.hidden=keys.hidden=true;{const top=el('div');top.append(crewName,crewTime);crew.append(top,crewRows)}
  root.append(board,card,say)
- const pins=document.getElementById('pins');pins.before(aim,has);document.getElementById('challenge').before(root)
+ const pins=document.getElementById('pins');pins.before(aim,has,crew);document.getElementById('challenge').before(root)
  // How far down the board or the card in the middle reaches: the golden sign stays below it.
  let low=0,wide=0
  new ResizeObserver(()=>{const b=root.getBoundingClientRect();low=b.bottom;wide=b.width/2+90}).observe(root)
@@ -106,10 +112,19 @@ export function createRoamHud({how}){
    // The board while a game runs, or null.
    board(b){
      board.hidden=!b;if(!b)return
+     board.classList.toggle('wide',!!b.wide)
+     // Buttons below it, as [words, key, run, the main one].
+     const id=JSON.stringify((b.keys??[]).map(([t,k,,main])=>[t,main,how(k)]))
+     if(id!==keyed){keyed=id;keys.hidden=!b.keys?.length;keys.replaceChildren(...(b.keys??[]).map(([t,k,run,main])=>{const e=press(el('button',main?'go':''),run);e.append(hint(k),t);return e}))}
      text(title,b.title);text(under,b.under);under.hidden=!b.under;text(now,b.now);now.hidden=!b.now
-     text(time,b.time);time.classList.toggle('last',b.last);fill(rows,b.rows)
+     text(time,b.time);time.classList.toggle('last',!!b.last);fill(rows,b.rows)
    },
    // One card at a time: {key, kind: sign, invite, vote or again, ...}. It is built anew when its key changes; `left` and `of` move its bar or its count.
+   // Who is on the same trial or dare.
+   together(t){
+     crew.hidden=!t;if(!t)return
+     text(crewName,t.title);text(crewTime,t.time);crewTime.classList.toggle('last',!!t.last);fill(crewRows,t.rows)
+   },
    card(c){
      const id=c?JSON.stringify([c.key,how('yes')]):''
      if(id!==key){
@@ -165,6 +180,7 @@ export function createRoamHud({how}){
      document.body.classList.toggle('carded',any&&!card.hidden);document.body.classList.toggle('voting',any&&!card.hidden&&card.classList.contains('rgVote'))
      document.body.classList.toggle('cheering',any&&!card.hidden&&card.classList.contains('stage'))
      document.body.classList.toggle('saying',any&&!say.hidden)
+     document.body.classList.toggle('daring',any&&!board.hidden&&board.classList.contains('wide'))
      if(any!==shown){shown=any;root.hidden=!any}
      // Something said between games leaves the rest of the screen as it is.
      document.body.classList.toggle('roaming',any&&!(card.hidden&&board.hidden))

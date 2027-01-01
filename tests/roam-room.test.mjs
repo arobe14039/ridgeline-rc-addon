@@ -53,8 +53,24 @@ test('A trial together: a count, times with faults, and who gives up is last',()
  run(.2);assert.deepEqual(view().run.rows,[[1,0],[2,0]]);assert.equal(view().run.stage,'count');assert.equal(roam.busy,false,'the third may play something')
  run(4.2);assert.equal(view().run.stage,'on');list[0].trial=list[1].trial=true
  roam.message(list[1],{do:'ran',time:41.234});roam.message(list[2],{do:'ran',time:1});run(.2);assert.deepEqual(view().run.rows,[[1,0],[2,41.23]]);assert.ok(view().run.left<=90)
- roam.message(list[0],{do:'ran',time:-1});run(.2);assert.equal(view().run.stage,'result');run(7);assert.equal(view().run,undefined)
+ roam.message(list[0],{do:'ran',time:-1});run(.2);assert.equal(view().run.stage,'result');run(11);assert.equal(view().run,undefined)
  // Nobody says yes: whoever asked drives alone.
  list[0].trial=list[1].trial=false
  roam.message(list[0],{do:'trial',event:'1'});for(const i of [1,2])roam.message(list[i],{do:'answer',round:view().round,yes:false});run(.2);assert.deepEqual(view().run.rows,[[1,0]])
+})
+test('A dare: kept alone, asked with others, and the best time stays to be beaten',()=>{
+ const one=setup(1),[me]=one.list;one.room.course=1
+ const set={do:'dare',time:23.413,start:[0,0,0],end:[40,0,0],yaw:1}
+ one.roam.message(me,{...set,end:[9,0,0]});assert.equal(one.view().dare,undefined,'too short')
+ one.roam.message(me,set);assert.equal(one.view().dare.time,23.41);assert.equal(one.view().run,undefined,'just driven, so it only stays')
+ one.roam.message(me,{do:'dare'});assert.equal(one.view().run.event,'dare');one.run(5);assert.equal(one.view().run.stage,'on')
+ one.roam.message(me,{do:'ran',time:20});one.run(.2);assert.equal(one.view().dare.time,20);assert.equal(one.view().run.stage,'result')
+ const {roam,list,run,view,room}=setup(3);room.course=1;list[0].name='Ann';list[1].name='Bo'
+ roam.message(list[0],set);assert.equal(view().invite.what,'dare')
+ roam.message(list[1],{do:'answer',round:view().round,yes:true});roam.message(list[2],{do:'answer',round:view().round,yes:false})
+ run(5);assert.deepEqual(view().run.rows,[[1,0],[2,0]])
+ roam.message(list[1],{do:'ran',time:22.5});run(.2);assert.ok(view().run.left<=36,'one and a half times the time to beat');assert.equal(view().dare.time,23.41)
+ roam.message(list[0],{do:'ran',time:-1});run(.2);assert.deepEqual([view().dare.time,view().dare.bestName,view().dare.name],[22.5,'Bo','Ann'])
+ // Asked again while the result still stands, and it outlives whoever set it.
+ room.drivers.delete(list[0]);roam.message(list[1],{do:'dare'});assert.equal(view().invite.what,'dare')
 })
