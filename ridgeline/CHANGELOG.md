@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.298.0
+
+**Vehicles and light from the Unreal game**
+
+- The Apex 27 is a new model: driver, cabin, vents, lamps and a real wing.
+- The Hay Bale and the Rock Toad have clear windows with a cab behind them: seats, dashboard, steering wheel.
+- Names on the Rock Toad, Mud Newt, Bog Badger, Crumpet and Clay Comet are easy to read, and the helicopter's magnet hangs on real chains.
+- Motion blur and sunbeams on High and Epic. Menu, Settings, Picture switches each effect on or off.
+
 ## 1.297.1
 
 **Table legs and poles in the Kitchen stop you as they should**
