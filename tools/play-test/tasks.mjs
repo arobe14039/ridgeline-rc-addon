@@ -16,8 +16,8 @@ game('butterfingers',[0,F,125,0],150,9);game('spill',[0,F,125,0],150,9);game('ja
 // The Big Chill's ramp stands where the way up the drawers began in Unreal, and the mouse hole at walking pace takes long.
 for(const r of runs)for(const s of r.steps??[]){if(r.id==='up-drawers'&&s[0]==='at')s[1]=195;if(r.id==='mouse-hole'&&s[0]==='along')s[2]=220}
 // Alone: the sugar holds the gate, the line brings it to the next plate.
-{const on=(x,n)=>[['go',x,-62.5,3,.8,12],['check','on plate '+n,x,F,-62.5,2,2],['wait',1],['hook'],['go',x+5.3,-62.5,3,.8,6],['wind',6],['brake',1],['loose']]
- task('grater',['at',153.8,F,-62.6,90],['hook'],['go',153.8,-57.3,3,.8,10],['wait',1],['loose'],['at',156.5,F,-62.5,0],...on(166.2,1),...on(178.2,2),['go',191,-62.5,4,1.5,12],['wait',1],['job','grater'])}
+{const on=(x,n)=>[['go',x,-62.5,3,.8,12],['check','on plate '+n,x,F,-62.5,2,2],['wait',1],['hook'],['wind',3],['go',x+3.2,-62.5,3,.5,6],['brake',1],['loose']]
+ task('grater',['at',153.8,F,-62.6,90],['hook'],['go',153.8,-57.6,2,.6,10],['brake',1],['loose'],['at',156.5,F,-62.5,0],...on(166.2,1),...on(178.2,2),['go',191,-62.5,4,1.5,12],['wait',1],['job','grater'])}
 task('hop',['at',176.5,3.1,-36,180],['go',100,-36.8,99,6,12],['go',66,-37.3,14,3,10],['brake',5])
 task('goal',['at',174,F,111.5,0],['go',208,111.5,19,3,10],['wait',3])
 game('raid',[262,F,-123,0],240,9);game('hide',[0,F,125,0],240,9)

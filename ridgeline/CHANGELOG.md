@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**Noodle Canyon**
+
+- Dust Baron and Tall Order no longer get stuck on the steep pasta when they drive slowly.
+
 ## 1.292.0
 
 **The Kitchen's surfaces and evening lamps, as in Unreal**
