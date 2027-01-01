@@ -65,7 +65,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
  function dismiss(){for(let i=0;i<SEATS;i++)if(seats[i]?.bot>=0)seats[i]=null;leave=0;hiring=null}
  let hiring=null // {to: whose browser drives them, list: [[id, number], ...]}
  function engage(s,kind){
-   const wanted=['jam','top','bowl','party'].includes(kind)&&!apart()?max(0,RIVALS+1-people().filter(free).length):0
+   const wanted=['jam','top','bowl','raid','party'].includes(kind)&&!apart()?max(0,RIVALS+1-people().filter(free).length):0
    leave=0
    if(!wanted){dismiss();return}
    if(hiring?.to===s.id&&hiring.list.length===wanted)return
@@ -213,7 +213,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    if(run)out.run={event:run.event,stage:run.stage,left:run.left,rows:run.rows,gates:run.gates}
    if(dare)out.dare=dare
    if(game)out.game={kind:game.kind,stage:game.stage,left:game.left,middle:row(game.middle),spots:game.spots.map(row),gone:game.gone,alone:game.alone,wants:game.wants,want:game.want,holder:seats[game.holder]?.id??0,by:seats[game.by]?.id??0,from:seats[game.from]?.id??0,
-     rows:game.in.flatMap((on,i)=>on&&seats[i]?[[seats[i].id,game.points[i],game.purse[i]]]:[])}
+     rows:game.in.flatMap((on,i)=>on&&seats[i]?[[seats[i].id,game.points[i],game.purse[i],...game.kind==='raid'?[game.gone>>i&1]:[]]]:[])}
    if(party)out.party={at:party.at+1,games:party.games,in:ids(party.in),joining:ids(party.joining),sum:ids(party.in).map(id=>{const i=seatOf(id);return [id,party.sum[i],party.gain[i]]}),
      pick:party.pick,votes:party.votes.map(ids),chosen:party.chosen,left:cheer||party.voteLeft,...cheer&&{podium:ids(party.order()),stand:stand&&[...row(stand.at),stand.yaw]}}
    return out

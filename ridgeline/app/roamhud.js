@@ -14,6 +14,7 @@ const CSS=`
 .rgTime{font:34px/1 B;font-variant-numeric:tabular-nums}.rgTime.last{color:#ff9a6b}
 .rgNow{margin:8px 0 0;font:700 15px/1.25 A;color:#ffd98a}
 #roam .board{margin-top:8px}#roam .board li{grid-template-columns:18px minmax(0,1fr) auto auto}#roam .board em{font:700 12px A;color:#ffd060}
+#roam .board i.dot{width:10px;height:10px;border-radius:50%;align-self:center;justify-self:center}
 .rgSay{padding:9px 16px;font:700 16px/1.25 A}.rgSay.good{color:#99f7ab}.rgSay.bad{color:#ffb08c}
 .rgTask{padding:9px 20px 11px;background:#0c1218eb;border:1px solid var(--hot);border-radius:14px;animation:rgIn .22s ease-out}
 .rgTask small{color:var(--hot-soft);letter-spacing:.8px;font:700 12px A;text-transform:uppercase;font-variant-numeric:tabular-nums}.rgTask b{display:block;margin-top:3px;font:700 20px/1.2 A;overflow-wrap:anywhere}
@@ -118,7 +119,7 @@ export function createRoamHud({how}){
  function fill(list,items){
    const flat=JSON.stringify(items);if(list.dataset.flat===flat)return
    list.dataset.flat=flat
-   list.replaceChildren(...items.map(([place,who,tag,points,mine])=>{const li=el('li',mine?'mine':'');li.append(el('i','',place),el('b','',who),el('em','',tag),el('span','',points));return li}))
+   list.replaceChildren(...items.map(([place,who,tag,points,mine])=>{const li=el('li',mine?'mine':'');const dot=String(place).startsWith('#'),i=el('i',dot?'dot':'',dot?'':place);if(dot)i.style.background=place;li.append(i,el('b','',who),el('em','',tag),el('span','',points));return li}))
  }
  const api={
    // The board while a game runs, or null.

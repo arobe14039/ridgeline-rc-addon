@@ -12,7 +12,7 @@ import {DARE,arrives,createTrail,hundredths} from './roamdarerules.js'
 import {distanceText} from './units.js'
 import {createRivals,CREW} from './roamrivals.js'
 import {TITLE,SHORT,about,score,doing,tag,many} from './roamwords.js'
-import {MOST,FEWEST,LOAD,CATCH,FIND,CROWN,PEN,YARD,HUNT,HEAVY,TIME,ASK,GAMES,needsTwo,melt,rankOf,facing,placeWords} from './roamrules.js'
+import {MOST,FEWEST,LOAD,CATCH,FIND,CROWN,PEN,YARD,HUNT,HEAVY,TIME,ASK,GAMES,needsTwo,melt,rankOf,facing,placeWords,MATS,TRAIL,TEAMS} from './roamrules.js'
 const {min,max,abs,hypot,sin,cos,atan2,sqrt,random,floor,ceil,PI}=Math
 const flat=(a,b)=>hypot(a.x-b.x,a.z-b.z),upper=s=>s.toUpperCase()
 const CANDY=[0xe0353f,0x47c08d,0xf5b52e]
@@ -22,6 +22,8 @@ const AGAIN=10
 const time=s=>{s=max(0,ceil(s));return floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // The turning table's crown and the mixing bowl, web metres, with where players begin.
 const TABLE={x:168,y:-27.1,z:-137,bays:[[183,-137],[153,-137],[181,-129.5],[155,-144.5],[181,-144.5],[155,-129.5],[189,-133.5],[147,-140.5],[189,-140.5],[147,-133.5]]}
+// Pantry Raid: how far from its mat each team stands, and where round it, degrees. Measured on the pantry's floor plan.
+const CAMPS=[[7.5,300,260,340,220,180,140,100,20],[7.5,140,180,100,320,0,280,40]],TINTS=['#3fd39a','#e8324a']
 const BOWL={x:-109,y:-27.95,z:14.2,ride:6.5}
 
 const blocks=root=>{const g=roamModel('Podium');if(g)root.add(g)}
@@ -82,9 +84,9 @@ export function createRoamGames(o){
    }
    return best
  }
- const open=kind=>o.course()<5&&(!['top','bowl','order'].includes(kind)||o.stands()[{top:'susan',bowl:'bowl',order:'scale'}[kind]])
- const pool=()=>['butter','spill','top','jam','bowl','hide'].filter(open)
- function fixedPlace(kind){return kind==='top'?TABLE:kind==='bowl'?BOWL:null}
+ const open=kind=>o.course()<5&&(!['top','bowl','order','raid'].includes(kind)||o.stands()[{top:'susan',bowl:'bowl',order:'scale',raid:'larder'}[kind]])
+ const pool=()=>['butter','spill','top','jam','bowl','hide','raid'].filter(open)
+ function fixedPlace(kind){return kind==='top'?TABLE:kind==='bowl'?BOWL:kind==='raid'?MATS[0]:null}
  function start(kind){
    if(now.invite||now.game||now.party)return o.notify('A game is on already')
    if(performance.now()<launching)return
@@ -193,6 +195,11 @@ export function createRoamGames(o){
    const list=g.rows.map(([n])=>n),count=max(1,list.length),rank=max(0,list.indexOf(id)),mid={x:g.middle[0],y:g.middle[1],z:g.middle[2]}
    if(g.kind==='top'){const good=TABLE.bays.filter(([x,z])=>ground({y:mid.y-.9},x,z)),[x,z]=good[rank%max(1,good.length)]??TABLE.bays[rank%10];return {x,z,y:mid.y-.9,a:atan2(x-mid.x,z-mid.z)}}
    if(g.kind==='bowl'){const a=o.bowl?.(rank,count)??2*PI*rank/count;return {x:mid.x+cos(a)*BOWL.ride,z:mid.z+sin(a)*BOWL.ride,y:mid.y+1,a:atan2(sin(a),-cos(a))}}
+   if(g.kind==='raid'){
+     // Each team round its own mat, all looking the way they will go.
+     const side=row(g,id)?.[3]??0,[far,...turns]=CAMPS[side],at=turns[g.rows.filter(r=>r[3]===side).findIndex(r=>r[0]===id)%turns.length]*PI/180,mat=MATS[side],to=side?TRAIL.at(-3):TRAIL[1]
+     return {x:mat.x+cos(at)*far,z:mat.z+sin(at)*far,y:mat.y+1,a:atan2(mat.x-to.x,mat.z-to.z)}
+   }
    if(count<2)return null
    for(const far of [7,5,9,12])for(const off of [0,.12,-.12,.24,-.24]){
      const a=2*PI*(rank+off*(count>4?.5:1))/count,p=ground(mid,mid.x+cos(a)*far,mid.z+sin(a)*far)
@@ -246,7 +253,12 @@ export function createRoamGames(o){
    if(mine[1]>=0)o.over?.(g.kind,mine[1],mine[1]>0&&g.rows.every(r=>r[0]===mine[0]||r[1]<mine[1]),g.alone)
    const id=me(),points=mine[1],alone=g.alone||g.kind==='order',best=max(...g.rows.map(r=>r[1])),place=1+g.rows.filter(r=>r[1]>points).length
    let won=points>0
-   if(alone){
+   if(g.kind==='raid'){
+     // The teams count, not the players. Without anybody on the other side its mat is empty.
+     const own=mine[3],jars=jarsOf(g),ours=jars[own],theirs=jars[1-own],count=many(ours,'biscuit')+', '+TEAMS[1-own]+' has '+theirs
+     won=ours>theirs;if(won){saved.won.raid=(saved.won.raid??0)+1;keep()}
+     sign={title:ours===theirs?'A tie!':TEAMS[won?own:1-own]+' wins',line:(won?'Well done, your team has ':'Your team has ')+count,win:won}
+   }else if(alone){
      const old=saved.best[g.kind]??0,record=points>old
      if(record){saved.best[g.kind]=points;keep()}
      const count=g.kind==='spill'?many(points,'candy','candies'):g.kind==='order'?many(points,'order filled','orders filled'):many(points,g.kind==='butter'?'doily':'point',g.kind==='butter'?'doilies':'points')
@@ -261,7 +273,8 @@ export function createRoamGames(o){
    play(won?'win':'done',.7);o.rumble(.4,.5,.2)
    if(won)fx.confetti(v.copy(o.sim().p).setY(o.sim().p.y+1.2),36,6)
  }
- function during(g,b,[id,points,purse],[,old,had]){
+ const jarsOf=g=>{const l=[0,0];for(const [,n,,s] of g.rows)l[s]=n;return l}
+ function during(g,b,[id,points,purse,team],[,old,had,before=team]){
    const good=(t,s=2)=>{say(t,'good',s);play('done',.75)},bad=(t,s=2.5)=>{say(t,'bad',s);play('deny',.65);o.rumble(.6,.4,.2)}
    const far=limit=>{const out=!purse&&hypot(o.sim().p.x-g.middle[0],o.sim().p.z-g.middle[2])>limit;if(out&&!outside)say('Too far out, nothing counts here','bad',2.5);outside=out}
    if(g.kind==='butter'){
@@ -283,6 +296,13 @@ export function createRoamGames(o){
      else if(purse<had)good('All caught! You are clean again. Get away',2.5)
      else if(purse&&points>=old+CATCH)play('done',.7)
      far(PEN)
+   }else if(g.kind==='raid'){
+     if(team!==before){say('You drive for '+TEAMS[team]+' now','',4);play('cog',.8)}
+     else if(purse>had){say(purse>1?'Two biscuits! Bring them home':'You have a biscuit! Bring it home','good',2);play('cog',.7)}
+     else if(purse<had){if(points>old)good('Home! It is yours now');else bad('Bumped! It is back on their mat',2)}
+     else if(points<old){say('Somebody has your biscuit! Bump them','bad',2);play('deny',.5)}
+     // By a friend, or saved.
+     else if(points>old){const saved=b.rows.some(([n,,p,s])=>s!==team&&p>(row(g,n)?.[2]??0));say(saved?'Your biscuit is back':'Your team brought one home','good',1.5);play('done',.5)}
    }else if(g.kind==='order'){
      if(points>old)good('Order filled! Next: '+g.want+' grams',3);else if(g.want!==b.want)say('First order: '+g.want+' grams','',3)
    }else if(points>old)good('+'+many(points-old,'candy','candies'),1.2)
@@ -324,8 +344,7 @@ export function createRoamGames(o){
  // ---- What is drawn ---------------------------------------------------------------------------------
  loadRoamModels().then(make,e=>console.error(e))
  function make(){
-   things={butter:roamModel('Butter'),crown:roamModel('TopCrown'),doily:roamModel('Doily'),candy:roamCrowd('Candy',MOST),jam:roamCrowd('Jam',8),hat:roamCrowd('TopHat',8)}
-   for(let i=0;i<MOST;i++)things.candy.setColorAt(i,new T.Color(CANDY[i%3]))
+   things={butter:roamModel('Butter'),crown:roamModel('TopCrown'),doily:roamModel('Doily'),candy:roamCrowd('Candy',MOST),jam:roamCrowd('Jam',8),hat:roamCrowd('TopHat',8),biscuit:roamCrowd('Biscuit',48),mint:roamModel('MatMint'),cherry:roamModel('MatCherry')}
    for(const t of Object.values(things)){t.visible=false;root.add(t)}
  }
  const high=rig=>o.extent(rig).high
@@ -362,12 +381,38 @@ export function createRoamGames(o){
      })
      batch.count=n;batch.visible=n>0;batch.instanceMatrix.needsUpdate=true
    }
+   if(g.kind==='raid')stock(g)
    doily.visible=g.kind==='spill'||g.kind==='butter'&&g.alone&&!g.wants&&g.stage==='on'
    if(doily.visible)doily.position.set(mid[0],mid[1]+.015,mid[2])
    if(g.kind==='spill'){
+     paint(0)
      g.spots.forEach(([x,y,z],i)=>candy.setMatrixAt(i,m.compose(v.set(x,y+.65+.08*sin(turn*2.5+i),z),q.setFromEuler(new T.Euler(0,turn*1.05+i*.82,.21)),size.setScalar(g.gone>>i&1?1e-4:1.25))))
      candy.count=g.spots.length;candy.visible=true;candy.instanceMatrix.needsUpdate=true
    }
+ }
+
+ // The colors of the candies: by turns, or Mint's and Cherry's.
+ let painted=-1
+ function paint(way,list){
+   const key=list?list.join(''):String(way);if(key===painted)return
+   painted=key;for(let i=0;i<MOST;i++)things.candy.setColorAt(i,new T.Color(CANDY[list?list[i]?0:1:i%3]));things.candy.instanceColor.needsUpdate=true
+ }
+ // The mats of Pantry Raid with their biscuits in a ring above them, clear of every vehicle, a candy in its team's color over each vehicle, and what it carries over that.
+ function stock(g){
+   const {mint,cherry,biscuit,candy}=things,jars=jarsOf(g),e=new T.Euler(0,0,0,'YXZ'),colors=[];let n=0,c=0
+   const bite=(x,y,z,a,lean,s=1)=>{if(n<48)biscuit.setMatrixAt(n++,m.compose(v.set(x,y,z),q.setFromEuler(e.set(lean,a,0)),size.setScalar(s)))},sweet=(x,y,z,a,s,side)=>{if(c<MOST){colors.push(side);candy.setMatrixAt(c++,m.compose(v.set(x,y,z),q.setFromEuler(e.set(0,a,.21)),size.setScalar(s)))}}
+   ;[mint,cherry].forEach((mat,t)=>{
+     const [x,y,z]=g.spots[t];mat.visible=true;mat.position.set(x,y+.005,z)
+     for(let k=0;k<jars[t];k++){const layer=floor(k/12),a=turn*.5*(layer%2?-1:1)+k%12*PI/6;bite(x+cos(a)*2.1,y+4+1.05*layer+.08*sin(turn*2+k),z+sin(a)*2.1,-a,1.36)}
+     // A large candy turns high over the mat, seen from the other side of the room.
+     sweet(x,y+7.2+.12*sin(turn*2+t),z,turn*.7,5,t)
+   })
+   g.rows.forEach(([id,,purse,side],i)=>{
+     const r=rigOf(id);if(!r?.p.visible)return
+     const {x,y,z}=r.p.position,roof=y+high(r),bob=.06*sin(turn*3+i)
+     sweet(x,roof+.42+bob,z,turn*1.05+i*.82,.9,side);for(let k=0;k<purse;k++)bite(x,roof+1.18+.74*k+bob,z,turn*1.57+i*.7,1.08,1.15)
+   })
+   paint(0,colors);candy.count=c;biscuit.count=n;candy.visible=biscuit.visible=true;candy.instanceMatrix.needsUpdate=biscuit.instanceMatrix.needsUpdate=true
  }
 
  // ---- Where to -----------------------------------------------------------------------------------------
@@ -382,6 +427,11 @@ export function createRoamGames(o){
      if(!(g.gone&1))return null
      const hint=(HUNT-left(g.left))%15>12.5
      return nearest((s,n)=>!s&&(hint||flat(bodyOf(n)?.p??mid,mid)>YARD))
+   }
+   if(g.kind==='raid'){
+     // Home with what one carries. Else after a thief who is near, or to the others' mat.
+     const side=row(g,id)[3],[x,y,z]=g.spots[purse?side:1-side],to={x,y:y+1,z};if(purse)return to
+     const thief=nearest((s,n)=>s&&row(g,n)[3]!==side);return thief&&hypot(thief.x-p.x,thief.y-p.y,thief.z-p.z)<30?{...thief,named:true}:to
    }
    if(g.kind==='order')return far>20?{...mid,y:mid.y+2.5}:null
    if(g.kind==='jam'){const next=purse?nearest(s=>!s):null;return next?{...next,named:true}:purse?null:far>PEN?mid:null}
@@ -419,6 +469,11 @@ export function createRoamGames(o){
    const show=list.length>most?[...list.slice(0,most-1),at>=most?list[at]:list[most-1]]:list
    return show.map(r=>[rankOf(rows.map(x=>x[1]),rows.map((_,i)=>i),rows.indexOf(r)),who(r[0]),g?tag(g,r[0],r[2]):'',sums?.get(r[0])??r[1],r[0]===id])
  }
+ // Pantry Raid: one's own team first, and what is on the road.
+ function camps(g,own){const j=jarsOf(g);return [[TINTS[own],TEAMS[own]+', your team','',j[own],true],[TINTS[1-own],TEAMS[1-own],'',j[1-own],false],['','On the road','',g.rows.reduce((n,r)=>n+r[2],0),false]]}
+ // Order Up! is for all together: what is asked, what lies there, how many are done.
+ const scale=(g,done)=>[['','Wanted','',g.want?g.want+' g':'-',false],['','On the scale','',o.plate()+' g',!!g.want&&abs(o.plate()-g.want)<=15],['','Orders filled','',done,false]]
+ const gap=g=>{const n=g.want-o.plate();return abs(n)<=15?'Right! Leave it like that':n>0?n+' g more, labels say how much':-n+' g too much, pull some off'}
  function screen(visible){
    const g=now.game,p=now.party,i=now.invite,id=me(),mine=row(g,id);let card=null,board=null
    if(i&&i.stage!=='off'){
@@ -434,13 +489,13 @@ export function createRoamGames(o){
    }else if(p?.podium&&sign&&podium)card={stage:true,key:['podium',now.round,sign],title:sign.title,lines:[sign.line],win:sign.win,rows:table(p.sum)}
    else if(g&&mine){
      const under=p?'Game '+p.at+' of '+p.games:''
-     if(g.stage==='ready')card={key:['ready',now.round],shot:g.kind,counts:true,small:under,title:TITLE[g.kind],lines:[about(g,mine[2]>0),score(g)],left:left(g.left)}
+     if(g.stage==='ready')card={key:['ready',now.round],shot:g.kind,counts:true,small:under,title:TITLE[g.kind],lines:[about(g,mine[2]>0,mine[3]),score(g)],left:left(g.left)}
      else if(g.stage==='over'&&sign){
        const sums=p&&new Map(p.sum.map(([n,s,gain])=>[n,g.rows.find(r=>r[0]===n)?.[1]+'  +'+gain]))
-       card={key:['over',now.round,sign,p?.sum],small:TITLE[g.kind]+(under?', '+under.toLowerCase():''),title:sign.title,lines:[sign.line],win:sign.win,rows:g.rows.length>1?table(g.rows,sums):null}
+       card={key:['over',now.round,sign,p?.sum],small:TITLE[g.kind]+(under?', '+under.toLowerCase():''),title:sign.title,lines:[sign.line],win:sign.win,rows:g.rows.length>1&&g.kind!=='raid'?table(g.rows,sums):null}
      }else if(g.stage==='on'){
        const s=left(g.left)
-       board={title:TITLE[g.kind],under:under||(g.kind==='order'&&g.want?g.want+' grams':''),now:doing(g,id,mine[2]),time:time(s),last:s<10,rows:g.rows.length>1?table(g.rows,null,g):[['',{butter:'Doilies',spill:'Candies',order:'Orders'}[g.kind]??'Points',g.kind==='spill'?tag(g,id,mine[2]):'',mine[1],true]]}
+       board={title:TITLE[g.kind],under,now:g.kind==='order'&&g.want?gap(g):doing(g,id,mine[2]),time:time(s),last:s<10,rows:g.kind==='raid'?camps(g,mine[3]):g.kind==='order'?scale(g,mine[1]):g.rows.length>1?table(g.rows,null,g):[['',{butter:'Doilies',spill:'Candies',order:'Orders'}[g.kind]??'Points',g.kind==='spill'?tag(g,id,mine[2]):'',mine[1],true]]}
      }
    }else if(echo&&performance.now()<echo.until&&!p)card={key:['again',echo.kind],small:TITLE[echo.kind],title:'Once more?',of:AGAIN,left:(echo.until-performance.now())/1000,ask:['No thanks','Once more',yes=>repeat(yes)]}
    const s=dares.set
@@ -506,7 +561,7 @@ export function createRoamGames(o){
    // The motor of whoever has the butter is a little weaker, eased in and out.
    get power(){return 1-(1-HEAVY)*slow},
    // Names over cars: the computer's drivers have one, and who hides has none for who seeks.
-   tags:{plain:true,driver:id=>bot(id)?{name:CREW[bot(id)[1]],bot:true}:null,hides:id=>hidden(id)||!!id&&id===now.game?.holder&&!now.game.alone},
+   tags:{plain:true,team:id=>{const s=now.game?.kind==='raid'&&row(now.game,id)?.[3];return s===0||s===1?TINTS[s]:''},lift:id=>now.game?.kind==='raid'&&row(now.game,id)?1.6+.74*row(now.game,id)[2]:0,driver:id=>bot(id)?{name:CREW[bot(id)[1]],bot:true}:null,hides:id=>hidden(id)||!!id&&id===now.game?.holder&&!now.game.alone},
    hidden:id=>hidden(id),bot:id=>!!bot(id),
    get offers(){return pair()},
    press(yes){const run=pair();if(!run)return false;run(yes);return true},
@@ -549,7 +604,7 @@ export function createRoamGames(o){
        if(list.length)section(pane,'Play together',list,'rgMenu')
        return
      }
-     const kinds=['party',...pool(),...open('order')?['order']:[]]
+     const can=pool(),kinds=['party','order','butter','spill','raid','hide','jam','bowl','top'].filter(k=>k==='party'||(k==='order'?open(k):can.includes(k)))
      section(pane,'Play together',kinds.map(kind=>tile(kind,()=>start(kind))),'rgMenu').id='roamMenu'
    }}
  function hidden(id){const g=now.game,r=row(g,me()),b=row(g,id);return g?.kind==='hide'&&g.stage==='on'&&r?.[2]>0&&!!b&&!b[2]}
