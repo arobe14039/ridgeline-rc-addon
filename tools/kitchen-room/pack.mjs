@@ -96,7 +96,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
   for(let j=0;j<V;j++){const o=first[j]*11;for(let e=0;e<3;e++){const v=P[j*3+e]=A[o+e];lo[e]=min(lo[e],v);hi[e]=max(hi[e],v)}for(let e=0;e<7;e++)T[j*7+e]=A[o+3+e]}
   const mid=lo.map((v,e)=>(v+hi[e])/2);let r=0;for(let j=0;j<V;j++)r=max(r,hypot(P[j*3]-mid[0],P[j*3+1]-mid[1],P[j*3+2]-mid[2]))
   let cur=idx;const levels=[],o=lo.map(v=>floor(v)),long=max(...hi.map((v,e)=>v-o[e])),steps=long>255?128:long>127?256:512;if(long>511)throw Error(key+' is too long')
-  const care=CARE[+key.split('_')[1]-1e6];(care??ERRORS).forEach((err,i)=>{
+  const care=CARE[+key.split('_')[1]-1e6];(care??(key.startsWith('crown')?[.003,.004,.006,.01]:ERRORS)).forEach((err,i)=>{
    const w=.4*err,painted=+key.split('_')[1]-1e6>1,[n_,k_]=process.argv[2]==='ways'?[1,4]:painted?[.6,i<2?20:8]:[.6,2],[q]=S.simplifyWithAttributes(cur,P,3,T,7,(print?[w,w,w,40*err,40*err,0,0]:[n_*w,n_*w,n_*w,k_*w,k_*w,k_*w,4*w]),null,0,err,['ErrorAbsolute','Prune','Sparse',...print||care?[]:['Permissive']])
    cur=q;if(!q.length){levels.push(null);return}
    const own=new Uint32Array(q),[map,u]=E.reorderMesh(own,true,true),VB=new DataView(new ArrayBuffer(u*16)),clip=(v,m)=>max(0,min(m,round(v)))

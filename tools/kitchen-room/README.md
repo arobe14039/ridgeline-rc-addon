@@ -18,3 +18,8 @@ They are drawn by scripts/kitchen-tunnel and scripts/kitchen-mousehole over ther
 `node ways.cjs <ridgeline-unreal> <copy>/app rawt tunnel`, the same with `rawh hole` and `rawp pantry`, then `node pack.mjs ways kitchen-ways tunnel=rawt hole=rawh` and
 `node pack.mjs ways kitchen-larder pantry=rawp`
 write `kitchen-ways*.bin`, `kitchen-larder*.bin` and the `scan-way-*` pictures, and `node solids.mjs raw rawt rawh rawp` makes the solid grid of all together. A door that opens needs all three: room, pantry, solid grid.
+
+## Surfaces and small lamps
+
+`UNREAL=<ridgeline-unreal> node surface.mjs` turns the Unreal room's own shader (floor tiles, wall boards, wood, cloth) into `roomsurface.js`, and
+`UNREAL=<ridgeline-unreal> python3 lamps.py` writes its small lamps into `lampdata.js`; `lamplight.js` adds them up for the evening. No bake is needed for either.

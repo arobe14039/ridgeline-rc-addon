@@ -10,7 +10,7 @@ const CARS=['engine','tender','popcorn','cocoa','cakes','fruit','dining','pit','
 // A part of a course that moves. `solid`: the first file is what a car meets, as heights on a grid; the rest is only drawn.
 const C='kitchen-chill/parts/',part=(name,from=C,more={})=>({name,errors:[.012,.05,.15],files:[{file:from+name}],solid:.15,...more}),dressed=(name,more)=>part(name,C,{files:[{file:C+name},{file:C+name+'_drawn'}],...more})
 const PARTS=[...[0,1,2,3,4,5,6].map(i=>dressed('chocolate'+i)),dressed('celery'),part('sausage0'),dressed('fish',{solid:.2}),...[0,1,2,3,4,5].map(i=>dressed('salami'+i)),...[0,1,2,3].map(i=>dressed('eggs'+i)),dressed('ice0'),dressed('jelly',{solid:.2}),
- ...['netcheese','cherry0','cherry1'].map(n=>dressed(n,{solid:0})),part('fan',C,{solid:0}),part('susan',M,{solid:.2,errors:[.008,.025,.08]}),part('mix_in',M),part('mix_out',M),part('seesaw',M),
+ ...['netcheese','cherry0','cherry1'].map(n=>dressed(n,{solid:0})),part('fan',C,{solid:0}),part('susan',M,{solid:.2,errors:[.008,.025,.08],hue:30,lock:true}),part('mix_in',M),part('mix_out',M),part('seesaw',M),
  // The Scrub-a-Dub's brushes and roller, the gloves that keep the Crumb Bowl's goals, the Biscuit Ball's floor, the pantry's carousel up to `cut`.
  part('scrub_brush',M),part('scrub_roll',M),part('keeper_red',M),part('keeper_blue',M),part('ball_disc',M,{files:[{file:'kitchen-pantry/life/life_ball_disc'}],solid:.25,hue:30}),part('larder_carousel',M,{files:[{file:'kitchen-pantry/life/life_carousel'}],errors:[.02,.06,.18],solid:.2,cut:6}),
  ...['tray_board','tray_masher','tray_pin0'].map(n=>part(n,M)),...['tray_whisk','tray_egg','tray_ladle'].map(n=>part(n,M,{solid:0}))]

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.291.0
+
+**The Kitchen's surfaces and evening lamps, as in Unreal**
+
+- The floor is laid with clay tiles and small painted flower tiles. The walls under The Big Dipper are striped boards with flowers, a red rail and scallops. Wood, cloth, cupboards, wall tiles and the ceiling have the Unreal version's paint and wear.
+- In the evening the small lamps are lit: over the dinner table, along the worktops and The High Line, round the Helter-Skelter, at Noodle Canyon and at the Crumb Bowl.
+- The turning table shows its star properly, and labels at Top Crumb stay readable from further away.
+
 ## 1.290.0
 
 **The Kitchen of Unreal version 55**
