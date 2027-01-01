@@ -557,7 +557,7 @@ export function createRoamGames(o){
    if(!card&&!board&&daring())board={title:dares.title(),under:o.clock(now.dare.time)+' to beat \u00b7 '+distanceText(hypot(o.sim().p.x-now.dare.end[0],o.sim().p.y-now.dare.end[1],o.sim().p.z-now.dare.end[2])),now:'',time:o.clock(mine_.time),rows:[],wide:true,keys:[['Start again','no',back],['Give up','yes',giveUp]]}
    else if(!card&&!board&&s)board={title:'Your new dare',under:s.stage==='ready'?'Ready for the others':s.stage==='count'?'It begins where you stand':'Drive anywhere, then mark the end',now:'',time:o.clock(s.time),rows:[],wide:true,
      keys:[...s.stage==='count'?[]:[[s.stage==='ready'?'Ask everybody':'Mark the end','yes',()=>dares.press(true),true]],[s.stage==='ready'?'Throw it away':'Stop','no',()=>dares.press(false)]]}
-   else if(!card&&!board&&dares.ask>0)card={key:['dare',now.dare.n,now.dare.time],small:'Once more?',title:dares.title(),lines:[dares.word||dares.lineOf()],of:DARE.again,left:dares.ask,ask:['Not now','Drive it again',yes=>dares.press(yes)]}
+   else if(!card&&!board&&dares.ask>0&&now.dare)card={key:['dare',now.dare.n,now.dare.time],small:'Once more?',title:dares.title(),lines:[dares.word||dares.lineOf()],of:DARE.again,left:dares.ask,ask:['Not now','Drive it again',yes=>dares.press(yes)]}
    const hop=o.hop()
    // On a small screen the length goes into the question.
    const {classList:c}=document.body,tight=hop.asks&&(c.contains('short')||c.contains('narrow')&&c.contains('touch')),went=tight&&hop.news

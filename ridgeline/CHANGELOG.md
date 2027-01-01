@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**Setting a dare alone no longer stutters**
+
+- Marking the end of a dare while nobody else was there stopped the picture for a moment. Now it goes straight on.
+
 ## 1.298.1
 
 **Walls in the Kitchen no longer roll you over**
