@@ -56,7 +56,7 @@ const CSS=`
 .roaming #challenge,.roaming #pins,.roaming:not(.duo) #joinLocal,.touch.roaming .tl,.roaming #soundHint{display:none!important}
 /* Between games what is said hangs under the row of buttons and the line's length. */
 body:not(.roaming) :is(.rgSay,.rgTask,.rgFar){margin-top:106px;max-width:min(560px,calc(100*var(--vw) - 32px));white-space:normal;text-align:center}.touch:not(.roaming) :is(.rgSay,.rgTask,.rgFar){margin-top:196px}.touch.short:not(.roaming) :is(.rgSay,.rgTask,.rgFar){margin-top:70px;max-width:calc(100*var(--vw) - 460px)}body:not(.roaming) .rgTask:not([hidden])+.rgSay{margin-top:0}
-.touch.narrow:not(.short) .rgTask{padding:5px 12px 7px}.touch.narrow:not(.short) .rgTask b{font-size:15px}.touch.narrow:not(.short):not(.roaming) :is(.rgTask,.rgFar){margin-top:66px;max-width:calc(100*var(--vw) - 170px)}.touch.short:not(.roaming) :is(.rgTask,.rgFar){max-width:calc(100*var(--vw) - 530px)}:is(.touch,.short) .rgTask:not([hidden])~.rgSay{display:none}
+.touch.narrow:not(.short) .rgTask{padding:5px 12px 7px}.touch.narrow:not(.short) .rgTask b{font-size:15px}.touch.narrow:not(.short):not(.roaming) :is(.rgTask,.rgFar){margin-top:66px;max-width:calc(100*var(--vw) - 170px)}.touch.short:not(.roaming) :is(.rgTask,.rgFar){max-width:calc(100*var(--vw) - 530px)}:is(.touch,.short) :is(.rgTask,.rgFar):not([hidden])~.rgSay{display:none}
 .short .rgTask{padding:5px 12px 7px}.short .rgTask small{font-size:11px}.short .rgTask b{font-size:15px}.short .rgTask button{margin-top:4px;font-size:14px}
 /* While a card is up, only the menu button and the driving controls stay beside it. */
 body:not(.desk).carded :is(#rescue,#garageBtn,#online,.tl),.touch.carded :is(#dash,#lean,#map,#recover,#camera),.short.voting #drift{visibility:hidden!important}
