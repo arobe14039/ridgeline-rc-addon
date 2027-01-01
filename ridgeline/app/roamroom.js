@@ -7,6 +7,7 @@ import {createWork} from './roamwork.js'
 import {createRun} from './roamrun.js'
 import {fair,rest,most,hundredths} from './roamdarerules.js'
 import {vehicles as fleet} from './models.js'
+import {outline} from './props.js'
 const {max,round,hypot,abs,random,floor}=Math
 export const RIVALS=3
 const HOLD=8,KEEP=12,AWAY=5
@@ -38,7 +39,9 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
    if(!a||x.bot<0&&(!room.drivers.has(x.s)||x.s.trial||a[46]||flies(x.s)||Date.now()-x.s.lastUpdate>4000))return null
    const [,X,Z]=a,[qx,qy,qz,qw]=a.slice(8,12)
    let nx=-2*(qx*qz+qw*qy),nz=-(1-2*(qx*qx+qy*qy));const l=hypot(nx,nz)||1;nx/=l;nz/=l
-   return {x:X,y:a[7],z:Z,nx,nz}
+   // Its real size, with the tires, and whose browser moves it.
+   const box=outline(fleet[a[18]]??fleet[0]),front=max(box.front,(box.ahead??0)-.3),rear=max(box.rear,(box.behind??0)-.3),owner=x.bot>=0?people().find(s=>s.id===hiring?.to):x.s
+   return {x:X,y:a[7],z:Z,nx,nz,long:(front+rear)/2,wide:max(.25,box.w),mid:(front-rear)/2,by:owner?.party||owner?.id||0}
  }
  const drivers=()=>seats.map((_,i)=>driver(i))
  // ---- Places, from whoever began it --------------------------------------------------
@@ -48,6 +51,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
  function begin(kind,places){
    const g=createGame(kind,drivers(),{...places,dice:dice()})
    if(!g)return false
+   if(kind==='order')work?.lay()
    round_++;game=g;return true
  }
  function vote(){
@@ -175,7 +179,9 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
        invite=null;only=new Set([...v.yes(),...seats.flatMap((x,i)=>x?.bot>=0&&x.state?[i]:[])])
        if(v.what==='party'){
          const who=[...only].slice(0,FULL)
-         party=who.length>1&&pending.pool.length>1?createParty(who,pending.pool):null
+         // Nobody can hide from the computer, or from somebody who looks at the same screen.
+         const shared=who.some(i=>seats[i].bot>=0||seats[i].s.party&&who.some(k=>k!==i&&seats[k].s?.party===seats[i].s.party)),pool=pending.pool.filter(k=>k!=='hide'||!shared)
+         party=who.length>1&&pool.length>1?createParty(who,pool):null
          if(party)vote();else done()
        }else if(!begin(v.what,pending.places))done()
      }else if(v.stage==='off'){invite=null;leave=bots().length?KEEP:0}

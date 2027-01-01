@@ -74,7 +74,7 @@ async function kitchenWorld(course=1){
    if(own.bounce){cfg.mRestitution=own.bounce;cfg.mMotionQuality=J.EMotionQuality_LinearCast}
    if(type===J.EMotionType_Dynamic){
      cfg.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia
-     cfg.mMassPropertiesOverride.mMass=mass
+     cfg.mMassPropertiesOverride.mMass=mass;if(own.inertia)cfg.mInertiaMultiplier=own.inertia
    }
    const b=bodies.CreateBody(cfg)
    J.destroy(cfg)

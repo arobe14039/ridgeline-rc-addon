@@ -7,7 +7,7 @@ const middle={x:0,y:0,z:0}
 { // Butter: a bump hands it over once, both cannot swap it at once, the winner has more points.
  const g=R.createGame('butter',seats(at(0,0),at(30,0)),{middle,dice:0});assert.equal(g.holder,0)
  run(g,seats(at(0,0),at(30,0)),R.COUNT_IN+5);assert.equal(g.stage,'on');assert.ok(g.points[0]>=4&&!g.points[1])
- const news=[];for(let k=0;k<40;k++){g.step(seats(at(0,0),at(30-k*.7,0)),1/30);news.push(...g.news)}
+ const news=[];for(let k=0;k<42;k++){g.step(seats(at(0,0),at(30-k*.7,0)),1/30);news.push(...g.news)}
  assert.deepEqual(news.filter(n=>n==='taken'),['taken']);assert.equal(g.holder,1)
  // Teleporting away does not save it: it goes to the nearest.
  g.step(seats(at(0,0),at(200,0)),1/30);assert.equal(g.holder,0)
@@ -26,7 +26,7 @@ const middle={x:0,y:0,z:0}
 }
 { // Jam: passing it on, all jammed begins anew.
  const g=R.createGame('jam',seats(at(0,0),at(20,0)),{middle,dice:0});run(g,seats(at(0,0),at(20,0)),R.COUNT_IN+3)
- assert.ok(g.points[1]>=2&&!g.points[0]);run(g,t=>seats(at(0,0),at(Math.max(2,20-10*t),0)),2);assert.equal(g.points[0],R.CATCH);assert.deepEqual(g.purse.slice(0,2),[0,1])
+ assert.ok(g.points[1]>=2&&!g.points[0]);run(g,t=>seats(at(0,0),at(Math.max(1.8,20-10*t),0)),2);assert.equal(g.points[0],R.CATCH);assert.deepEqual(g.purse.slice(0,2),[0,1])
 }
 { // Hide and seek: found by sight, then the found one seeks.
  const g=R.createGame('hide',seats(at(0,0),at(0,-40),at(40,0)),{middle,dice:0}),spots=seats(at(0,0),at(0,-40),at(40,0))
@@ -78,4 +78,9 @@ console.log('roam rules: all fine')
    g.step(pos,1/30);for(const n of g.news){stolen+=n==='taken';saved+=n==='spilt'}
  }
  assert.ok(stolen>=6&&saved>=3,'stolen '+stolen+', saved '+saved)
+}
+{ // A bump goes by the real size of both: the side of a wide truck reaches farther than that of the dirt bike, and somebody from another browser is given more.
+ const one=(x,o)=>({x,y:0,z:0,nx:0,nz:-1,by:1,...o}),truck={long:1.7,wide:1.1},bike={long:1,wide:.3}
+ assert.ok(R.touch(one(0,truck),one(2.5,truck)));assert.ok(!R.touch(one(0,bike),one(2.5,bike)));assert.ok(R.touch(one(0,bike),one(.9,bike)))
+ assert.ok(!R.touch(one(0,truck),one(3,truck)));assert.ok(R.touch(one(0,truck),one(3,{...truck,by:2})));assert.ok(!R.touch(one(0,truck),{...one(0,truck),z:4}));assert.ok(R.touch(one(0,truck),{...one(0,truck),z:3.7}))
 }
