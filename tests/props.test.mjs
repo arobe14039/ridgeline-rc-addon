@@ -10,7 +10,6 @@ import {runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {events} from '../ridgeline/app/trials.js'
 import {byCourse} from '../ridgeline/app/stages.js'
 import {tune} from '../ridgeline/app/tuning.js'
-import {anchors} from '../ridgeline/app/shared.js'
 import {sharedRoom} from '../ridgeline/app/room.js'
 const {hypot,abs,cos,sin,max,min}=Math
 const trials=events.filter(e=>e.offroad)
@@ -155,9 +154,6 @@ test('rooms relay resting places, reject bad rows and brief late drivers',()=>{
  assert.equal(b.sent.length,1)
  const c=client(3);shared.welcome(c);assert.deepEqual(c.sent[0].props,[row])
  shared.reset(true);const d=client(4);shared.welcome(d);assert.equal(d.sent.length,0)
-})
-test('winch points are listed once per course as solid posts',()=>{
- posts.forEach((list,i)=>assert.equal(list.filter(o=>o.anchor).length,anchors[i].length))
 })
 test('a thick post is found from every place a vehicle can touch it',()=>{
  for(const r of [.2,3,4.2,7])for(const x of [0,3.9,7.9]){

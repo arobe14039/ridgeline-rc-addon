@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.297.0
+
+**No more orange winch posts**
+
+- The orange posts for the winch are gone from the Kitchen and the Proving Ground, as in the Unreal version. The tow line goes to things and friends.
+
 ## 1.296.0
 
 **The web game becomes a copy of the Unreal game**

@@ -9,7 +9,6 @@
 import fs from 'node:fs'
 import {createRequire} from 'node:module'
 import {fill} from './build-solids.mjs'
-import {anchors} from '../ridgeline/app/shared.js'
 const open=createRequire(import.meta.url)('./course-page.cjs'),out=new URL('../ridgeline/app/kitchensolids.js',import.meta.url),{floor,ceil,max,min,round,hypot}=Math
 const STEP=.1,RISE=.25
 const inPage=`
@@ -64,8 +63,6 @@ for(const {tri,cells} of groups.values()){
  let high=-99,ground=99;for(let i=1;i<pos.length;i+=3)high=max(high,pos[i]);for(const h of low)ground=min(ground,h)
  const xs=cells.map(c=>c[0]),zs=cells.map(c=>c[1]),box=[min(...xs),max(...xs),min(...zs),max(...zs)].map(v=>+v.toFixed(2)),wide=max(box[1]-box[0],box[3]-box[2],high-ground)
  if(rise<.5||cells.length<3)continue
- // Winch posts have their own solid in props.js.
- if(wide<1.6&&anchors[1].some(([x,z])=>hypot((box[0]+box[1])/2-x,(box[2]+box[3])/2-z)<.4))continue
  const at=new Map(cells.map(([x,z],i)=>[key(x,z),low[i]]))
  // The worktop closes everything from below.
  const size=wide>14?.14:wide>5?.1:.08

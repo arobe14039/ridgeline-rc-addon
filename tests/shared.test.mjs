@@ -16,7 +16,7 @@ test('loose kitchen props settle and new worlds start clean',async()=>{
  }finally{world.dispose()}
 })
 
-test('tow consent, stale clients, anchors and host reset',()=>{
+test('tow consent, stale clients and host reset',()=>{
  function client(id){
   const socket={id,readyState:1,bufferedAmount:0,send(data){this.packet=JSON.parse(data)}}
   const a=Array(51).fill(0)
@@ -39,7 +39,9 @@ test('tow consent, stale clients, anchors and host reset',()=>{
  assert.equal(act(b,'accept',1),1)
  b.lastUpdate-=3000
  assert.equal(act(b,'accept',1),0)
- assert.equal(act(a,'anchor',0),1)
+ assert.equal(act(a,'anchor',0),0,'there are no winch posts')
+ b.lastUpdate+=3000;act(a,'ask',2)
+ assert.equal(act(b,'accept',1),1)
  assert.equal(act(b,'reset'),1)
  assert.equal(act(a,'reset'),0)
  assert.equal(room.revision,1)

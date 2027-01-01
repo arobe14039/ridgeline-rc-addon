@@ -5,7 +5,6 @@ import {bay,bayPosts} from './bay.js'
 import {hall as testHall,gate,hallPosts,hallLoose,crashWalls,sideWalls,byNet} from './physicslab.js'
 import {giants as workbench,cones as slalom,labPosts,deckPosts,net} from './lab.js'
 import {noseOf,tailOf} from './tuning.js'
-import {anchors} from './shared.js'
 import {cupPath,jars,cookies,dominoes,sugar,SUGAR} from './tabletop.js'
 import {mound,sheetNear,tourPath,tourGap,tableHeight,tablePosts,pizza,beside as tourSide} from './pizzeria.js'
 import {runways,RUNWAY} from './rings.js'
@@ -122,7 +121,6 @@ export function solids(course,ground,extra=[]){
  const list=[]
  const stand=(x,z,r,h,low)=>{const y=ground(x,z);list.push({x,z,r,y0:y-.3,y1:y+h,...low&&{low:true}})}
  const span=(x,z,r,y0,y1)=>list.push({x,z,r,y0,y1})
- for(const [x,z] of anchors[course]){stand(x,z,.14,1.02);list.at(-1).anchor=true}
  for(const strip of runways[course])stand(...sockAt(strip),.06,2.4)
  for(const post of extra)Array.isArray(post)?stand(...post):list.push(post)
  // Legs under the trials' decks.

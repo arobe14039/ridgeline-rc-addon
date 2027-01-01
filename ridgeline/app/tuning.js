@@ -34,7 +34,7 @@ export const slots=[
  ['lift','Ride height','Chassis','Factory|Trail lift|Low stance','More clearance helps over ledges but raises rollover risk.'],
  ['spring','Springs','Chassis','Standard|Soft flex|Heavy duty','Soft springs settle lower. Heavy springs support accessories.'],
  ['shock','Dampers','Chassis','Standard|Long travel|Firm control','Alters wheel extension and resistance to suspension motion.'],
- ['front','Front bumper','Armor','Factory|Brush guard|Winch bumper'+kits,'The winch bumper raises anchor pull from 46 to 68 N. Longer bumpers reduce approach space.'],
+ ['front','Front bumper','Armor','Factory|Brush guard|Winch bumper'+kits,'Longer bumpers reduce approach space.'],
  ['rear','Rear bumper','Armor','Factory|Tube guard|Tow package'+kits,'The tow package raises towing pull from 46 to 68 N. Adds overhang and mass.'],
  ['rails','Rock sliders','Armor','None|Tube sliders|Steel steps','Adds rocker contacts and mass on both sides.'],
  ['lights','Auxiliary lights','Armor','Factory|Twin spots|LED bar','Adds forward lighting and mounting weight.'],
