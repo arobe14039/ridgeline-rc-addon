@@ -1,10 +1,12 @@
 // Free-roam pins over the start of every race, offroad and ring trial. They are
 // drawn as page elements, so names stay sharp at any graphics level.
-import {distanceText} from './units.js'
+import {distanceText,DISPLAY} from './units.js'
 import {tintOf} from './talk.js'
 const {hypot,min,max}=Math
 // Closer than this the start-line prompt takes over.
 const CLOSE=10
+// Signs stand on the screen up to 100 ft away, as the game shows distances. Farther ones are on the map (map.js).
+const REACH=100*.3048/DISPLAY
 // Size of a pin without its name, from the tip up, and the step used to stack.
 export const ICON=34,TAIL=9,TALL=ICON+TAIL,STEP=TALL+3
 const overlaps=(a,b,gap=0)=>a.l<b.r+gap&&a.r>b.l-gap&&a.t<b.b+gap&&a.b>b.t-gap
@@ -65,6 +67,8 @@ export function createPins(point){
      })
      layer.replaceChildren(...pins.map(p=>p.root))
    },
+   // For the map: every place the vehicle can use, however far it is.
+   get marks(){return pins.filter(pin=>pin.now?pin.now():pin.usable()).map(pin=>pin.now?{...pin,...pin.now()}:pin)},
    update(p,cam,width,height,dt,allowed,reserved=[]){
      layer.hidden=!allowed||!pins.length
      if(layer.hidden){clock=Infinity;return}
@@ -78,6 +82,8 @@ export function createPins(point){
        pin.open=pin.shown&&pin.named
        pin.shown=false
        if(pin.now?!pin.there||pin.d<5:only||!pin.usable()||pin.d<CLOSE)continue
+       // The mark of a dare being driven is where to go.
+       if(pin.d>REACH&&!(pin.now&&only))continue
        point.set(pin.x,pin.y,pin.z).applyMatrix4(cam.matrixWorldInverse)
        if(point.z>-1)continue
        point.applyMatrix4(cam.projectionMatrix)

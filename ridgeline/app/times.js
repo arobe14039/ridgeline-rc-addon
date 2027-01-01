@@ -84,6 +84,9 @@ export function createTimes({driver,vehicles,changed,podium=()=>{},store=localSt
    return rank([...boards[id]??[],...run?[{...run,name:driver.name}]:[]]).map(row=>{const mine=same(row.name,driver.name);return {...row,mine,local:closed&&mine&&row.time===run?.time}})
  }
  return {load,board,get closed(){return closed},
+   own:mine,
+   // Who is ahead among several, for the cards: "Waffle 0:47.318" or "You lead".
+   lead(id){const rows=board(id),[top]=rows;return !top||rows.length<2&&top.mine?'':top.mine?'You lead':top.name+' '+clock(top.time)},
    // Signed in, or best times came in from the account.
    renew(){own.clear();load()},
    // The time to beat, from anyone. `rows` is only there when saved here.
@@ -109,18 +112,4 @@ export function createTimes({driver,vehicles,changed,podium=()=>{},store=localSt
      return closed?'device':!seen(id,best)?'later':refused.get(id)===best.time?'refused':best.time<run.time?'slower':'shared'
    }
  }
-}
-// Fills a list with the rows of a board.
-export function drawBoard(list,rows,vehicleNames){
- list.replaceChildren(...rows.map((row,i)=>{
-   const li=document.createElement('li')
-   if(row.mine)li.className='mine'
-   for(const [tag,text] of [['i',i+1],['b',row.name],['span',clock(row.time)],...vehicleNames?[['small',vehicleNames[row.vehicle]??'']]:[]]){
-     const part=document.createElement(tag)
-     part.textContent=text;li.append(part)
-   }
-   if(row.local)li.append(Object.assign(document.createElement('small'),{textContent:'Only on this device'}))
-   return li
- }))
- list.hidden=!rows.length
 }

@@ -332,6 +332,7 @@ export function createRescue(stages,send,nameOf,solids){
    has(thing){catching=thing},
    magnet(){send({action:'magnet'})},reset(){send({action:'reset'})},
    get loaded(){return own?.[2]===-2&&!!own[1]},
+   get on(){return own?.[2]===-2&&!!own[14]},
    get length(){return own?.[3]||2.5},
    get live(){return live},get attached(){return !!own},get towed(){return own?.[1]===me}}
 }

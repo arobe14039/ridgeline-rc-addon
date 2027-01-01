@@ -29,7 +29,7 @@ window.jobs=chores;window.hop=hop;window.games=games;window.tow=tow;window.me=()
    hop:'(Object.defineProperties(hop,{news:{configurable:true,get:()=>({title:"123.4 ft",line:"12.3 ft from the middle, your best stop",good:true})},board:{configurable:true,get:()=>[{head:"Race cars"},["Somebody Long","#fa0","123.4 ft","12.3 ft",false,true,true],["You","#f00","99.4 ft","none",true,false,false],{head:"Crawlers"},["Somebody Long","#fa0","23.4 ft","12.3 ft",false,true,true]]}}),{})',
    again:'(Object.defineProperties(hop,{asks:{configurable:true,get:()=>true},ask:{configurable:true,get:()=>5}}),{})',
    unhop:'(Object.defineProperties(hop,{asks:{get:()=>false},news:{get:()=>null},board:{get:()=>null}}),{invite:{what:"butter",by:9,stage:"asking",left:15,said:[[id,"waiting"],[9,"yes"]]}})',
-   task:'(Object.defineProperty(jobs,"task",{configurable:true,get:()=>({title:"The Weigh-In",value:"recipe 2 of 3, 150 of 500 g",line:"350 g more. Fetch what the arrow shows",button:1,spot:null})}),{})',
+   task:'(Object.defineProperty(jobs,"task",{configurable:true,get:()=>({job:"weigh",what:"scaleMore",title:"The Weigh-In",value:"Recipe",step:2,steps:3,have:150,want:500,line:"350 g more. Fetch what the arrow shows",button:1,spot:null})}),{})',
    dare:'{dare:{n:1,by:9,name:"Somebody Long",best:9,bestName:"Somebody Long",time:83.41,start:[0,0,0],end:[30,0,0],yaw:0},run:{event:"dare",stage:"on",left:80,rows:[[id,0],[9,0]],gates:{}}}',
    invite:'{invite:{what:"butter",by:9,stage:"asking",left:15,said:[[id,"waiting"],[9,"yes"]]}}',
    host:'{invite:{what:"party",by:id,stage:"asking",left:15,said:[[id,"yes"],[9,"waiting"],[8,"yes"]]}}',
@@ -76,7 +76,8 @@ window.jobs=chores;window.hop=hop;window.games=games;window.tow=tow;window.me=()
        const press=async(page,button)=>{for(const on of [true,false]){await page.evaluate(([button,on])=>{window.pad={index:0,connected:true,id:'Xbox',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:on&&i===button,value:+(on&&i===button)}))};tick(3)},[button,on])}}
        // From the menu, with the controller only.
        await press(a,9);assert.equal(await a.evaluate(()=>menuOpen()),true)
-       for(let n=0;n<30&&await a.evaluate(()=>document.activeElement?.dataset.roam!=='butter');n++)await press(a,n<1?15:13)
+       await press(a,15);assert.equal(await a.evaluate(()=>document.activeElement?.id),'page-party');await press(a,0)
+       for(let n=0;n<9&&await a.evaluate(()=>document.activeElement?.dataset.roam!=='butter');n++)await press(a,15)
        assert.equal(await a.evaluate(()=>document.activeElement?.dataset.roam),'butter','the controller reaches Butterfingers in the menu')
        await press(a,0)
        await go(c,()=>{tick();return !!games.offers});assert.match(await c.textContent('.rgCard'),/invites you.*Butterfingers/s)
