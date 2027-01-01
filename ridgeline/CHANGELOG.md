@@ -10,6 +10,11 @@
 - The Specials: a card of three small goals in the game menu under Drive, such as a long drift, a tow or a won game. All three done bring a new card. If you do not like a card, take another one.
 - Nuts you have found already count.
 
+## 1.279.1
+
+- The mouse hole is open at both ends now. An invisible wall stopped you there.
+- Crumbtown Express has a free lane through the cupboards. Invisible posts from the worktop above stood in it.
+
 ## 1.279.0
 
 **The tow line, four jobs in the Kitchen and Order Up!**
