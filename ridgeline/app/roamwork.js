@@ -72,7 +72,8 @@ const far=(s,p)=>hypot(s.state[1]-p[0],s.state[7]-p[1],s.state[2]-p[2])
 export function createWork(room,{world,heldBy=()=>false,masses=s=>s.mass}){
  let leaf=LEAF.up,leafV=0,idle=0,drop=0,dropV=0,stage=0,age=5,pulled=false,on=0,bits=0,steady=0,recipe=0,rest=0,look=0,physics=null,making=false,empty=0,sent='',ago=0,clock=0,taken=false,since=99,did=[]
  const pull=[0,0],pullV=[0,0],push=Array.from({length:THINGS},()=>[0,0,0])
- let rows=GOODS.map((g,i)=>[items[i].x,items[i].y,items[i].z,0,0,0,1]),prev=[]
+ const home=()=>items.map(g=>[g.x,g.y,g.z,0,0,0,1])
+ let rows=home(),prev=[]
  const all={who:()=>[...room.drivers].filter(s=>s.state&&!s.trial),cars:()=>[...room.drivers,...room.roam?.cars??[]].filter(s=>!s.trial&&s.state),news:(what,l)=>did.push([what,l])}
  const grater=createGrater({...all,world:()=>world('lane')}),bowl=createBowl({...all,world:()=>world('bowl')})
  const extra=k=>k===SUGAR?[grater,sugar]:k===BALL?[bowl,ball]:null
@@ -159,6 +160,8 @@ export function createWork(room,{world,heldBy=()=>false,masses=s=>s.mass}){
    push(k,x,y,z){if(extra(k))return extra(k)[0].push(x,y,z);push[k][0]+=x;push[k][1]+=y;push[k][2]+=z},
    get goods(){return {plate:on,on:bits}},
    get scale(){return !!physics},
+   // Everything back to its place around the scale, as an order begins.
+   lay(){physics?.dispose();physics=null;rows=home()},
    tick(dt){
      if(!room.drivers.size)return
      clock+=dt;look-=dt

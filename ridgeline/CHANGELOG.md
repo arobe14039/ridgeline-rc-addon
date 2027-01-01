@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.290.0
+
+**Party and small games look like the Unreal version**
+
+- On a computer the scores stand at the left, invitations and questions at the right, and votes, a game's start and its result across the screen. Phones and tablets keep their places.
+- An invitation says who is in and who still thinks about it, and you can change your mind until it starts.
+- Whoever has the butter or the crown carries a golden sign with name and distance, at the edge of the screen too when they are out of sight.
+- Hide and Seek: whoever counts sees nothing until the others are hidden.
+- Order Up! brings everybody to the kitchen scale and puts the food back around it. Before, it started wherever you stood.
+- Scrambled! sets you in again if you are thrown out of the bowl in the first two seconds.
+- In a Jam: on open cars the jam sits behind the driver, not on them.
+
 ## 1.289.0
 
 **More of the Unreal Kitchen**

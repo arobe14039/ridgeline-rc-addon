@@ -26,8 +26,8 @@ const horns={'whirligust-88':['air',1],'apex-27':['air',1.22],'fernowl-71':['bee
  brackenback:['truck',1.15],'tussock-500':['bulb',1.25],'nettlewasp-200':['beep',1.42],'tall-order':['truck',.86],'skitter-8':['toy',1.12],'dust-baron':['truck',1.32],
  cragjack:['toy',.88],'clay-comet':['air',.84],'swift-a1':['beep',1.36],'balsa-biplane':['bulb',1.45],'paper-plane':['squeak',1.05],'kestrel-h1':['truck',1.5]}
 export const hornOf=id=>horns[id]??['beep',1]
-// Everybody has one color, the same on every screen. Orange is always yourself.
-const tints=['#52e2ff','#8ff0a4','#ffd84d','#ff9ecb','#b9a5ff','#7fb4ff','#d6f25a','#ff8f8f','#6ff0d2','#e6b3ff','#f2c08a','#9fdcff','#c3e88d','#ffb3a7','#a8c0ff','#f4f0a0']
+// Everybody has one color, the same on every screen.
+const tints=['#ffb648','#7fdcff','#8be28b','#ff8fb8','#c9a6ff','#fff07a','#6fe3c8','#ff9a6a','#e8e8f0','#5aa9ff','#d4ff6b','#ff6f91','#9b8cff','#e0c090','#4fd6e0','#d98cd9']
 export const tintOf=uid=>tints[uid%tints.length]
 // Where a point is on the screen. What is outside, or behind, moves to the edge with
 // the direction to it. point: x, y from -1 to 1 and whether it is behind.

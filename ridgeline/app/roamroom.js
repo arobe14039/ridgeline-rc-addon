@@ -48,6 +48,7 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
  function begin(kind,places){
    const g=createGame(kind,drivers(),{...places,dice:dice()})
    if(!g)return false
+   if(kind==='order')work?.lay()
    round_++;game=g;return true
  }
  function vote(){
@@ -175,7 +176,9 @@ export function createRoam(room,{hire,goods=()=>room.roam?.work?.goods??null,wor
        invite=null;only=new Set([...v.yes(),...seats.flatMap((x,i)=>x?.bot>=0&&x.state?[i]:[])])
        if(v.what==='party'){
          const who=[...only].slice(0,FULL)
-         party=who.length>1&&pending.pool.length>1?createParty(who,pending.pool):null
+         // Nobody can hide from the computer, or from somebody who looks at the same screen.
+         const shared=who.some(i=>seats[i].bot>=0||seats[i].s.party&&who.some(k=>k!==i&&seats[k].s?.party===seats[i].s.party)),pool=pending.pool.filter(k=>k!=='hide'||!shared)
+         party=who.length>1&&pool.length>1?createParty(who,pool):null
          if(party)vote();else done()
        }else if(!begin(v.what,pending.places))done()
      }else if(v.stage==='off'){invite=null;leave=bots().length?KEEP:0}
