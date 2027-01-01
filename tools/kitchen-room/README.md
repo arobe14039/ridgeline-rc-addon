@@ -7,7 +7,7 @@ ridgeline-unreal). Building it in the browser takes half a minute and 3 GB, so i
 2. `node capture.cjs <copy>/app raw` builds the room alone in a headless browser and writes every mesh to `raw/<id>.bin` and `raw/meta.json`
    (kind, name, attributes, matrices). The page may crash at the very end, after everything is written. 1.3 GB.
 3. `under.cjs` adds chairs, table legs and the cloth; `MODULES=<folder with node_modules of meshoptimizer and sharp> node pack.mjs raw` writes the
-   pictures and `kitchen-room*.bin`; `solids.mjs raw` writes `kitchen-solid.bin` (what is solid, on a grid of a quarter metre).
+   pictures and `kitchen-room*.bin`; `solids.mjs raw` writes `kitchen-solid.bin` (what is solid, on a grid of a quarter metre). At its end `thin.mjs` lists poles and hollow legs there: wheels pass them by, the body is held out.
 
 What moves (kind `mover:...` in meta.json, and `train`) is left out of both packs: it is drawn and solid by itself, see `roomparts.js`.
 Made from ridgeline-unreal b7fdd173 (version 55).

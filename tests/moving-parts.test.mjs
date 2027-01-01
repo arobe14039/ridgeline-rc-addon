@@ -60,6 +60,11 @@ test('big tires do not climb a wall or a jar and turn the truck over',()=>{
  for(const id of ['tall-order','cragjack']){for(const [x,z,yaw] of [[76,105,PI/2],[60,104,-PI/2]]){const {q}=drive(car(id),x,z,yaw,3,q=>[max(0,min(1,(8-hypot(q.v.x,q.v.z))*.8))],-27);assert(up(q)>.7,id+' at '+[x,z])}
   const o=of('susan');for(const pace of [4,7]){let low=1;drive(car(id),o.at[0],o.at[2]+16,0,6,q=>{low=min(low,up(q));return [max(0,min(1,(pace-hypot(q.v.x,q.v.z))*.8+.1)),[o.at[0],o.at[2]]]},-27);assert(low>.3,id+' at the jars')}}
 })
+test('a table leg or a pole stops a vehicle and does not throw it into the air',()=>{
+ // A leg by the foot of the way up the boxes, met a little off its middle each time.
+ const dx=-.6,dz=.8;for(const id of ['tall-order','cragjack','apex-27','furrowby'])for(const off of [-.6,0,.6]){
+  const r=drive(car(id),141-dx*6+dz*off,113.5-dz*6-dx*off,atan2(-dx,-dz),2.5,q=>[max(0,min(1,(8-hypot(q.v.x,q.v.z))*.8))],-27.2);assert(r.high<-26.3&&up(r.q)>.7,id+' at '+off+' rises to '+r.high.toFixed(1))}
+})
 test('boats and the toy train wait for a parked car, and catch up when it has gone',{skip:!places.camp},()=>{
  const model=tune(CARS[0],[]),rig=(x,y,z)=>({p:{x,y,z},v:{x:0,y:0,z:0},q:{x:0,y:0,z:0,w:1},omega:{x:0,y:0,z:0},yaw:0,model})
  for(const n of ['boat0','toytrain']){const o=of(n),far=rig(o.at[0]+25,o.at[1],o.at[2]);let t=0;const run=(r,s)=>{for(const e=t+s;t<e;t+=STEP)moveParts(STEP,[r],t)};run(far,1)

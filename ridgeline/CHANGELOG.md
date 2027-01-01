@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.9.9
+
+**Table legs and poles in the Kitchen stop you as they should**
+
+- Driving into a table leg, a stool leg or a thin pole no longer throws your vehicle into the air or rolls it over.
+
 ## 1.296.0
 
 **The web game becomes a copy of the Unreal game**

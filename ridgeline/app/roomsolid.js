@@ -15,11 +15,16 @@ export function openSolid(buffer){
  const undo=(A,at)=>{const was=new Int16Array(17);let q=0;for(let k=0;k<w*d;k++)for(let i=most[k]-1;i>=0;i--,q++){const z=B[at+q]|B[at+n+q]<<8;A[q]=was[i]+=(z>>>1)^-(z&1)}}
  undo(tops,0);undo(lows,n*2)
  const wide=Math.ceil(w/16);let q=0;for(let j=0;j<d;j++)for(let i=0;i<w;i++){if(!(i&15))first[j*wide+(i>>4)]=q;q+=most[j*w+i]}
- S={x0,z0,step,w,d,most,tops,lows,first,wide}
+ // Poles and the corners of hollow legs (tools/kitchen-room/thin.mjs): cell, piece, height of the ground round it.
+ const end=32+w*d+(4-w*d%4)%4+n*4,list=buffer.byteLength>end?new Int32Array(buffer,end+4,new Int32Array(buffer,end,1)[0]*3):[],slim=new Uint8Array(list.length?w*d:0),poles=new Map(),near=new Map()
+ S={x0,z0,step,w,d,most,tops,lows,first,wide,slim,poles,near}
+ for(let t=0;t<list.length;t+=3){const k=list[t],i=k%w,j=(k/w)|0,q=start(i,j)+list[t+1],pole={x:x0+i*step,z:z0+j*step,top:tops[q]/100,low:lows[q]/100},area=(pole.x>>2)+','+(pole.z>>2)
+   slim[k]=1;poles.set(q,list[t+2]/100);near.has(area)?near.get(area).push(pole):near.set(area,[pole])}
 }
+export const solidGrid=()=>S
 const start=(i,j)=>{let q=S.first[j*S.wide+(i>>4)];for(let k=j*S.w+(i&~15);k<j*S.w+i;k++)q+=S.most[k];return q}
 // Highest top on one line that is a floor or a wall for a chassis which reaches up to `most`.
-function lineTop(i,j,high){const n=S.most[j*S.w+i];let q=start(i,j);for(const e=q+n;q<e;q++)if(S.lows[q]<=high)return S.tops[q]/100;return ROOM.floor}
+function lineTop(i,j,high){const n=S.most[j*S.w+i];let q=start(i,j);for(const e=q+n;q<e;q++)if(S.lows[q]<=high){const top=S.tops[q]/100,g=S.slim[j*S.w+i]?S.poles.get(q):undefined;return g!==undefined&&(top<g+2||high<top*100+60)?g:top}return ROOM.floor}
 const inRoom=(x,z)=>x>=ROOM.x0&&x<ROOM.x1&&z>=ROOM.z0&&z<ROOM.z1
 // Behind the walls there is something only where the pantry, the mouse's den and its tunnel are.
 const inside=(x,z)=>S&&(inRoom(x,z)||behind(x,z)>0)
@@ -77,6 +82,17 @@ export function holdInRoom(rig,box){
      // Ground that only rises, met by a nose that dips in a hollow or leans in a bend, is for the wheels as well.
      const r=d+.25;if(roomTop(x,z,y)-roomTop(x+nx*r,z+nz*r,y)<min(.5,r*1.3))continue
      if(d>worst){worst=d;px=nx;pz=nz}
+   }
+   // Poles can stand between those points: out by the nearest side of the body.
+   const ahead=box.ahead??box.front,behind=box.behind??box.rear,I=p.x>>2,J=p.z>>2
+   if(S.near.size)for(let i=I-1;i<=I+1;i++)for(let j=J-1;j<=J+1;j++)for(const o of S.near.get(i+','+j)??[]){
+     // Where the pole goes through the plane of the chassis: u to the side, w to the back.
+     const dx=o.x-p.x,dz=o.z-p.z,u=dx*rx+dz*rz,w=dx*fx+dz*fz,y=p.y+ry*u+fy*w,low=y+box.low+step
+     if(abs(u)>=box.w||w<=-ahead||w>=behind||o.top<=low||o.low>=max(low+.1,y+box.high*.8))continue
+     const side=box.w-abs(u),front=w+ahead,back=behind-w,d=min(side,front,back)
+     if(d<=worst)continue
+     worst=d;if(d===side){const s=-sign(u)||1;px=rx*s;pz=rz*s}else if(d===front){px=fx;pz=fz}else{px=-fx;pz=-fz}
+     const l=hypot(px,pz)||1;px/=l;pz/=l
    }
    if(!worst)break
    p.x+=px*worst;p.z+=pz*worst
