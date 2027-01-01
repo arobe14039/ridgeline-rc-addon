@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.288.0
+
+**The Crumb Bowl has its ball**
+
+- Push the ball past the oven gloves into a goal: red plays to the east, blue to the west. The beads over the stand count, and whoever has five goals first wins.
+- The ball is the same for everybody in the room and goes back to the middle after a goal. It can be hooked onto the tow line too.
+
 ## 1.287.0
 
 **The Kitchen is now the one from the Unreal game (its version 54)**
