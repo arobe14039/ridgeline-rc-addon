@@ -257,7 +257,7 @@ let rescue
 // `level` is the chassis height: on layered courses it picks the deck the
 // driver is on, so the camera and shadows ignore bridges overhead.
 let level=Infinity
-const terrainHeight=(x,z,y=level,head)=>rescue.height(x,z,y,head)
+const terrainHeight=(x,z,y=level,head,wheels)=>rescue.height(x,z,y,head,wheels)
 terrainHeight.roof=(x,z,y,head)=>stages[course]?.height?.roof?.(x,z,y,head)??Infinity
 terrainHeight.grip=(x,z)=>stages[course].height.grip(x,z)
 terrainHeight.flow=(x,z,y)=>stages[course]?.height?.flow?.(x,z,y)
@@ -1767,7 +1767,7 @@ const games=createRoamGames({hop:()=>hop,task:()=>chores.task,hooks:()=>rescue.a
  },
  close(){if(panel.open)panel.close()},
  teleport(spot){keys={};drag=null;teleport(spot);safe.push({x:sim.p.x,z:sim.p.z,a:sim.yaw,y:sim.p.y})},
- height:(x,z,y,head)=>terrainHeight(x,z,y,head),
+ height:(x,z,y,head,wheels)=>terrainHeight(x,z,y,head,wheels),
  // Room for something `pad` wide that stands on the ground at y.
  open:(x,y,z,pad)=>!outside(x,z,1+pad,y)&&!(terrainHeight.roof(x,z,y,1)<y+2)&&!fixed.near(x,z)?.some(o=>hypot(o.x-x,o.z-z)<o.r+pad&&y+1.6>o.y0&&y+.3<o.y1)&&!(pad>1&&rescue.near(x,z,pad,pad)),
  // Whether something solid is there, for the view of who seeks.

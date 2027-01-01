@@ -148,7 +148,7 @@ export function createRivals(o){
    const rides=o.rides()
    crew=list.map(([id,k])=>{
      const index=rides.splice(floor(random()*rides.length),1)[0],r={id,k,index,level:Infinity,epoch:0,seq:0,hands:createHands(SKILL[k]),free:Array(7).fill(1),over:0,purse:0,held:false}
-     r.rig=o.make(index,(x,z,y=r.level,head)=>o.height(x,z,y,head))
+     r.rig=o.make(index,(x,z,y=r.level,head,wheels)=>o.height(x,z,y,head,wheels))
      put(r,at(id)??{...at(0),x:at(0).x+4*(k+1)})
      return r
    })

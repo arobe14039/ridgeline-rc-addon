@@ -306,9 +306,9 @@ export function createRescue(stages,send,nameOf,solids){
    torque.crossVectors(arm,f).multiplyScalar(.55).clampLength(0,dt*9)
    sim.omega.add(torque)
  }
- function height(x,z,y,head){
-   if(!live)return stage.height(x,z,y,head)
-   let h=stage.solid(x,z,y,head)
+ function height(x,z,y,head,wheels){
+   if(!live)return stage.height(x,z,y,head,wheels)
+   let h=stage.solid(x,z,y,head,wheels)
    // The bridge sags. The worktop below it does not.
    if(stage.deflect&&h>.05&&abs(x)<1.91&&z< -3&&z> -19)h-=stage.deflect(x,z)
    for(const o of nearby)h=max(h,topAt(o,x,z))
