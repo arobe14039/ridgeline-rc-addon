@@ -43,6 +43,7 @@ import {stands} from './movers.js'
 import {createJobs} from './roamjobs.js'
 import {createTow} from './roamtow.js'
 import {createHop} from './roamhop.js'
+import {MATS} from './roamrules.js'
 import {tablePlaces,roomPlaces,larderPlace,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {createLooks} from './roamlooks.js'
 import {createSpecials} from './roamspecials.js'
@@ -2294,7 +2295,8 @@ const games=createRoamGames({hop:()=>hop,task:()=>chores.task,hooks:()=>rescue.a
  send:packet=>{if(socket?.readyState===1&&revision>=0)socket.send(JSON.stringify({revision,roam:packet}))},
  notify:text=>rescue.notify(text),sound:(name,power)=>sound.item?.(name,power,0),rumble:(a,b,c)=>rumble.pulse?.(a,b,c),
  extent:rig=>things.extent(rig),podium:roamPodium,shade(on){rigs.get(selection).root.visible=car.p.visible=on},
- stands:()=>({...stands,scale:chores.here}),
+ // The pantry is another room behind the Kitchen's: there is no game where it is not.
+ stands:()=>({...stands,scale:chores.here,larder:course===1&&MATS.every(({x,y,z})=>!outside(x,z,3,y+.6)&&Math.abs(terrainHeight(x,z,y+1)-y)<.3)}),plate:()=>Math.round(chores.plate),
  // The computer's drivers take land vehicles that forgive a bump, one of each kind, and not the player's.
  rides:()=>['tall-order','skitter-8','furrowby','dust-baron','brackenback','whirligust-88'].map(name=>fleet.findIndex(m=>m.id===name)).filter(i=>i>=0&&i!==selection),
  make(index,height){

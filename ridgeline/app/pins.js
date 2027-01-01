@@ -146,8 +146,10 @@ export function createDrivers(point){
      tag.speech.hidden=!said?.text
      if(said?.text&&tag.speech.textContent!==said.text)tag.speech.textContent=said.text
      tag.rig=rig
+     // A team's color, and room for what it carries over its roof.
+     const team=racing?.team?.(id)??'';if(team!==(tag.team??'')){tag.team=team;tag.root.style.setProperty('--accent',team||tintOf(id))}
      const pos=rig.p.position
-     point.copy(pos);point.y+=rig.fly?1.45:1.12
+     point.copy(pos);point.y+=(rig.fly?1.45:1.12)+(racing?.lift?.(id)??0)
      point.applyMatrix4(cam.matrixWorldInverse)
      if(tag.bot!==!!driver?.bot){
        tag.bot=!!driver?.bot

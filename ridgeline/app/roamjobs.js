@@ -143,7 +143,7 @@ export function createJobs(o){
    if(tipped>1.5&&!quiet&&by){quiet=20;o.say('It only tips. Somebody has to pull the other cord too','',5)}
  }
  return {
-   JOBS,receive,goods,complete:done,
+   JOBS,receive,goods,complete:done,get plate(){return to.on},
    // {title, value, line, spot, button}: what the card says.
    get task(){return task&&{...task,line:line(task),button:button(task.what,o.attached(),o.reach())}},
    get here(){return !!built&&o.course()===1},

@@ -33,7 +33,7 @@ window.jobs=chores;window.hop=hop;window.games=games;window.tow=tow;window.me=()
    invite:'{invite:{what:"butter",by:9,stage:"asking",left:15,said:[[id,"waiting"],[9,"yes"]]}}',
    host:'{invite:{what:"party",by:id,stage:"asking",left:15,said:[[id,"yes"],[9,"waiting"],[8,"yes"]]}}',
    vote:'{party:{at:4,games:4,in:[id,9,8,7],joining:[],sum:[],pick:["hide","spill"],votes:[[id,9],[8]],chosen:null,left:8}}',
-   sign:'{game:{...game,stage:"ready"},party}',board:'{game,party}',result:'{game:{...game,stage:"over"},party}',podium:'{party:{...party,podium:[9,id,8,7],stand:[0,0,0,0],left:12}}'}
+   sign:'{game:{...game,stage:"ready"},party}',raid:'{game:{...game,kind:"raid",gone:5,spots:[[270,-28,-127],[336,-28,-154]],rows:game.rows.map((r,i)=>[...r.slice(0,2),i%2,i%2])}}',order:'{game:{...game,kind:"order",want:350}}',board:'{game,party}',result:'{game:{...game,stage:"over"},party}',podium:'{party:{...party,podium:[9,id,8,7],stand:[0,0,0,0],left:12}}'}
  async function layouts(touch,sizes){
    const page=await open('layout'+touch+Date.now(),touch?{hasTouch:true,isMobile:true}:{})
    for(const [width,height] of sizes){
