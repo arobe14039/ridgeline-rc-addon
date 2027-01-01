@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.288.0
+## 1.289.0
 
 **More of the Unreal Kitchen**
 
@@ -9,6 +9,13 @@
 - Spectators stand beside The Grater Escape.
 - The places on the Kitchen's floor have names, and a helicopter in the air over the floor no longer reads "Noodle Canyon" everywhere.
 - Messages also show while you fly the helicopter.
+
+## 1.288.0
+
+**The Crumb Bowl has its ball**
+
+- Push the ball past the oven gloves into a goal: red plays to the east, blue to the west. The beads over the stand count, and whoever has five goals first wins.
+- The ball is the same for everybody in the room and goes back to the middle after a goal. It can be hooked onto the tow line too.
 
 ## 1.287.0
 
