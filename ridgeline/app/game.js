@@ -441,7 +441,7 @@ function stoneItems(){
 let fixed=null,debris=null,visit=0,propsReady=null
 function loadProps(index){
  // The ground below any deck. The decks themselves are slabs.
- const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z)=>offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index===3?(x,z)=>labHeight(x,z,-Infinity,0):index?stages[index].floor??stages[index].solid:rockFloor
+ const ground=index===2?(x,z)=>stages[2].solid(x,z,1.5,-Infinity):index===1?(x,z,low)=>low?kitchen.solid(x,z,ROOM.floor,1.2):offTable(x,z)?-30:kitchen.solid(x,z,-Infinity):index===3?(x,z)=>labHeight(x,z,-Infinity,0):index?stages[index].floor??stages[index].solid:rockFloor
  const posts=solids(index,index===2?(x,z)=>stages[2].solid(x,z,-1):ground,index?[]:cacti)
  // Wheels climb over the low ones: they are part of the ground.
  fixed=solidField(posts.filter(p=>!p.low))
@@ -1063,7 +1063,7 @@ function moveProps(dt){
  const pace=hypot(sim.v.x,sim.v.z)
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
- stages[course]?.play?.(dt,debris,sim.p,(text,best)=>{rescue.notify(text);sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
+ stages[course]?.play?.(dt,debris,sim.p,(text,best)=>{if(trials.active)return;rescue.notify(text);sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
  for(const {kind,power,p} of debris.knocks.splice(0)){
    rumble.knock(power,p.distanceTo(sim.p))
    // Left and right as the camera sees it.
@@ -1083,7 +1083,9 @@ const self={}
 const answer={
  // A bell carries across the valley, a piano key across the room.
  key(key,loud,at,bell){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements;sound.pling?.(key,loud*max(0,1-d/(bell?260:90))**1.5,.7*(dx*e[0]+dz*e[2])/max(8,d),bell)},
- play(name,loud,at){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz),e=cam.matrixWorld.elements;if(d<70)sound.item?.(name,loud*(1-d/70),.7*(dx*e[0]+dz*e[2])/max(8,d))},
+ play(name,loud,at,pitch){const dx=at.x-sim.p.x,dz=at.z-sim.p.z,d=hypot(dx,dz,(at.y??sim.p.y)-sim.p.y),e=cam.matrixWorld.elements;if(d<70)sound.item?.(name,loud*(1-d/70),.7*(dx*e[0]+dz*e[2])/max(8,d),pitch)},
+ // In a run against the clock nobody wants to read about bubbles.
+ say(text,best){if(trials.active)return;rescue.notify(text);if(best)rumble.pulse?.(.4,.5,.25)},
  notify(text,at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rescue.notify(text)},
  cheer(at){if(hypot(sim.p.x-at.x,sim.p.z-at.z)<45)rumble.pulse?.(.4,.5,.25)}
 }

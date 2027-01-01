@@ -6,6 +6,10 @@ import {mergeVertices} from './node_modules/three/examples/jsm/utils/BufferGeome
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 const {PI,sin,cos,abs,min,max,ceil,round,floor,hypot}=Math
 
+import {board} from './cheeseblocks.js'
+import {isLean} from './pictures.js'
+import {foodMaterials,CHEESE} from './foodkit.js'
+let cheeses=0
 export function pastaLooks({add,cube,shift,curved,rand,tone,painted,candy,crumb,steel,wood}){
  const YELLOW=[0xf2c65a,0xecbb4c,0xf6cf6c]
  const soft=(at,x,y,z,w,h,d,color,material,r)=>add(material,mergeVertices(new RoundedBoxGeometry(w,h,d,4,min(r,w/2.02,h/2.02,d/2.02)).translate(0,-h/2,0)),at.clone().multiply(shift(x,y,z)),color)
@@ -40,9 +44,8 @@ export function pastaLooks({add,cube,shift,curved,rand,tone,painted,candy,crumb,
    },
    // A young cheese cut into a ramp, in red wax.
    gouda(o,at){
-     const h=max(.5,o.thick);cube(at,0,0,0,o.w-.24,h,o.d,0xf4bf45,candy(),.05)
-     for(const k of [-1,1])cube(at,k*(o.w/2-.08),.012,0,.2,h+.03,o.d,0xc8342a,candy(),.07)
-     const spots=[];for(let i=0;i<o.w*o.d*2&&spots.length<o.w*o.d*.42;i++){const r=.09+rand()*.2,x=(rand()-.5)*(o.w-.9),z=(rand()-.5)*(o.d-.9);if(spots.every(p=>hypot(p[0]-x,p[1]-z)>p[2]+r+.16)){spots.push([x,z,r]);eye(at,x,z,r)}}
+     const h=max(.5,o.thick),c=board(o.w,o.d,h,++cheeses,(isLean()?2.1:1.55)*(o.d>14?.075:.06)),g=new T.BufferGeometry();for(const [k,a,n] of [['position',c.pos,3],['normal',c.nor,3],['color',c.color,3],['finish',c.gloss.flatMap(q=>[CHEESE+min(1.9,q)*.49,1.5]),2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));g.setIndex(c.index);g.userData.dressed=true;add(foodMaterials().food,g,at.clone())
+     const spots=[];for(let i=0;i<o.w*o.d*2&&spots.length<o.w*o.d*.42;i++){const r=.09+rand()*.2,x=(rand()-.5)*(o.w-.9),z=(rand()-.5)*(o.d-.9);if(spots.every(p=>hypot(p[0]-x,p[1]-z)>p[2]+r+.16)){spots.push([x,z,r])}}
    },
    // The paddle that puts a pizza into the oven: pale wood, scorched at the rim.
    peel(o,at){

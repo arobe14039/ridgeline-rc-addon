@@ -185,8 +185,8 @@ export const tap={x:-7,z:-108.4}
 // Scans nobody drives on.
 // kitchensolids.js makes them solid.
 export const scenery=[]
-place('pot',23,-92.6,{y:hob.top,a:.6},scenery)
-place('casserole',41,-105.4,{y:hob.top,a:.25},scenery)
+place('pot',23,-92.6,{y:hob.top+.46,a:.6},scenery)
+place('casserole',41,-105.4,{y:hob.top+.46,a:.25},scenery)
 place('kettle',55,-106.4,{a:2.2},scenery)
 place('jug',11.4,-94.6,{a:1.9},scenery)
 place('teapot',11.4,-81,{a:.5},scenery);place('cup',15.4,-80.6,{a:2},scenery)

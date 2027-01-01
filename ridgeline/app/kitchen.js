@@ -16,6 +16,7 @@ import {bringToLife} from './life.js'
 import {simmer} from './simmer.js'
 import {airClock} from './clutter.js'
 import {papercraft} from './papercraft.js'
+import {printNews} from './news.js'
 import {bubbleWrap} from './bubblewrap.js'
 import {cereal} from './cereal.js'
 import {flour} from './flour.js'
@@ -28,7 +29,11 @@ import {table} from './pizzeria.js'
 import {mote} from './weather.js'
 import {RAMP} from './megaramp.js'
 import {drawMegaRamp} from './megarampscape.js'
-import * as T from './node_modules/three/build/three.module.js'
+import {loosePaper} from './loosepaper.js'
+import {watch,lying,lay} from './movers.js'
+import {floorGames} from './floorgames.js'
+import {painted} from './lanepaint.js'
+import {lighter as T} from './lighter.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {SUGAR,terrainPatches,tableWidth,tableDepth,tableCenter,books,cans,rollers,deck,paperHeight,surface,heightFieldGrid} from './tabletop.js'
@@ -153,17 +158,17 @@ export function buildKitchen(){
  const card=grain(mat(0xc98f4e,{roughness:.86}),{scale:2,tone:.06,bump:.008})
  const tape=mat(0x2468cc,{roughness:.55})
  // Typeset a fictional newspaper, then lay strips across a crumpled height field.
- const news=paint(1536,1536,(c,w,h)=>{
+ const news=paint(2048,2048,(c,w,h)=>{c.scale(4/3,4/3);w=h=1536;const line$=printNews(c)
    c.fillStyle='#dcc79c';c.fillRect(0,0,w,h)
    for(let j=0;j<4;j++)for(let i=0;i<4;i++){
      c.save();c.translate(i*384+192,j*384+192);c.rotate((rand()-.5)*.35)
-     c.fillStyle=['#e3cda0','#eddcb4','#cbbd9c','#e2cfa6'][i^j];c.fillRect(-192,-192,384,384)
-     c.fillStyle='#363531';c.font='bold 37px Georgia'
+     c.fillStyle=['#e3cda0','#eddcb4','#cbbd9c','#e2cfa6'][i^j];c.shadowColor='#3a281488';c.shadowBlur=16;c.beginPath();for(let k=0;k<=64;k++){const e=k/16,q=Math.floor(e)%4,t=(e%1)*400-200,r=200+3*Math.sin(k*2.7+i*5+j*3)+2.5*Math.sin(k*7.1);c.lineTo(...[[t,-r],[r,t],[-t,r],[-r,-t]][q])}c.fill();c.shadowColor='transparent'
+     line$(i,j);c.fillStyle='#363531';c.font='bold 0px Georgia'
      c.fillText(['THE DAILY RC','TRAIL TIMES','ROCK & ROLL','RIDGELINE'][i^j],-172,-136)
-     c.fillRect(-172,-128,340,4)
+     
      for(let k=0;k<3;k++)for(let line=0;line<24;line++){
        const x=-172+k*115,y=-106+line*12
-       c.font='10px serif';c.fillText(['On a little wooden table','the crew built a summit','of paper, glue and twine.','Climbing into the light,','the four wheels gripped'][line%5],x,y,105)
+       
      }
      c.restore()
    }
@@ -177,41 +182,41 @@ export function buildKitchen(){
  const sample=heightFieldGrid(pos.array)
  const height=surface(sample,patches)
  const solid=surface(sample,patches,true),bare=surface(sample,patches,true,false)
- const papier=mat(0xfff8ee,{map:news,flatShading:true,roughness:.93})
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i)+11,z=pos.getZ(i)+10,n=q=>.5+.25*Math.sin(q*1.9)+.15*Math.sin(q*5.3+1)+.1*Math.sin(q*13.7+2);if(Math.abs(x)>6.99)pos.setX(i,-11+Math.sign(x)*(7-.42*n(z+x)));if(Math.abs(z)>7.99)pos.setZ(i,-10+Math.sign(z)*(8-.42*n(x+z)))}paper.computeVertexNormals();const papier=mat(0xfff8ee,{map:news,roughness:.93})
  const hill=new T.Mesh(paper,papier);hill.castShadow=hill.receiveShadow=true;scene.add(hill)
- for(const side of [-1,1])for(let i=0;i<4;i++)box(tape,-11+side*6.96,.032,-4-4*i,1.38,.025,.55,0,0,(rand()-.5)*.36)
+ for(let i=0;i<8;i++)rand()
  // Soup cans hold up the bridge where its slopes begin, and roll about the slalom.
  const larder=openLarder(scene,shadow),bakes=bakery({add,mat,paint,rand,box,ring,cylinder})
  cans.forEach(([x,z],i)=>{
    const size=[1.04,(i<4?2.6:3.15)/2.91,1.04],turn=i*2.2+.4
-   if(i<4){shade(x,z,3.6,3.6);larder.stand('soup',x,0,z,turn,size)}
+   if(i<4)shade(x,z,3.6,3.6)
    else{larder.carry(part(i-4),'soup',turn,size,items[i-4].y,x,z,1);endPart()}
  })
  // Bend the actual ramp and slat vertices with the server spring.
  bending=true
  // Corrugated approach ramps and separate craft sticks over the can piers.
  const slats=[0xffdfaa,0xffebb8,0xeacc94,0xffde91].map(color=>mat(color,{map:wood}))
- const slope=Math.atan(.575),length=hypot(5.6,3.22)
+ const gone=()=>{},slope=Math.atan(.575),length=hypot(5.6,3.22)
  for(const side of [-1,1]){
    const z=-11+side*5.2,angle=side*slope
-   box(card,0,1.5,z,3.82,.18,length,.032,angle)
+   gone()
    for(let j=-1;j<=1;j+=2){
-     box(tape,j*1.62,1.614,z,.33,.027,length,0,angle)
-     box(card,j*1.44,3.01,-11,.24,.22,5.5,.024)
+     gone()
+     gone()
    }
    for(let j=-2;j<=2;j++){
      const v=z+j*.95
-     box(cream,0,deck(v)+.012,v,2.54,.038,.085,0,angle)
+     gone(v)
    }
    shade(0,z,7.5,11)
  }
- for(let i=0;i<12;i++)box(slats[i%4],0,3.15,-13.2+i*.4,3.83,.14,.387,.066,0,(rand()-.5)*.012)
+ for(let i=0;i<12;i++)gone((rand()-.5)*.012)
  shade(0,-11,7,11)
  bending=false
  // Hand-cut pennants on skewers and sagging cotton string.
  const fabric=new Map()
  function flag(x,y,z,color){
-   cylinder(card,x,y+1.08,z,.044,2.16,10)
+   cylinder(card,x,y+1.08,z,.044,2.16,10);add(new T.SphereGeometry(.095,18,12),card,x,y+2.2,z)
    // The cloth is folded round its stick and waves toward the tip.
    const g=new T.PlaneGeometry(1.2,1,8,4),P=g.attributes.position
    for(let i=0;i<P.count;i++){const t=P.getX(i)/1.2+.5,v=P.getY(i);P.setXYZ(i,-.05+1.2*t,-.34+v*.69*(1-t*.96)+.03*t,.12*t*Math.sin(t*5.2+v*.8)+(t<.01?.05:0))}
@@ -221,8 +226,8 @@ export function buildKitchen(){
  }
  for(const side of [-1,1]){
    const x=side*1.89
-   for(const z of [-13.3,-8.7])flag(x,3.2,z,side===1?yellow:red)
-   const path=new T.CatmullRomCurve3([new T.Vector3(x,4.39,-13.3),new T.Vector3(x,3.88,-11),new T.Vector3(x,4.39,-8.7)])
+   for(const z of [-13.3,-8.7])flag(x,2.98,z,side===1?yellow:red)
+   const path=new T.CatmullRomCurve3([new T.Vector3(x,4.17,-13.3),new T.Vector3(x,3.67,-11),new T.Vector3(x,4.17,-8.7)])
    add(new T.TubeGeometry(path,18,.036,6,false),cream,0,0,0)
  }
  books.forEach(([x,z,w,d,y],i)=>{part(23+i);bakes.book(x,y,z,w,d,i);endPart()})
@@ -240,7 +245,7 @@ export function buildKitchen(){
    for(let i=0;i<30;i++){c.strokeStyle='#a8713e33';c.lineWidth=2+rand()*7;c.beginPath();c.arc(256+rand()*40-20,256+rand()*40-20,40+rand()*170,rand()*7,rand()*7);c.stroke()}
  })
  const coffee=new T.CircleGeometry(1.72,48).rotateX(-PI/2)
- add(coffee,mat(0xffffff,{map:froth,roughness:.22}),18,3.72,-15)
+
  // Tape lanes and a worn checker strip at the staging area.
  const grid=paint(1024,128,(c,w,h)=>{
    c.fillStyle='#fff2d4';c.fillRect(0,0,w,h)
@@ -248,11 +253,11 @@ export function buildKitchen(){
    for(let i=0;i<16;i++)c.fillRect(i*64,i%2*64,64,64)
    for(let i=0;i<6000;i++){c.fillStyle='#ceb58642';c.fillRect(rand()*w,rand()*h,3,1)}
  })
- box(mat(0xffffff,{map:grid}),0,.016,-2.6,4.6,.02,.57,.008)
+ 
  for(const s of [-1,1]){
-   box(tape,s*2.17,.01,.16,.21,.016,5.15,0,0,s*.022)
-   for(let i=0;i<5;i++)box(cream,s*2.45,.022,-1.8+i,.17,.018,.51)
-   for(let i=0;i<3;i++)box(yellow,s*(3+i*.57),.019,-1,.33,.018,.86,0,0,-.38)
+   gone()
+   for(let i=0;i<5;i++)gone()
+   for(let i=0;i<3;i++)gone()
  }
  // The bare side of a cut-up carton: flutes, a fold and a stock number.
  const plain=mat(0xffffff,{roughness:.93,map:paint(512,256,(c,w,h)=>{
@@ -266,11 +271,11 @@ export function buildKitchen(){
  function placard({heading,caption}){
    const x=0,z=0,turn=0
    const face=paint(768,384,(c,w,h)=>{
-     c.fillStyle='#e7bf86';c.fillRect(0,0,w,h)
-     for(let i=0;i<22000;i++){c.fillStyle=rand()<.4?'#74421419':'#fff2';c.fillRect(rand()*w,rand()*h,5,1)}
-     c.strokeStyle='#4a301f';c.lineWidth=8;c.strokeRect(21,20,w-42,h-40)
-     c.textAlign='center';c.fillStyle='#433126';c.font='bold 132px B, sans-serif';c.fillText(heading,384,181,672)
-     c.fillStyle='#af3815';c.font='bold 70px sans-serif';c.fillText(caption,384,288,655)
+     c.fillStyle='#2c716c';c.fillRect(0,0,w,h);c.fillStyle='#f6e8c8';c.beginPath();c.roundRect(20,20,w-40,h-40,26);c.fill();c.save();c.clip();for(let i=0;i<48;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#2b2a33':'#fffaf0';c.fillRect(i*16,h-52+j*16,16,16)}c.restore()
+     for(let i=0;i<9000;i++){c.fillStyle=rand()<.5?'#7a4a1c12':'#ffffff1a';c.fillRect(rand()*w,rand()*h,14+rand()*40,1)}
+     for(const [X,Y] of [[44,44],[w-44,44]]){c.fillStyle='#b98a3c';c.beginPath();c.arc(X,Y,9,0,7);c.fill();c.strokeStyle='#6d4a18';c.lineWidth=3;c.beginPath();c.moveTo(X-6,Y-3);c.lineTo(X+6,Y+3);c.stroke()}
+     c.textAlign='center';c.fillStyle='#2b2a33';c.font='bold 132px B, sans-serif';c.fillText(heading,384,184,640)
+     c.fillStyle='#c2451e';c.font='bold 66px sans-serif';c.fillText(caption,384,284,640)
    })
    box(card,x,1.78,z,3.16,1.58,.09,.04,0,turn)
    add(new T.PlaneGeometry(3.13,1.55),mat(0xffffff,{map:face}),x+.05*sin(turn),1.78,z+.05*cos(turn),0,turn)
@@ -279,7 +284,7 @@ export function buildKitchen(){
    for(const s of [-1,1]){
      const u=x+s*1.14*cos(turn)-.095*sin(turn),v=z-s*1.14*sin(turn)-.095*cos(turn)
      cylinder(card,u,1.23,v,.052,2.46,10)
-     box(tape,u,.04,v,.34,.08,.87,.025,0,turn)
+     box(card,u,.04,v,.3,.08,.87,.03,0,turn);box(tape,u,.081,v,.306,.008,.24,.002,0,turn)
    }
  }
  const title=paint(1024,512,(c,w,h)=>{
@@ -289,6 +294,13 @@ export function buildKitchen(){
    c.font='bold 135px Georgia';c.fillText('CRAWLING',512,333,850)
    c.font='40px Georgia';c.fillText('•   VOL.  01   •',512,410)
  })
+ {const T8=['THE ART OF THE DRIFT','SPRINGS, SHOCKS & SOUP','MAPS OF THE COUNTERTOP','A SHORT HISTORY OF JUMPING','BATTERIES FOR BEGINNERS','TYRES I HAVE LOVED','THE COMPLEAT PIT LANE COOK','HOW TO LAND ON ALL FOUR']
+   const strips=mat(0xffffff,{transparent:true,roughness:.5,map:paint(1024,1024,(c,w,h)=>{c.textAlign='center';c.textBaseline='middle'
+    T8.forEach((t,i)=>{const y=i*128+64;c.fillStyle=c.strokeStyle=i===3?'#7a3b1c':'#ffdb85';c.font='bold 62px Georgia';const l=Math.min(780,c.measureText(t).width);c.fillText(t,512,y+2,780)
+     c.lineWidth=5;for(const s of [-1,1]){const a=512+s*(l/2+34);c.beginPath();c.moveTo(a,y);c.lineTo(512+s*490,y);c.stroke();c.save();c.translate(a,y);c.rotate(Math.PI/4);c.fillRect(-11,-11,22,22);c.restore()}})})})
+   const back=target;books.slice(0,-1).forEach(([x,z,w,d,y],i)=>{target=loose.at(i-books.length);const n=books[i+1]
+    for(const s of [-1,1]){const gap=s>0?z+d/2-n[1]-n[3]/2:n[1]-n[3]/2-z+d/2,h=Math.min(.5,gap-.33),g=new T.PlaneGeometry(w-.8,h),v=g.attributes.uv;for(let k=0;k<v.count;k++)v.setY(k,1-(i+1-v.getY(k)*.94-.03)/8)
+     g.rotateX(-PI/2);if(s<0)g.rotateY(PI);add(g,strips,x,y+.009,z+s*(d/2-.3-h/2))}});target=back}
  const [bx,bz,bw,bd,by]=books.at(-1)
  target=loose.at(-1)
  add(new T.PlaneGeometry(bw-.8,bd-.33),mat(0xffffff,{map:title,transparent:true}),bx,by+.009,bz,-PI/2)
@@ -329,9 +341,9 @@ export function buildKitchen(){
  // For tools/build-kitchen-solids.mjs: what is loose or belongs to a trial.
  const tag=(what,f)=>{const n=scene.children.length,out=f();for(const o of scene.children.slice(n))o.userData[what]=true;return out}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
- const drawn=tag('loose',()=>drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder),spec=>piece(()=>models[spec.kind](spec))))
+ const drawn=tag('loose',()=>drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder&&!o.quat),spec=>piece(()=>models[spec.kind](spec))))
  const goods=tag('loose',()=>larder.loose(debris[1].filter(o=>o.larder),solid))
- const props=debris[1].map(spec=>spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
+ const props=debris[1].map(spec=>spec.quat?{spec,draw(p,q){lay(lying[spec.lies].m,p.x,p.y,p.z,q.x,q.y,q.z,q.w)}}:spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Little light gets under round things, so a soft dark patch goes with each.
  {
    const round=[...props.filter(o=>o.spec.kind==='egg'||o.spec.scan)],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
@@ -361,8 +373,12 @@ export function buildKitchen(){
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false})))
  scene.add(flecks)
  // After the batches, in one group of its own: tools/build-kitchen-solids.mjs passes it by.
+ if(RAMP){painted(oak);painted(scene.userData.tabletop,{mean:.124,maple:0})}
  const dipper=RAMP?drawMegaRamp({scene,wood,paint,worktop:oak,tabletop:scene.userData.tabletop}):null
+ // Before the pack is drawn: it makes the shapes of what the games have put down.
+ const games=floorGames((x,z,y)=>height(x,z,y,1))
  const room=kitchenPack(scene,{oak})
+ const whirl=loosePaper(scene,{ground:solid,dipper:dipper?.papers,watch})
  let time=0
  let sag=0,tilt=0
  function deflect(x,z){return (sag+tilt*x)*span(z)+sag*.34*ramp(z)}
@@ -375,12 +391,12 @@ export function buildKitchen(){
    }
  }
  const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms})
- return {scene,dusk,height,solid,loose,props,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
+ return {scene,dusk,height,solid,loose,props,spots:games.spots,touch:games.touch,play:games.play,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
    // Keep shadow resolution local even at the far corners, and up and down the mega ramp, which begins beside
    // the counter. On the counter and the table it stays at their height.
    const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
    follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
-   time+=dt;dusk?.update(dt);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
+   time+=dt;whirl(dt);dusk?.update(dt);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

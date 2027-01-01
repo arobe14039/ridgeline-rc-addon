@@ -146,6 +146,8 @@ function taxi(s,dt,gas,steering,pitch){
 // the plane turns itself back. Returns nothing: events are read off `s`.
 export function soar(s,dt,{gas=0,steering=0,pitch=0,rudder=0},zone){
  s.trick=null
+ // Some courses have a second room behind a door.
+ if(zone?.at)zone=zone.at(s.p,s.v)
  if(s.wreck>0){tumble(s,dt);return}
  if(!s.air){taxi(s,dt,gas,clamp(steering+rudder,-1,1),pitch);if(!s.air)return}
  axes(s)

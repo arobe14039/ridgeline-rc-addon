@@ -129,8 +129,10 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
      item.p.set(item.x,item.y,item.z);item.draw?.(item.p,item.q);flexes.push(item)
      return
    }
+   // Below the table there is a second ground, the floor of the room.
+   item.low=spec.y<-4
    item.home={p:new V(spec.x,(spec.y??ground(spec.x,spec.z))+(spec.lift??0),spec.z),
-     q:spec.q?.clone()??new Q().setFromEuler(euler.set(spec.pitch??0,spec.turn??0,spec.roll??0,'YXZ'))}
+     q:spec.q?.clone()??(spec.quat?new Q(...spec.quat).normalize():null)??new Q().setFromEuler(euler.set(spec.pitch??0,spec.turn??0,spec.roll??0,'YXZ'))}
    item.p=item.home.p.clone();item.q=item.home.q.clone();item.v=new V();item.body=null;item.moved=item.awake=item.dirty=false
    item.reach=max(...spec.shapes.map(([type,size,at])=>hypot(...at)+hypot(...size)))
    if(!spec.kick)item.draw?.(item.p,item.q)
@@ -166,12 +168,12 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
  }
  // What the model looks like, if somebody cut it; the plain shapes if not.
  const solidOf=spec=>spec.solid?shapeOf(spec.solid,spec.solid.map(points=>['hull',points,[0,0,0]])):shapeOf(JSON.stringify(spec.shapes),spec.shapes)
- function create(shape,p,q,type,{mass=0,friction=.8,fast=false}={}){
+ function create(shape,p,q,type,{mass=0,friction=.8,fast=false,drag=[.12,.35],bounce=.18}={}){
    pos.Set(p.x,p.y,p.z);rot.Set(q.x,q.y,q.z,q.w)
    const cfg=new J.BodyCreationSettings(shape,pos,rot,type,0)
-   cfg.mFriction=friction;cfg.mRestitution=type===J.EMotionType_Dynamic?.18:.1
+   cfg.mFriction=friction;cfg.mRestitution=type===J.EMotionType_Dynamic?bounce:.1
    if(type===J.EMotionType_Dynamic){
-     cfg.mLinearDamping=.12;cfg.mAngularDamping=.35
+     cfg.mLinearDamping=drag[0];cfg.mAngularDamping=drag[1]
      cfg.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia
      cfg.mMassPropertiesOverride.mMass=mass
      if(fast)cfg.mMotionQuality=J.EMotionQuality_LinearCast
@@ -185,9 +187,9 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
  function destroy(b){const id=b.GetID();bodies.RemoveBody(id);bodies.DestroyBody(id)}
  const still=new Q()
  // Ground is built in small squares, only under objects that may move.
- function floorUnder(x,z,pad=1.7){
+ function floorUnder(x,z,low=false,pad=1.7){
    for(let i=floor((x-pad)/TILE);i<=floor((x+pad)/TILE);i++)for(let j=floor((z-pad)/TILE);j<=floor((z+pad)/TILE);j++){
-     const key=(i+512)*1024+j+512
+     const key=((i+512)*1024+j+512)*2+ +low
      let tile=tiles.get(key)
      if(!tile){
        const cfg=new J.HeightFieldShapeSettings(),x0=i*TILE,z0=j*TILE
@@ -195,13 +197,13 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
        cfg.mOffset.Set(x0,0,z0);cfg.mScale.Set(PITCH,1,PITCH)
        const data=cfg.mHeightSamples
        data.reserve(SAMPLES*SAMPLES)
-       for(let b=0;b<SAMPLES;b++)for(let a=0;a<SAMPLES;a++)data.push_back(ground(x0+a*PITCH,z0+b*PITCH))
+       for(let b=0;b<SAMPLES;b++)for(let a=0;a<SAMPLES;a++)data.push_back(ground(x0+a*PITCH,z0+b*PITCH,low))
        const result=cfg.Create()
        if(!result.IsValid())throw Error('Invalid prop ground')
        tile={bodies:[create(result.Get(),out.set(0,0,0),still,J.EMotionType_Static)]}
        result.Clear();J.destroy(cfg)
        const stands=[]
-       for(const o of posts){
+       if(!low)for(const o of posts){
          // A thick post also belongs to the squares it reaches into.
          const r=max(0,o.r-1)
          if(o.x+r<x0||o.x-r>=x0+TILE||o.z+r<z0||o.z-r>=z0+TILE)continue
@@ -210,7 +212,7 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
        }
        // One body for all of them: some things are filled with dozens of discs.
        if(stands.length){const shape=compound(stands);tile.bodies.push(create(shape,out.set(x0,0,z0),still,J.EMotionType_Static));shape.Release()}
-       for(const {x,y,z,half,turn,pitch} of slabs){
+       if(!low)for(const {x,y,z,half,turn,pitch} of slabs){
          const reach=hypot(half[0],half[2])
          if(x+reach<x0||x-reach>x0+TILE||z+reach<z0||z-reach>z0+TILE)continue
          vec.Set(...half)
@@ -224,8 +226,8 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
  function wake(item,own){
    if(item.body)return
    const {spec}=item
-   floorUnder(item.p.x,item.p.z)
-   item.body=create(solidOf(spec),item.p,item.q,J.EMotionType_Dynamic,{mass:spec.mass,friction:spec.friction,fast:spec.mass<.1})
+   floorUnder(item.p.x,item.p.z,item.low,max(1.7,min(item.reach,6)))
+   item.body=create(solidOf(spec),item.p,item.q,J.EMotionType_Dynamic,{mass:spec.mass,friction:spec.friction,fast:spec.mass<.1,drag:spec.drag,bounce:spec.bounce})
    item.v.set(0,0,0);item.own=own;item.still=0
    active.add(item)
  }
@@ -318,13 +320,13 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
    }
    // Neighbours must be there before a tumbling object reaches them.
    for(const a of [...active])if(a.awake)for(const item of loose)
-     if(!item.body&&!(item.spec.kick&&!item.moved)&&abs(item.p.x-a.p.x)<3.4&&abs(item.p.z-a.p.z)<3.4)wake(item,a.own)
+     if(!item.body&&!(item.spec.kick&&!item.moved)&&abs(item.p.x-a.p.x)<max(3.4,a.reach+item.reach)&&abs(item.p.z-a.p.z)<max(3.4,a.reach+item.reach)&&item.low===a.low)wake(item,a.own)
    if(!active.size){
      if(cars.size)drive([],dt)
      return hard
    }
    drive(movers.filter(m=>m.model||[...active].some(a=>a.p.distanceToSquared(m.p)<40)),dt)
-   for(const a of active)if(a.awake)floorUnder(a.p.x,a.p.z)
+   for(const a of active)if(a.awake)floorUnder(a.p.x,a.p.z,a.low,max(1.7,min(a.reach,6)))
    world.Step(dt,min(6,ceil(dt*100)))
    let jx=0,jz=0,twist=0
    for(const a of [...active]){
@@ -333,10 +335,10 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
        const p=a.body.GetPosition(),q=a.body.GetRotation(),v=a.body.GetLinearVelocity()
        a.p.set(p.GetX(),p.GetY(),p.GetZ());a.q.set(q.GetX(),q.GetY(),q.GetZ(),q.GetW())
        v0.copy(a.v);a.v.set(v.GetX(),v.GetY(),v.GetZ())
-       if(!Number.isFinite(a.p.x+a.p.y+a.p.z)||a.p.y< -4){home(a);continue}
+       if(!Number.isFinite(a.p.x+a.p.y+a.p.z)||a.p.y<(a.low?-45:-4)){home(a);continue}
        a.moved=a.dirty=true
        const jolt=hypot(a.v.x-v0.x,a.v.y-v0.y,a.v.z-v0.z)
-       if(self&&jolt>1.2&&clock>(a.heard??0)&&knocks.length<6&&a.p.distanceToSquared(self.p)<600){a.heard=clock+.09;knocks.push({kind:a.spec.kind,power:jolt,p:a.p})}
+       if(self&&jolt>1.2&&clock>(a.heard??0)&&knocks.length<6&&a.p.distanceToSquared(self.p)<600){a.heard=clock+.09;knocks.push({kind:a.spec.sound??a.spec.kind,power:jolt,p:a.p})}
        a.draw?.(a.p,a.q)
        if(self&&a.p.distanceToSquared(self.p)<(a.reach+3)**2){
          a.own=true
@@ -369,10 +371,10 @@ export async function createDebris(items,{ground,posts=[],slabs=[],clear}){
      if(self.omega&&model.wheelbase&&model.body!=='heli'&&model.body!=='plane')self.omega.y+=T.MathUtils.clamp(twist*k/(model.mass*model.inertia[1]),-.6,.6)
      hard=max(hard,loss*k)
    }
-   if(tiles.size>72)for(const [key,tile] of tiles)if(tile.used<clock-4&&![...active].some(a=>{
-     const i=floor(key/1024)-512,j=key%1024-512
+   if(tiles.size>72)for(const [id,tile] of tiles)if(tile.used<clock-4&&![...active].some(a=>{
+     const key=floor(id/2),i=floor(key/1024)-512,j=key%1024-512
      return a.p.x>i*TILE-2&&a.p.x<(i+1)*TILE+2&&a.p.z>j*TILE-2&&a.p.z<(j+1)*TILE+2
-   })){tile.bodies.forEach(destroy);tiles.delete(key)}
+   })){tile.bodies.forEach(destroy);tiles.delete(id)}
    return hard
  }
  // Would a lens here be inside something bulky?

@@ -125,8 +125,8 @@ function withRamp(below){
    if(off||deep){const room=roomTop(x,z,y,head);if(room>-Infinity)return off&&!deep&&ramp===-Infinity&&!offTable(x,z,-.05)?max(room,below(x,z,y,head)):max(ramp,room)}
    // Where the worktop itself rolls down, it does so from its very edge.
    const top=max(ramp,RAMP&&off&&(ramp>-Infinity||offTable(x,z,-.05))?ROOM_FLOOR:below(x,z,y,head))
-   // Crumbtown Express begins and ends on the dinner table, on cloth and boards of its own.
-   return x>116&&x<table.x1&&z>12&&z<62?max(top,roomTop(x,z,y,head)):top
+   // Crumbtown Express begins and ends on the dinner table, on cloth and boards of its own. The Victory Hop's towel lies on it too.
+   return x>116&&x<table.x1&&z>12&&z<62||x>42&&x<124&&z>-45.5&&z<-27?max(top,roomTop(x,z,y,head)):top
  }
  h.grip=(x,z)=>offTable(x,z)?1:below.grip(x,z)
  h.roof=(x,z,y,head)=>min(y<UNDER&&y>-Infinity&&!offTable(x,z)?-1.4:below.roof(x,z,y,head),rampRoof(x,z,y,head),roomRoof(x,z,y,head),partRoof(x,z,y,head))
@@ -281,7 +281,7 @@ export function terrainPatches(){
  terrainGrid(cupBounds.x,cupBounds.z,cupBounds.w,cupBounds.d,.25,(u,v)=>cupHeight(u+cupBounds.x,v+cupBounds.z)),
  terrainGrid(49,-23,12,36,.15,(u,v)=>{
    const edge=smooth(min(6-abs(u),18-abs(v))*.6)
-   return edge*(.29+.22*sin(v*1.16+.4*cos(u))+.043*cos(v*2.32+.44*cos(u))+.018*cos(6*u)*sin(6*v))
+   const k=smooth((v+10)/3);return edge*(k*(.29+.22*sin(v*1.16+.4*cos(u))+.043*cos(v*2.32+.44*cos(u))+.018*cos(6*u)*sin(6*v))+(1-k)*(.035+.012*sin(v*1.1+.3*u)))
  })]
 }
 export const highRoad=x=>max(0,min(6.6,(26-abs(x))*.5))

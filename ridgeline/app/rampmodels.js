@@ -1,4 +1,4 @@
-// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, acc01933. Change it there.
+// Copied by tools/sync-mega-ramp.mjs from ridgeline-unreal, scripts/kitchen-ramp, 1e1ada03. Change it there.
 import {RoundedBoxGeometry as RBG} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries as merge} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {FLOOR} from './rampcourse.js'
@@ -320,9 +320,8 @@ if(need('track'))into('finish','soft',()=>{const end=ramp.at(LENGTH-.01,0),at=(s
   // Paint over paint: a piece that touches an earlier one lies a layer of 8 mm above it, or both would flicker.
   const o=[min(...L.map(p=>p[0])),max(...L.map(p=>p[0])),min(...L.map(p=>p[1])),max(...L.map(p=>p[1]))],n=laid.reduce((n,q)=>q[0]<o[1]&&q[1]>o[0]&&q[2]<o[3]&&q[3]>o[2]?max(n,q[4]+1):n,0),h=.035+.008*n;laid.push([...o,n])
   const m=L.reduce((a,p)=>[a[0]+p[0]/L.length,a[1]+p[1]/L.length],[0,0]),V3=[],U=[],I=[];for(const p of [m,...L]){const q=true_(p[0],p[1]);V3.push(q[0],q[1]+h,q[2]);U.push(p[0]*.2,p[1]*.2)}for(let j=1;j<=L.length;j++)I.push(0,j,j%L.length+1);const g=geo(V3,U,I);if(up3(g))flip(g);add(M.paint,g,c)}
- const line2=(a,b)=>{const l=hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[-d[1]*.17,d[0]*.17],A=[a[0]+d[0]*1.75,a[1]+d[1]*1.75],B=[b[0]-d[0]*1.75,b[1]-d[1]*1.75];flat([[A[0]+n[0],A[1]+n[1]],[B[0]+n[0],B[1]+n[1]],[B[0]-n[0],B[1]-n[1]],[A[0]-n[0],A[1]-n[1]]],C.white)}
- for(let i=1;i<7;i++)line2(P[i-1],P[i]);line2(P[6],P[3])
- P.forEach((p,i)=>{const r=i===0||i===5?1.5:1.25,t=rnd();flat(Array.from({length:10},(_,j)=>{const a=t+j*PI/5,q=j%2?r*.46:r;return [p[0]+cos(a)*q,p[1]+sin(a)*q]}),C.must)})
+ // Only its first star is painted: the other six would lie under the Victory Hop's tea towel (version 50, scripts/kitchen/export/room/hop.js), which carries all seven, sewn on.
+ P.forEach((p,i)=>{const r=i===0||i===5?1.5:1.25,t=rnd();if(!i)flat(Array.from({length:10},(_,j)=>{const a=t+j*PI/5,q=j%2?r*.46:r;return [p[0]+cos(a)*q,p[1]+sin(a)*q]}),C.must)})
  // Loose paper confetti round the finish line: whirled up by whoever drives by (Kitchen/RidgeConfetti.cpp). Place, turn, size, a number of its own,
  // and how high its middle lies: above all paint, and never two alike.
  for(let i=0;i<800;i++){const s=max(F-7+rnd()*5,F+6+(rnd()+rnd()+rnd()-1.5)*17),most=s<LENGTH?half(s)-.5:min(8.8,half(LENGTH-.01)-.5+(s-LENGTH)*.3),w=(rnd()<.45?2*rnd()-1:rnd()+rnd()-1)*most,lie=.075+.09*rnd(),p=true_(s,w);life.push({name:'life_paper'+i%8,move:'confetti',at:[p[0],p[1]+lie,p[2],rnd()*2*PI],scale:.8+rnd()*.5,phase:rnd(),rate:lie})}})

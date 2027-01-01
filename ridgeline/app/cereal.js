@@ -1,7 +1,7 @@
 // Oat wheels spilled out of their boxes on the Kitchen's worktop. They scatter
 // when somebody drives through and lie in their heap again some time after
 // everybody has left. Too light to be felt: they change nothing about driving.
-import * as T from './node_modules/three/build/three.module.js'
+import {lighter as T} from './lighter.js'
 import {spills} from './tabletop.js'
 const {sin,cos,PI,abs,min,max,hypot,exp,round}=Math
 export const THICK=.07,BACK=40
@@ -69,7 +69,7 @@ export function cereal({scene,mat,rand,height}){
  const colors=[0xe0a052,0xd08a3c,0xeab56a,0xc47a34]
  const index=new Map(life.list.map((c,i)=>[c,i])),lay=c=>o.setMatrixAt(index.get(c),m.compose(p.set(c.x,c.y,c.z),q.setFromEuler(e.set(c.tilt,c.yaw,0,'YXZ')),s.setScalar(c.size)))
  life.list.forEach((c,i)=>{lay(c);o.setColorAt(i,tone.set(colors[i%4]))})
- o.frustumCulled=false;o.castShadow=o.receiveShadow=true;scene.add(o)
+ o.frustumCulled=false;o.userData.loose=true;o.castShadow=o.receiveShadow=true;scene.add(o)
  // How many the driver's own vehicle has just hit.
  return (dt,rigs)=>{
    const {hit,changed}=life.update(dt,rigs)

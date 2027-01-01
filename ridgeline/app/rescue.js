@@ -1,3 +1,4 @@
+import {isLean} from './pictures.js'
 import {sling} from './flight.js'
 import {liftMagnet,REACH} from './helicopter.js'
 import {createHoist,swing,carry} from './hoist.js'
@@ -56,7 +57,7 @@ export function createRescue(stages,send,nameOf){
  }):[]
  const cube=s=>s.kind==='book'&&s.h>.5
  let stage=null,loose=[]
- const post=new T.CylinderGeometry(.082,.125,.7,12),eye=new T.TorusGeometry(.19,.058,8,24)
+ const post=new T.LatheGeometry([[0,-.35],[.2,-.35],[.212,-.335],[.205,-.315],[.15,-.3],[.125,-.27],[.095,-.25],...Array.from({length:isLean()?13:49},(_,i,k=isLean()?4:1)=>[.092+.014*Math.cos(i*k*Math.PI/4),-.24+i*k*.0095]),[.095,.23],[.135,.245],[.14,.27],[.135,.3],[.07,.33],[0,.34]].map(p=>new T.Vector2(...p)),isLean()?14:28),eye=new T.TorusGeometry(.19,.056,isLean()?7:16,isLean()?20:48)
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
  const orange=new T.MeshStandardMaterial({color:0xff740e,emissive:0x8e3003})
  const cable=new T.CylinderGeometry(.033,.033,1,7),vertical=new V(0,1,0)

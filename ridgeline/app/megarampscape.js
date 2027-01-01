@@ -8,6 +8,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {build} from './rampmodels.js'
 import {plywood} from './homemade.js'
+import {coated} from './lanepaint.js'
 import {grain} from './surface.js'
 import {isLean} from './pictures.js'
 const {abs,min,max,sqrt,floor,round,ceil,hypot,sin,cos}=Math
@@ -26,14 +27,14 @@ function skin(ply,oak){
  m.onBeforeCompile=(s,gl)=>{
    before.call(m,s,gl)
    s.uniforms.oakMap={value:oak}
-   s.vertexShader='attribute float look;varying float vLook;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vColor*=vColor;vLook=look;')
-   s.fragmentShader='uniform sampler2D oakMap;varying float vLook;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   s.vertexShader='attribute float look;varying float vLook;\n'+coated.vertex(s.vertexShader).replace('#include <color_vertex>','#include <color_vertex>\n vColor*=vColor;vLook=look;')
+   s.fragmentShader=coated.top+'uniform sampler2D oakMap;varying float vLook;float laneCoat=0.;\n'+s.fragmentShader.replace('#include <map_fragment>',`
     float kind=floor(vLook+.5);
-    {vec2 X=dFdx(vMapUv),Y=dFdy(vMapUv);if(kind<.5)diffuseColor*=textureGrad(map,vMapUv,X,Y);
+    {vec2 X=dFdx(vMapUv),Y=dFdy(vMapUv);if(kind<.5)${coated.wood}
     // The picture of oak is dark orange itself. Evened out, honey stays honey.
     else if(kind<1.5)diffuseColor.rgb*=textureGrad(oakMap,vMapUv,X,Y).rgb*vec3(1.5,2.2,4.);}`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=kind<.5?${ROUGH[0]}:kind<1.5?.5:kind<2.5?${ROUGH[2]}:kind<4.5?${ROUGH[3]}:kind<5.5?.5:.95;`)
+    roughnessFactor=kind<.5?mix(${ROUGH[0]},.42,laneCoat):kind<1.5?.5:kind<2.5?${ROUGH[2]}:kind<4.5?${ROUGH[3]}:kind<5.5?.5:.95;`)
     .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     if(abs(kind-${STEEL}.)<.5)metalnessFactor=.85;`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -288,7 +289,7 @@ function life(made,take,material,group){
  for(const {name,class:kind,mesh} of made.parts)if(kind==='moving')shapes.set(name,[...shapes.get(name)??[],...take(mesh)])
  const lists=new Map()
  // The people in the stands are the room's own (movers.js).
- for(const l of made.life){if(l.name.startsWith('life_peg'))continue;const [x,,z]=l.at,k=l.name+floor(x/CELL)+','+floor(z/CELL);lists.has(k)?lists.get(k).push(l):lists.set(k,[l])}
+ for(const l of made.life){if(l.name.startsWith('life_peg')||l.move==='confetti')continue;const [x,,z]=l.at,k=l.name+floor(x/CELL)+','+floor(z/CELL);lists.has(k)?lists.get(k).push(l):lists.set(k,[l])}
  const packed=new Map()
  for(const list of lists.values()){
    const {name}=list[0];if(!shapes.get(name)?.length)continue
@@ -362,7 +363,9 @@ export function drawMegaRamp({scene,wood,paint,worktop,tabletop}){
  const stats=group.userData.stats={ms:round(performance.now()-start),pieces:group.children.length,triangles:0,far:0,bytes:0,corners:0}
  for(const {geometry:g} of group.children){const c=g.attributes.position.count;stats.corners+=c;stats.triangles+=g.index.count/3;stats.far+=(g.userData.coarser?.[0].index.count??0)/3;stats.bytes+=c*24+g.index.array.byteLength+(g.userData.coarser?.[0].index.array.byteLength??0)}
  const clock={time:0};let loaded=false
- return {group,update(dt,x=0,z=0,y=0){
+ // Loose paper round the finish, eight kinds: loosepaper.js draws it and lets it fly.
+ const papers=Array.from({length:8},(_,k)=>made.life.filter(l=>l.move==='confetti'&&l.name==='life_paper'+k).map(l=>[...l.at,l.scale,l.phase,l.rate]))
+ return {group,papers,update(dt,x=0,z=0,y=0){
    if(!loaded){loaded=true;for(const o of group.children.slice(still))o.frustumCulled=true}
    clock.time+=dt;moves(clock.time,dt,x,z,y)
  }}
