@@ -9,8 +9,9 @@ import * as T from 'three'
 import {MeshoptDecoder as meshopt} from './meshopt.js'
 import {picture} from './scans.js'
 import {isLean} from './pictures.js'
-import {noise} from './weather.js'
+import {noise,rich} from './weather.js'
 import shade from './roomshade.js'
+import surface from './roomsurface.js'
 import {LARDER} from './roomsolid.js'
 // Far versions have fewer corners, and some faces keep only the normals of their neighbours round an edge. Shaded with those,
 // a face is all speckle. Where a normal lies nearly in the face itself, the face's own direction is used.
@@ -25,7 +26,7 @@ export function loadRoom(file){
  return loaded.get(file)
 }
 // What is printed or woven on the ways: a picture each, and whether it repeats.
-const PICTURES={signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{},'pic-pantryart':{}}
+const PICTURES={crown:{},signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{},'pic-pantryart':{}}
 // From how far each coarser version is used on High, metres from the edge of its square.
 const FROM=[16,60,150]
 function shape(pack,cell,v){
@@ -119,6 +120,13 @@ function lamplit(material,lamps,hole){
 const GLOW='.16'
 // The lamps that matter most for a square.
 const best=(lamps,[x,y,z,r])=>lamps.map(l=>{const d=Math.max(0,Math.hypot(l[0]-x,l[1]-y,l[2]-z)-r*.6);return [d>l[4]?0:l[3]/(d*d+20),l]}).filter(l=>l[0]).sort((a,b)=>b[0]-a[0]).slice(0,LAMPS).map(l=>l[1])
+// The room's shader with the surfaces of the Unreal version (roomsurface.js) in place of its plainer ones. What glows and what
+// lies outside the windows stays. Unreal counts in centimetres with z up. From High on the relief bends the light too.
+const painted=shade.replace('void main(){',()=>surface+'void main(){').replace(' if(kind<.5){}',()=>` int made=int(floor(kind+.5));
+ if(made!=5&&made!=6){
+  vec3 P=at.xzy*100.,N=n.xzy,Px=dFdx(P),Py=dFdy(P),Nx=dFdx(N),Ny=dFdy(N);vec4 s=roomColor(P,N,Px,Py,Nx,Ny,tint,kind);c=s.rgb;gloss=clamp(1.15-2.1*s.a,0.,1.);
+  if(rich>1.5&&distance(at,cameraPosition)<60.){vec3 L=roomSlope(P,N,Px,Py,Nx,Ny,tint,kind).xzy;L-=dot(L,n)*n;n=normalize(n-L*min(1.,1.5/max(length(L),.001)));}
+ }else if(kind<.5){}`)
 // ---- Into the scene ----------------------------------------------------------------
 const all=pack=>pack.cells.map(cell=>[pack,cell])
 // Returns {material, update(time), lamps}. `oak`: the material of the worktops along the walls.
@@ -126,12 +134,12 @@ export function placeRoom(scene,{oak}){
  const pack=loaded.get('kitchen-room.bin')?.here
  if(!pack){console.error('The Kitchen room is missing');return {update(){},lamps:[]}}
  const v3=a=>new T.Vector3(...a),time={value:0},dusk={value:0},lamps=pack.lamps.map(l=>[v3(l.slice(0,3)),new T.Color().setRGB(...l.slice(3))])
- const room=new T.ShaderMaterial({fog:true,vertexShader,fragmentShader:shade,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),low:{value:new T.Color().setRGB(...pack.low)},high:{value:new T.Color().setRGB(...pack.high)},sun:{value:v3(pack.sun)},time,Dusk:dusk,noise,
+ const room=new T.ShaderMaterial({fog:true,vertexShader,fragmentShader:painted,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),low:{value:new T.Color().setRGB(...pack.low)},high:{value:new T.Color().setRGB(...pack.high)},sun:{value:v3(pack.sun)},time,Dusk:dusk,noise,rich,
    lampAt:{value:lamps.map(l=>l[0])},lampColor:{value:lamps.map(l=>l[1])},pane:{value:pack.panes.map(p=>new T.Vector4(...p))}}})
  const food=surfaced();food.defines={...food.defines,ROOM_RELIEF:''}
  const print=new T.MeshStandardMaterial({map:picture('scan-room-color.webp',true),roughness:.5});print.map.userData.detail=2
  const glass=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.08,depthWrite:false})
- const kinds={room,food,print,glass},near=[]
+ const kinds={room,food,print,glass,crown:new T.MeshStandardMaterial({map:picture('scan-room-crown.webp',true),roughness:.55})},near=[]
  const ways=['kitchen-ways','kitchen-larder'].map(f=>loaded.get(f+'.bin')?.here).filter(Boolean),wayLamps=Object.assign({},...ways.map(w=>w.lamps)),groups={tunnel:[],hole:[],room:[],pantry:[]},art=new Map(),shown={}
  for(const [from,cell] of [...all(pack),...ways.flatMap(all)]){
    const steps=cell.l.map(v=>v?shape(from,cell,v):undefined),first=steps.findIndex(Boolean);if(first<0)continue

@@ -26,10 +26,14 @@ const flat=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 const far=(a,b)=>hypot(a.x-b.x,a.y-b.y,a.z-b.z)
 const same=(a,b,within)=>flat(a,b)<within&&abs(a.y-b.y)<2.5
 const zeros=()=>Array(SEATS).fill(0)
-// Body to body, or nearly: they are about 4 m long and 2 m wide.
+// Body to body, or nearly, each with its own size. long, wide: half its length and width with the tires; mid: how far ahead of its place
+// the middle of that lies; by: whose browser drives it. How much air is between the two seen from above, along the sides of both.
+const BUMP=.4,LAG=.8 // metres of air that still count, and how much more when one of the two is seen late
 export function touch(a,b){
- const x=b.x-a.x,z=b.z-a.z
- return abs(b.y-a.y)<2&&hypot((x*a.nx+z*a.nz)/4.5,(z*a.nx-x*a.nz)/3.2)<1
+ const {long:la=1.4,wide:wa=.8,mid:ma=0}=a,{long:lb=1.4,wide:wb=.8,mid:mb=0}=b
+ const x=b.x+b.nx*mb-a.x-a.nx*ma,z=b.z+b.nz*mb-a.z-a.nz*ma,along=abs(a.nx*b.nx+a.nz*b.nz),across=abs(a.nx*b.nz-a.nz*b.nx)
+ const air=max(abs(x*a.nx+z*a.nz)-la-lb*along-wb*across,abs(z*a.nx-x*a.nz)-wa-lb*across-wb*along,abs(x*b.nx+z*b.nz)-lb-la*along-wa*across,abs(z*b.nx-x*b.nz)-wb-la*across-wa*along)
+ return abs(b.y-a.y)<2&&air<BUMP+(a.by!==b.by?LAG:0)
 }
 // Near enough and before a's nose, or right beside it.
 export function facing(a,b){const d=far(a,b),x=b.x-a.x,z=b.z-a.z;return d<5||d<SIGHT&&x*a.nx+z*a.nz>.5*hypot(x,z)}

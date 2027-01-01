@@ -10,7 +10,7 @@ ridgeline-unreal). Building it in the browser takes half a minute and 3 GB, so i
    pictures and `kitchen-room*.bin`; `solids.mjs raw` writes `kitchen-solid.bin` (what is solid, on a grid of a quarter metre).
 
 What moves (kind `mover:...` in meta.json, and `train`) is left out of both packs: it is drawn and solid by itself, see `roomparts.js`.
-Made from ridgeline-unreal 1e1ada03 (version 54).
+Made from ridgeline-unreal b7fdd173 (version 55).
 
 ## Crumbtown Express and the mouse hole
 
@@ -18,3 +18,8 @@ They are drawn by scripts/kitchen-tunnel and scripts/kitchen-mousehole over ther
 `node ways.cjs <ridgeline-unreal> <copy>/app rawt tunnel`, the same with `rawh hole` and `rawp pantry`, then `node pack.mjs ways kitchen-ways tunnel=rawt hole=rawh` and
 `node pack.mjs ways kitchen-larder pantry=rawp`
 write `kitchen-ways*.bin`, `kitchen-larder*.bin` and the `scan-way-*` pictures, and `node solids.mjs raw rawt rawh rawp` makes the solid grid of all together. A door that opens needs all three: room, pantry, solid grid.
+
+## Surfaces and small lamps
+
+`UNREAL=<ridgeline-unreal> node surface.mjs` turns the Unreal room's own shader (floor tiles, wall boards, wood, cloth) into `roomsurface.js`, and
+`UNREAL=<ridgeline-unreal> python3 lamps.py` writes its small lamps into `lampdata.js`; `lamplight.js` adds them up for the evening. No bake is needed for either.

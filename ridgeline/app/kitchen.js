@@ -24,13 +24,14 @@ import {toast} from './toaster.js'
 import {pendants} from './kitchenroom.js'
 import {kitchenPack} from './kitchenpack.js'
 import {createDusk} from './dusk.js'
+import {lampLight} from './lamplight.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
 import {RAMP} from './megaramp.js'
 import {drawMegaRamp} from './megarampscape.js'
 import {loosePaper} from './loosepaper.js'
-import {watch,lying,lay} from './movers.js'
+import {watch,lying,lay,toyBlock} from './movers.js'
 import {floorGames} from './floorgames.js'
 import {painted} from './lanepaint.js'
 import {lighter as T} from './lighter.js'
@@ -342,8 +343,8 @@ export function buildKitchen(){
  const tag=(what,f)=>{const n=scene.children.length,out=f();for(const o of scene.children.slice(n))o.userData[what]=true;return out}
  const scanned=dressOffroad({scene,image,loose:debris[1].filter(o=>o.scan),box,cylinder,add,mat,ring,shade})
  const drawn=tag('loose',()=>drawDebris(scene,debris[1].filter(o=>!o.scan&&!o.larder&&!o.quat),spec=>piece(()=>models[spec.kind](spec))))
- const goods=tag('loose',()=>larder.loose(debris[1].filter(o=>o.larder),solid))
- const props=debris[1].map(spec=>spec.quat?{spec,draw(p,q){lay(lying[spec.lies].m,p.x,p.y,p.z,q.x,q.y,q.z,q.w)}}:spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
+ const goods=tag('loose',()=>larder.loose(debris[1].filter(o=>o.larder&&o.id!=='cube'),solid))
+ const props=debris[1].map(spec=>spec.quat||spec.id==='cube'?{spec,draw(p,q){lay((spec.quat?lying[spec.lies]:toyBlock).m,p.x,p.y,p.z,q.x,q.y,q.z,q.w)}}:spec.larder?goods.find(item=>item.spec===spec):spec.scan?scanned[spec.kind](spec):drawn.find(item=>item.spec===spec))
  // Little light gets under round things, so a soft dark patch goes with each.
  {
    const round=[...props.filter(o=>o.spec.kind==='egg'||o.spec.scan)],blot=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,round.length),m=new T.Matrix4()
@@ -390,13 +391,13 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms})
+ const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms}),lamplight=room.rooms&&lampLight(scene,room.rooms)
  return {scene,dusk,height,solid,loose,props,spots:games.spots,touch:games.touch,play:games.play,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
    // Keep shadow resolution local even at the far corners, and up and down the mega ramp, which begins beside
    // the counter. On the counter and the table it stays at their height.
    const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
    follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
-   time+=dt;whirl(dt);dusk?.update(dt);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
+   time+=dt;whirl(dt);dusk?.update(dt);lamplight?.(dusk.value);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

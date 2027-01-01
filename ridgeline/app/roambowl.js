@@ -3,7 +3,7 @@
 // Web axes, metres. No renderer or DOM imports.
 const {min,max,abs,hypot,sin,cos,sqrt,atan2,PI}=Math
 export const PITCH={x:186,y:-28,z:111.5,long:28,wide:13,corner:7,foot:2.4,wall:4,goal:5.5,high:5.4,deep:4.6},FIRST=5
-export const ball={kind:'fruit',r:2.05,mass:2,x:PITCH.x,y:PITCH.y+2.05,z:PITCH.z,bounce:.62,friction:.6,drag:[.08,.4]}
+export const ball={kind:'fruit',r:1.3,mass:.6,x:PITCH.x,y:PITCH.y+1.3,z:PITCH.z,bounce:.42,friction:.6,drag:[.05,.12],inertia:1.6}
 export const SCORE={x:186,z:127.1,y:[-12.4,-15.8],half:7.6,r:1}
 const {x:cx,y:F,z:cz,long:A,wide:B,corner:R}=PITCH,X0=cx-A,X1=cx+A,Z0=cz-B,Z1=cz+B,G=PITCH.goal
 // The boards, two runs of them: from goal to goal along the north, and from the gate in the south-west corner to the east goal.

@@ -61,7 +61,7 @@ function corners(model){
  return Object.entries(fam).filter(([,a])=>a.length).map(([f,a])=>({f,a:Float32Array.from(a)}))
 }
 const K=12
-function pack({f,a:A},errors,hue=2){
+function pack({f,a:A},errors,hue=2,lock=false){
  const n=A.length/K,print=f==='print',W=[4000,4000,4000,60,60,60,...print?[8192,8192,1]:[200,200,200],1000,50,1]
  const key=i=>{let s='';for(let e=0;e<K;e++)s+=round(A[i*K+e]*W[e])+',';return s}
  const idx=new Uint32Array(n),table=new Map(),first=[];for(let i=0;i<n;i++){const k=key(i);let j=table.get(k);if(j===undefined){table.set(k,j=first.length);first.push(i)}idx[i]=j}
@@ -69,7 +69,7 @@ function pack({f,a:A},errors,hue=2){
  for(let j=0;j<V;j++){const o=first[j]*K;for(let e=0;e<3;e++){const v=P[j*3+e]=A[o+e];lo[e]=min(lo[e],v);hi[e]=max(hi[e],v)}for(let e=0;e<9;e++)T[j*9+e]=A[o+3+e]}
  const steps=min(4096,floor(65000/max(...hi.map((v,e)=>v-lo[e]))));let cur=idx,before=1e9;const levels=[]
  errors.forEach(err=>{
-  const w=.4*err,[q]=S.simplifyWithAttributes(cur,P,3,T,9,print?[w,w,w,40*err,40*err,0,0,0,0]:[.6*w,.6*w,.6*w,hue*w,hue*w,hue*w,4*w,0,30*err],null,0,err,['ErrorAbsolute','Prune',...print?[]:['Permissive']])
+  const w=.4*err,[q]=S.simplifyWithAttributes(cur,P,3,T,9,print?[w,w,w,40*err,40*err,0,0,0,0]:[.6*w,.6*w,.6*w,hue*w,hue*w,hue*w,4*w,0,30*err],null,0,err,['ErrorAbsolute',lock?'LockBorder':'Prune',...print||lock?[]:['Permissive']])
   cur=q;if(!q.length||q.length>before*.82){levels.push(null);return}
   before=q.length
   const own=new Uint32Array(q),[map,u]=E.reorderMesh(own,true,true),VB=new DataView(new ArrayBuffer(u*16)),clip=(v,m)=>max(0,min(m,round(v)))
@@ -98,7 +98,7 @@ const ONLY=process.env.ONLY&&new RegExp(process.env.ONLY)
 if(ONLY){const b=fs.readFileSync(path.join(APP,'kitchen-room-movers.bin')),n=b.readUInt32LE(0),{models}=JSON.parse(b.subarray(4,4+n)),from=4+n
  for(const m of models){if(ONLY.test(m.n))continue;const keep=o=>{while(at%4)put(Buffer.alloc(1));const [a,l]=o,r=put(b.subarray(from+a,from+a+l));o[0]=r[0]}
   for(const g of m.g)for(const l of g.l)if(l){keep(l.v);keep(l.x)};if(m.h){const o=[m.h.at,m.h.w*m.h.d*4];keep(o);m.h.at=o[0]}list.push(m)}}
-for(const m of MODELS){if(ONLY&&!ONLY.test(m.name))continue;const groups=corners(m).map(g=>pack(g,m.errors,m.hue)),was=at
+for(const m of MODELS){if(ONLY&&!ONLY.test(m.name))continue;const groups=corners(m).map(g=>pack(g,m.errors,m.hue,m.lock)),was=at
  list.push({n:m.name,g:groups.map(g=>({f:g.f,o:g.o,k:g.k,b:g.b,l:g.levels.map(l=>l&&{n:l.n,i:l.i,v:put(l.vb),x:put(l.ib)})}))})
  if(m.solid){const {bytes,...h}=heights(m.files[0].file,m.solid,m.cut);if(at%2)put(Buffer.alloc(1));list.at(-1).h={...h,at};put(bytes)}
  table.push([m.name,groups.map(g=>g.levels.map(l=>l?round(l.i/3):'-').join('/')).join('  '),round((at-was)/1024)+' KB'].join('\t'))}

@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.292.0
+
+**The Kitchen's surfaces and evening lamps, as in Unreal**
+
+- The floor is laid with clay tiles and small painted flower tiles. The walls under The Big Dipper are striped boards with flowers, a red rail and scallops. Wood, cloth, cupboards, wall tiles and the ceiling have the Unreal version's paint and wear.
+- In the evening the small lamps are lit: over the dinner table, along the worktops and The High Line, round the Helter-Skelter, at Noodle Canyon and at the Crumb Bowl.
+- The turning table shows its star properly, and labels at Top Crumb stay readable from further away.
+
+## 1.291.0
+
+**Party and small games look like the Unreal version**
+
+- On a computer the scores stand at the left, invitations and questions at the right, and votes, a game's start and its result across the screen. Phones and tablets keep their places.
+- An invitation says who is in and who still thinks about it, and you can change your mind until it starts.
+- Whoever has the butter or the crown carries a golden sign with name and distance, at the edge of the screen too when they are out of sight.
+- Hide and Seek: whoever counts sees nothing until the others are hidden.
+- Order Up! brings everybody to the kitchen scale and puts the food back around it. Before, it started wherever you stood.
+- Scrambled! sets you in again if you are thrown out of the bowl in the first two seconds.
+- In a Jam: on open cars the jam sits behind the driver, not on them.
+- A bump counts when two vehicles really touch: each goes by its own size, so a wide truck reaches farther than the dirt bike.
+- The ball in the Crumb Bowl is smaller, lighter and bounces less, so it is easier to push where you want it.
+- The Big Reveal: the card sends you under the dome only once it hangs high enough for the tallest truck.
+
+## 1.290.0
+
+**The Kitchen of Unreal version 55**
+
+- Top Crumb has its own corner round the turning table: a sign with a crown, two painted plates, ketchup and mustard, and a shelf of spectators.
+- A painted nursery block with six pictures stands on the table where the puzzle cube was.
+- A soft wall stands straight across behind the car wash, so cars stop there without tipping over.
+- The gloves beside the Crumb Bowl are slimmer.
+- Two spectators no longer stand in the entrance of the car wash.
+
 ## 1.289.1
 
 **Play tested with every vehicle on every trial**

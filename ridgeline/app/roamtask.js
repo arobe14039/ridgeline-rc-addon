@@ -40,7 +40,7 @@ export const toast=(hot,mine,there)=>hot?there?'toastStay':'toastGo':mine?'toast
 // pull: how far each sledge has come. mine: the one on this player's line, or -1. held: on anybody's. close: the one nearer to
 // them. [what, the sledge to hook onto if that is what comes next].
 export function dome(pull,mine,held,helpers,close){
- const enough=1.6,high=domeHigh(...pull),most=max(...pull)
+ const enough=2,high=domeHigh(...pull),most=max(...pull)
  let side=most<=1&&abs(pull[0]-pull[1])<.3?close:pull[0]<=pull[1]?0:1
  if(helpers<2){
    if(mine>=0)return [pull[mine]>=min(DOME.up,max(pull[1-mine],0)+DOME.tipsAlone)-.2?'domeFree':'domePull',side]

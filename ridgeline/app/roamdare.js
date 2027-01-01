@@ -90,7 +90,7 @@ export function createDares(o,{root,ground,way,say,play,now,company}){
    if(set.stage==='count'){
      set.left-=dt;const n=ceil(set.left)
      if(set.left<=0){set.stage='on';set.time=-set.left;set.trail=createTrail(pos());say('Go! Drive anywhere, then mark the end','good',3);play('done',.9)}
-     else if(n!==set.said){set.said=n;say(String(n),'',1);play('cog',.7)}
+     else if(n!==set.said){set.said=n;play('cog',.7)}
      return
    }
    set.time+=dt

@@ -2278,7 +2278,7 @@ let landRig=START
 const games=createRoamGames({hop:()=>hop,task:()=>chores.task,hooks:()=>rescue.attached?rescue.release():tow.press(),storage,cam,others:null,canvas:gl.domElement,
  scene:()=>scene,course:()=>course,me:()=>id,car:()=>car,sim:()=>sim,name:nameOf,onPad:()=>activePad!==null,touch:()=>document.body.classList.contains('touch'),keyed:()=>document.body.classList.contains('keyed'),
  flying:()=>winged()||selection===HELI,over:(...l)=>specials.over(...l),land:()=>landRig,choose,settling:()=>performance.now()-swapped<600,trial:()=>!!trials.active,leaveTrial:()=>endTrial(),busy:uid=>trying.includes(uid),clock,
- trialName:key=>{const e=events.find(e=>String(e.id)===key);return e&&eventName(e)},gate:()=>trials.flown,
+ trialName:key=>{const e=events.find(e=>String(e.id)===key);return e&&eventName(e)},gate:()=>trials.flown,fits:key=>{const e=events.find(e=>String(e.id)===key);return !e||eligible(e,sim.model.body)},
  moves:(x,z,y)=>!!terrainHeight.flow(x,z,y)||!!rescue.near(x,z,.3,.3),
  onTrial:key=>!!trials.active&&String(trials.event.id)===key,
  // Sets down for a trial somebody else may have chosen, in a vehicle that may drive it.
