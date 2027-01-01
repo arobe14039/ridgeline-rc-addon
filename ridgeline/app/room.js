@@ -105,7 +105,9 @@ async function kitchenWorld(course=1){
      tmp.Set(o.w,o.h,o.d);shape=new J.BoxShape(tmp,.025)
    }else if(o.kind==='fruit')shape=new J.SphereShape(o.r)
    else shape=new J.CylinderShape(o.h,o.r,.015)
-   return create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0)
+   const b=create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0)
+   if(o.friction)b.SetFriction(o.friction)
+   return b
  }
  const loose=stage.items.map(spawn),lain=stage.items.map(()=>0)
  const breadth=o=>o.w?hypot(o.w,o.d):o.r
