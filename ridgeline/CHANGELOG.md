@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.296.0
+
+**The web game becomes a copy of the Unreal game**
+
+- New home screen, menus and driving display, the same as in the Unreal game: Drive, Map, Vehicle, Friends and Settings.
+- Driving with friends: start a drive, give them its four letters, done. It works from phone to computer.
+- The maps are the Kitchen and the Proving Ground. The other maps, races, the garage and the dirt bike are gone, as in Unreal.
+- Your best times, finds and account are still there.
+- No more rolling noise from the tires. You hear the motor, drifts and skids, landings and hits.
+- Much less to download, and every menu works with a controller, a thumb or the keyboard.
+
+## 1.295.0
+
+**Golden nuts and finds of the Unreal version**
+
+- The Kitchen hides 31 golden nuts now instead of 10: on the stove, in the bakery, on The High Line, at the fridge and in other hard places. The ones you have stay found.
+- Whoever is close by when a friend takes a nut gets it too. Everybody else reads who found one, or who finished a Kitchen job for the first time.
+- The news of a find names every paint and antenna topper it opens.
+- The paints you earn shine as they do in the Unreal version.
+- Hints at the Kitchen jobs no longer repeat what the card at the top already says.
+
+## 1.294.0
+
+**The tow line of the Unreal version**
+
+- It is red and white twine now, from a wooden spool on your bumper to a blue paper clip. It lies on the floor and on books, and goes round cans and vehicles.
+- A light ring marks what it would take, and the keys for it stand at the bottom of the screen: hook on, wind in, let out, unhook.
+- Press again right away to take the next thing instead. Before, it stayed on the first one.
+- It no longer goes through walls, and it snaps when you run into its end at high speed.
+- With a friend it runs between the two ends that are closest.
+- Hide and Seek on the floor: whoever seeks finds others by looking at them again. Before, only a bump counted there.
+
 ## 1.293.1
 
 **Noodle Canyon**

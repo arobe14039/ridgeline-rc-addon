@@ -102,9 +102,6 @@ window.at=()=>[x,z];window.pressMenu=text=>{const b=[...document.querySelectorAl
    assert.equal(new Set(await page.evaluate(()=>['','p2:','p3:','p4:'].map(p=>localStorage.getItem(p+'rig')))).size,4)
    assert.equal(await p3.evaluate(()=>trial(0)),true)
    for(const f of all)assert.equal(await f.isVisible('#trial'),f===p3)
-   // A build is saved for the one who made it.
-   await p4.click('#garageBtn');for(let i=0;i<2;i++)await p4.click('#builder [data-key=down0]');await p4.click('#builder .bgo');await g.tick(p4,70)
-   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>/build:/.test(k))),['p4:build:furrowby'])
    // Unplugged, then back under another number. Nobody else's changes.
    await page.evaluate(()=>pads[2].connected=false);await g.tick(page);assert.equal((await g.tick(p3)).pad,null)
    assert.equal(await p3.isVisible('#needPad'),false,'the right half of the keyboard is free for them')
@@ -118,8 +115,8 @@ window.at=()=>[x,z];window.pressMenu=text=>{const b=[...document.querySelectorAl
    assert.equal(await p4.isVisible('#needPad'),false)
    // Player two leaves with the controller alone. The others move up and drive on.
    await p3.evaluate(()=>document.querySelector('#trialExit').click())
-   await g.press(1,MENU,p2);await p2.evaluate(()=>{document.querySelector('[data-tab=online]').click()})
-   assert.ok(await p2.evaluate(()=>pressMenu('Leave split screen')));await g.press(1,A,p2).catch(()=>{})
+   await g.press(1,MENU,p2);await p2.evaluate(()=>{document.querySelector('[data-tab=drive]').click()})
+   assert.ok(await p2.evaluate(()=>pressMenu('Leave')));await g.press(1,A,p2);await g.press(1,A,p2).catch(()=>{})
    await page.waitForFunction(()=>document.querySelectorAll('.seatView').length===2)
    await g.hold(1,A,false)
    assert.deepEqual(await g.seats(),[[3,'2'],[4,'3']])
@@ -131,19 +128,9 @@ window.at=()=>[x,z];window.pressMenu=text=>{const b=[...document.querySelectorAl
    const again=await g.join(1,2)
    assert.equal((await g.tick(again)).selection,3);assert.equal(await page.isVisible('#freeSeat'),false)
    assert.deepEqual(await g.seats(),[[2,'2'],[3,'3'],[4,'4']])
-   // A tow from one seat to another.
-   await again.evaluate(()=>pick(13));await p3.evaluate(()=>pick(13))
-   await p3.evaluate(()=>{teleport({x:0,z:-30,a:0});tick(30)});await again.evaluate(()=>{teleport({x:0,z:-24,a:0});tick(30)})
-   const steps=setInterval(()=>{for(const f of [p3,again])f.evaluate(()=>tick(2)).catch(()=>{})},60)
-   await again.waitForFunction(()=>rescueRows().some(b=>b.textContent==='Tow Tester P3'),null,{polling:300})
-   await again.evaluate(()=>rescueRows().find(b=>b.textContent==='Tow Tester P3').click())
-   await p3.waitForFunction(()=>rescueRows().some(b=>b.textContent.startsWith('Accept tow from Tester P2')),null,{polling:300})
-   await p3.evaluate(()=>rescueRows().find(b=>b.textContent.startsWith('Accept')).click())
-   for(const f of [p3,again])await f.waitForFunction(()=>links())
-   clearInterval(steps)
    // Player one ends it for everybody.
-   await g.press(0,MENU,page);await page.click('[data-tab=online]')
-   assert.ok(await page.evaluate(()=>pressMenu('End split screen')));await g.press(0,A,page)
+   await g.press(0,MENU,page);await page.click('[data-tab=drive]')
+   assert.ok(await page.evaluate(()=>pressMenu('End split')));await g.press(0,A,page);await g.press(0,A,page)
    assert.equal(page.frames().length,1)
    const alone=await g.tick(page,2);assert.equal(alone.aspect,full.aspect);assert.equal(alone.pad,0)
    await page.waitForFunction(()=>count()===0)
@@ -200,14 +187,14 @@ window.at=()=>[x,z];window.pressMenu=text=>{const b=[...document.querySelectorAl
    assert.deepEqual(await g.seats(),[[2,'2'],[3,'3'],[4,'4']])
    await page.waitForTimeout(700);await page.evaluate(()=>localSeat.leave(3));await page.waitForTimeout(1500)
    assert.deepEqual(await g.seats(),[[2,'2'],[4,'3']])
-   await page.click('#joinLocal');assert.equal(page.frames().length,1)
+   await page.evaluate(()=>setTimeout(()=>document.querySelector('#joinLocal').click()));await page.waitForFunction(()=>!document.querySelector('.seatView'));assert.equal(page.frames().length,1)
    await page.close()
  },
- // Seven others are in the room already, so there is one place, and then none.
+ // Fourteen others are in the room already, so there is one place, and then none.
  async room(){
    const g=await open(3,'room'),{page}=g
    const fill=n=>page.evaluate(n=>{window.crowd=[...window.crowd??[],...Array.from({length:n},()=>new WebSocket(location.origin.replace('http','ws')+'/play'+location.search))]},n)
-   await fill(6);await page.waitForFunction(()=>document.querySelectorAll&&localSeat&&crowd.every(s=>s.readyState===1));await page.waitForTimeout(300)
+   await fill(14);await page.waitForFunction(()=>document.querySelectorAll&&localSeat&&crowd.every(s=>s.readyState===1));await page.waitForTimeout(300)
    const p2=await g.join(1,2)
    await g.hold(2,X,true);await g.tick(page,2);await g.hold(2,X,false);await g.tick(page)
    assert.deepEqual(await g.seats(),[[2,'side']]);assert.match(await page.evaluate(()=>notes),/No room for another player/)

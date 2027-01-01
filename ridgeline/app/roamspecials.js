@@ -30,11 +30,13 @@ export function createSpecials(o){
    const [now,done]=take(goals[i],c.done[i],value);if(now===c.done[i])return
    c.done[i]=now;dirty||=1e-6;if(!done)return
    const ready=goals.filter((g,k)=>c.done[k]>=g.most-1e-4).length
-   if(ready===3){c.cards++;fresh();o.say('All three Specials done, card '+c.cards+'! That counts as a find','good',6);o.cheer?.()}
+   if(ready===3){c.cards++;fresh();o.say('All three Specials done, card '+c.cards+'! That counts as a find. A new card is in the menu','good',6)}
    else o.say('Special done: '+title(goals[i])+'. '+ready+' of 3','good',4)
    o.sound(ready===3?'win':'done',.7);dirty=0;o.keep()
  }
  return {add,
+   // How many cards this player has filled.
+   get cards(){return c.cards},
    get lines(){return card(c.n).map((g,i)=>{const d=c.done[i],m=['far','fly','tow','drift'].includes(g.kind)
      return {title:title(g),how:HOW[g.kind],done:d>=g.most-1e-4,value:d>=g.most-1e-4?'Done':!d?'Not yet':m?o.units.distance(d)+' so far':g.kind==='air'?'Best '+d.toFixed(1)+' s':g.kind==='fast'?'Best '+o.units.speed(d):floor(d)+' of '+g.most}})},
    another(){fresh();o.keep()},

@@ -4,8 +4,10 @@ import {liftMagnet,REACH} from './helicopter.js'
 import {createHoist,swing,carry} from './hoist.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {anchors} from './shared.js'
+import {bubbleSheets} from './tabletop.js'
 import {overlap,strike} from './props.js'
 import {lengthText} from './units.js'
+import {createTwines} from './roamtwine.js'
 const {abs,max,min,hypot}=Math
 const V=T.Vector3,$=id=>document.getElementById(id)
 
@@ -39,9 +41,12 @@ function topAt(o,x,z){
  return p.y+high
 }
 
+// On the Kitchen's bubble wrap the twine lies on the bubbles, which are only drawn.
+const wrapped=(X,Z)=>bubbleSheets.some(({x,z,w,d,a})=>{const u=X-x,v=Z-z,c=Math.cos(a),s=Math.sin(a);return abs(u*c-v*s)<w/2&&abs(u*s+v*c)<d/2})
+
 // stages[course] supplies {items, loose, height, solid} and, for the
 // kitchen bridge, {bridge, deflect}.
-export function createRescue(stages,send,nameOf){
+export function createRescue(stages,send,nameOf,solids){
  // `heard`: the server moves the toys. `alone`: in a trial they stay where they
  // belong for this driver, whatever others do to them.
  let live=false,heard=false,alone=false,links=[],requests=[],me,own,last=0,rate=0,held=0,expiry=0
@@ -61,10 +66,10 @@ export function createRescue(stages,send,nameOf){
  const post=new T.LatheGeometry([[0,-.35],[.2,-.35],[.212,-.335],[.205,-.315],[.15,-.3],[.125,-.27],[.095,-.25],...Array.from({length:isLean()?13:49},(_,i,k=isLean()?4:1)=>[.092+.014*Math.cos(i*k*Math.PI/4),-.24+i*k*.0095]),[.095,.23],[.135,.245],[.14,.27],[.135,.3],[.07,.33],[0,.34]].map(p=>new T.Vector2(...p)),isLean()?14:28),eye=new T.TorusGeometry(.19,.056,isLean()?7:16,isLean()?20:48)
  const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
  const orange=new T.MeshStandardMaterial({color:0xff740e,emissive:0x8e3003})
- const cable=new T.CylinderGeometry(.033,.033,1,7),vertical=new V(0,1,0)
+ const vertical=new V(0,1,0),twines=createTwines({height:(x,z,y,head)=>height(x,z,y,head)+(stage===stages[1]&&y>-2&&wrapped(x,z)?.2:0),top:topAt,posts:(x,z)=>solids?.(x,z)})
  const hoists=new Map(),wire=new T.CylinderGeometry(.021,.021,1,6)
  const braid=new T.MeshStandardMaterial({color:0xaeb4b8,metalness:.6,roughness:.4})
- const lines=[],posts=new T.Group(),weight=[['cylinder',[.16,.33],[0,0,0]]]
+ const posts=new T.Group(),weight=[['cylinder',[.16,.33],[0,0,0]]]
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
    clear()
@@ -90,11 +95,9 @@ export function createRescue(stages,send,nameOf){
    links=[];requests=[];own=null;held=rate=0;live=heard=false;nearby=[]
    bridge=[0,0];bend=lean=0;stage?.bridge?.(0,0)
    tidy()
-   for(const l of lines)l.visible=false
    for(const pilot of hoists.keys())drop(pilot)
    $('cableStatus').textContent=''
    $('reel').hidden=true
-   $('rescueLabel').textContent='Rescue'
  }
  function notify(msg){
    $('cableStatus').textContent=msg
@@ -115,7 +118,6 @@ export function createRescue(stages,send,nameOf){
    links=msg.links;requests=msg.requests
    own=links.find(l=>l[0]===me||l[1]===me)
    const incoming=requests.some(r=>r[1]===me)
-   $('rescueLabel').textContent=own?.[2]===-2&&own[0]===me?(own[14]?'Magnet ON':'Magnet OFF'):incoming?'Accept tow?':own?'Detach':'Rescue'
    $('reel').hidden=own?.[0]!==me
    if(!own)held=rate=0
  }
@@ -180,7 +182,8 @@ export function createRescue(stages,send,nameOf){
    }
    if(now>expiry){
      const pad=document.body.classList.contains('controller'),magnet=own?.[2]===-2
-     $('cableStatus').textContent=own?[magnet?'MAGNET':own[1]?'TOW':'WINCH',lengthText(own[3]),!magnet&&Math.round(own[10])+' N',pad?'RB to detach':!['touch','guest'].some(c=>document.body.classList.contains(c))&&'T to detach'].filter(Boolean).join('  ·  '):''
+     // The keys of a tow line stand in the row of keys, as in the Unreal game.
+     $('cableStatus').textContent=magnet?['MAGNET',lengthText(own[3]),pad?'RB to detach':!['touch','guest'].some(c=>document.body.classList.contains(c))&&'T to detach'].filter(Boolean).join('  ·  '):''
    }
    if(now>expiry&&own?.[2]===-2&&own[0]===me){
      const h=sim.p.y-sim.height(sim.p.x,sim.p.z)
@@ -277,8 +280,7 @@ export function createRescue(stages,send,nameOf){
  function draw(scene,sim,dt,others){
    const body=id=>id===me?sim:others.get(id)?.proxy
    for(const pilot of hoists.keys())if(!links.some(l=>l[2]===-2&&l[0]===pilot))drop(pilot)
-   lines.forEach(l=>l.visible=false)
-   let n=0
+   const lines=[]
    for(const data of links){
      if(data[2]===-2){
        const craft=body(data[0])
@@ -286,20 +288,11 @@ export function createRescue(stages,send,nameOf){
        else if(hoists.has(data[0]))drop(data[0])
        continue
      }
-     const a=new V().fromArray(data,4),b=new V().fromArray(data,7)
-     const sag=min(.85,max(0,data[3]-a.distanceTo(b))*.38)
-     let prev=a
-     for(let i=1;i<=10;i++){
-       const line=lines[n]??=new T.Mesh(cable,orange)
-       if(line.parent!==scene)scene.add(line)
-       const u=i/10,end=a.clone().lerp(b,u)
-       end.y-=4*u*(1-u)*sag
-       line.visible=true;line.position.lerpVectors(prev,end,.5)
-       line.scale.y=prev.distanceTo(end)
-       line.quaternion.setFromUnitVectors(vertical,f.subVectors(end,prev).normalize())
-       prev=end;n++
-     }
+     lines.push(data)
    }
+   const cars=new Map();if(lines.length){cars.set(me,{p:sim.p,q:sim.q,model:sim.model});for(const [id,o] of others)if(o.proxy&&o.p.visible&&!o.fly)cars.set(id,{p:o.p.position,q:o.p.quaternion,model:o.model})
+     for(const o of loose){o.inv.copy(o.mesh.quaternion).invert();o.up.set(0,1,0).applyQuaternion(o.inv)}}
+   twines.draw(scene,lines,cars,live?loose:[],dt)
  }
  // Balls, cans and cubes are pushed by the room server, which answers a
  // moment later. Move them ahead of the bumper at once, and let their weight
@@ -355,7 +348,7 @@ export function createRescue(stages,send,nameOf){
    const follower=own[1]===me
    f.fromArray(own,11).multiplyScalar((follower?-1:1)*own[10]*dt/sim.model.mass)
    sim.v.add(f)
-   arm.set(0,.04,(sim.model.halfLength??1.55)*(!follower&&own[1]||own[2]<=-10&&own[14]?1:-1)).applyQuaternion(sim.q)
+   arm.set(0,.04,(sim.model.halfLength??1.55)*(own[follower?15:14]?1:-1)).applyQuaternion(sim.q)
    torque.crossVectors(arm,f).multiplyScalar(.55).clampLength(0,dt*9)
    sim.omega.add(torque)
  }

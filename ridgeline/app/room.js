@@ -1,8 +1,7 @@
 import {createWorld} from './jolt.js'
-import {items,anchors,span,ramp,hook} from './shared.js'
+import {items,anchors,span,ramp} from './shared.js'
+import {hook} from './roamhook.js'
 import {surface,paperHeight,offTable,deck,kitchenSlabs} from './tabletop.js'
-import {playHeight,playItems,playSlabs,offRoom} from './playroom.js'
-import {yardHeight} from './yard.js'
 import {vehicles as fleet} from './models.js'
 import {tune,pullOf} from './tuning.js'
 import {outline} from './props.js'
@@ -17,14 +16,10 @@ const fixed=surface(paperHeight,undefined,true)
 // Per course: loose props, the fixed ground and its sample grid.
 const stages=[null,
  {items,sample:(x,z)=>fixed(x,z,-Infinity),slabs:kitchenSlabs,origin:-128,west:-64,pitch:.5,count:512,outside:offTable},
- {items:playItems,sample:(x,z)=>playHeight(x,z,1.5,-Infinity),slabs:playSlabs,origin:-153.6,pitch:.6,count:512,
-  // These toys belong to the first room: the server knows no floor beyond the doorway.
-  outside:(x,z)=>offRoom(x,z,.4)||x>150}
+ null
 ]
 // Per runtime: its shapes cannot be used in another.
 const surfaces=new WeakMap()
-// Sampled from buildWorld to avoid blocking every room on first anchor use.
-export const rockLevels=[-0.46786,0.50742,4.79518,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.8224]
 // The goods of The Weigh-In on the Kitchen's floor, a world of their own (roamwork.js): the steel plate, and the red ramp round it.
 stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,pitch:1,count:64,low:SCALE.y-3,friction:.45,
  outside:(x,z)=>x<26||x>62||z<95||z>133,
@@ -206,15 +201,16 @@ export function sharedRoom(room){
  }
  function anchor(index){
    const [x,z]=anchors[room.course][index]
-   return [x,(room.course===4?yardHeight(x,z):room.course===3?0:room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
+   return [x,(room.course===3?0:fixed(x,z))+.8,z]
  }
  function connect(s,b,index){
-   const p=hook(s.state,!!b),q=b?hook(b.state):anchor(index)
+   // Between two vehicles it runs from the nearest end to the nearest end.
+   const rear=!!b&&closer(s,bodyPos(b)),tail=!!b&&closer(b,hook(s.state,rear)),p=hook(s.state,rear),q=b?hook(b.state,tail):anchor(index)
    const length=distance(p,q)
    if(length>35||length<1)return notice(s,length<1?'Too close to the hook. Move back a little':'Too far from the hook. Move closer')
    release(s)
    if(b)release(b)
-   links.push({a:s.id,b:b?.id||0,index,length,rate:0})
+   links.push({a:s.id,b:b?.id||0,index,rear,tail,length,rate:0})
  }
  // ---- The tow line on things ---------------------------------------------------------------
  // A link to one has the index -10 less its number: from 0 the Kitchen's jobs (roamwork.js), from 100 the loose things of the course.
@@ -232,6 +228,7 @@ export function sharedRoom(room){
  }
  // The nose or the tail, whichever is nearer.
  const ends=s=>[hook(s.state),hook(s.state,true)],closer=(s,p)=>{const [a,b]=ends(s);return distance(b,p)<distance(a,p)}
+ const SNAPS=4 // metres of stretch, as in Unreal for what another computer moves
  function hookOn(s,k){
    const middle=spot(k);if(!middle)return
    const rear=closer(s,middle),p=hook(s.state,rear),at=side(k,p),q=spot(k,at),length=distance(p,q)
@@ -262,7 +259,8 @@ export function sharedRoom(room){
      }
      return
    }
-   if(busy(s))return
+   // Who has something on the line may take the next thing instead.
+   if(busy(s)&&!(action==='hook'&&link))return
    if(action==='anchor'&&Number.isInteger(target)&&target>=0&&target<anchors[room.course].length)return connect(s,null,target)
    if(action==='hook'&&Number.isInteger(target)&&target<0&&!room.race)return hookOn(s,-1-target)
    const other=driver(target)
@@ -315,7 +313,7 @@ export function sharedRoom(room){
        const h=l.hoist
        let target=b
        if(!target){
-         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w,p[1]+v+.5):room.course===2?playHeight(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
+         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
          swing(h,motion(a),l.length,ground,dt)
        }
        const tip=p.map((n,i)=>n+h.r[i])
@@ -341,18 +339,21 @@ export function sharedRoom(room){
        return true
      }
      if(airborne(a)||(l.b&&(parked(b)||airborne(b))))return false
-     const p=hook(a.state,l.rear??!!b),q=l.index<=-10?spot(thing(l),l.at):b?hook(b.state):anchor(l.index)
+     const p=hook(a.state,!!l.rear),q=l.index<=-10?spot(thing(l),l.at):b?hook(b.state,l.tail):anchor(l.index)
      if(!q)return false
      const d=distance(p,q)
      if(d>40||d-l.length>9)return false
+     // Run into the end of it at speed, and it snaps.
+     l.over=d-l.length>SNAPS&&(b||l.index<=-10)?(l.over??0)+dt:0
+     if(l.over>.12){for(const s of [a,b])if(s)notice(s,'The twine snapped');return false}
      if(Date.now()>l.until)l.rate=0
-     l.length=clamp(l.length+l.rate*3.2*dt,1,l.index<=-10?18:35)
+     l.length=clamp(l.length+l.rate*3.2*dt,1,b||l.index<=-10?max(18,l.length):35)
      const delta=q.map((n,i)=>(n-p[i])/max(.01,d))
      const rel=delta[0]*((b?.state[5]||0)-a.state[5])+delta[2]*((b?.state[6]||0)-a.state[6])
      // Twine on a thing is firmer than the winch: the cars are quick, and it should hold, not stretch.
      const on=l.index<=-10,force=d<=l.length?0:clamp((d-l.length)*(on?80:32)+rel*(on?11:6),0,on?110:pullOf(fleet[a.state[18]],a.state[b?36:35]))
      if(l.index<=-10&&force){const k=thing(l),f=delta.map(v=>-v*force);k<100?room.roam?.work?.push(k,...f):physics?.push(k-100,...f)}
-     l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta,...l.index<=-10?[+l.rear]:[]].map(round)
+     l.data=[l.a,l.b,l.index,l.length,...p,...q,force,...delta,+!!l.rear,+!!l.tail].map(round)
      return true
    })
  }

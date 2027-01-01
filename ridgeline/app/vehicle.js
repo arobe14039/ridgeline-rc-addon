@@ -10,7 +10,6 @@ import {buildThistlejack,bajaWheel,seatBlack,beadlock} from './thistlejack.js'
 import {buildBrackenback,trailWheel,rimGray,smoke} from './brackenback.js'
 import {buildWhirligust} from './whirligust.js'
 import {buildTussock} from './tussock.js'
-import {buildNettlewasp} from './nettlewasp.js'
 import {buildTallOrder} from './tallorder.js'
 import {buildSkitter} from './skitter.js'
 import {buildComet} from './claycomet.js'
@@ -550,7 +549,6 @@ export function buildVehicle(scene,config,color=config.color){
  if(config.body==='crumpet')return buildCrumpet(scene,config)
  if(config.body==='whirligust')return buildWhirligust(scene,config)
  if(config.body==='atv')return buildTussock(scene,config)
- if(config.body==='nettlewasp')return buildNettlewasp(scene,config)
  if(config.body==='buggy')return buildSkitter(scene,config)
  if(config.body==='crag')return buildCragjack(scene,config)
  if(config.body==='desert')return buildBaron(scene,config)

@@ -209,7 +209,7 @@ export const fernowl=design({
 // A vehicle's place in this list is its number in room messages, so one that is
 // taken out of the game keeps its place as `retired`: nobody can pick or drive it,
 // and its best times stay on the boards.
-export const vehicles=[{...summit,retired:true},thistlejack,{...summit,id:'kestrel-h1',body:'heli'},racer,furrowby,{...summit,id:'swift-a1',body:'plane'},crumpet,whirligust,tussock,nettlewasp,{...summit,id:'balsa-biplane',body:'plane'},brackenback,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron,fernowl]
+export const vehicles=[{...summit,retired:true},thistlejack,{...summit,id:'kestrel-h1',body:'heli'},racer,furrowby,{...summit,id:'swift-a1',body:'plane'},crumpet,whirligust,tussock,{...nettlewasp,retired:true},{...summit,id:'balsa-biplane',body:'plane'},brackenback,{...summit,id:'paper-plane',body:'plane'},tallorder,skitter,comet,cragjack,baron,fernowl]
 // The first vehicle of a new player, and of one whose vehicle is gone. It also
 // drives the ghosts of a retired one.
-export const START=vehicles.indexOf(tallorder)
+export const START=vehicles.indexOf(whirligust)

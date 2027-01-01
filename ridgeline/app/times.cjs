@@ -48,11 +48,13 @@ function validRun(body){
 }
 function createTimes(dir){
  const file=dir&&path.join(dir,'times.json'),memory=new Map()
- let store=randomBytes(8).toString('hex'),entries=[]
+ let store=randomBytes(8).toString('hex'),entries=[],others=[]
  if(file&&fs.existsSync(file))try{
    const saved=JSON.parse(fs.readFileSync(file,'utf8'))
    store=saved.store
    // A changed layout or handling starts a fresh board.
+   // Times of trials that are no longer in the game stay in the file, unseen: the maps may come back.
+   others=saved.entries.filter(e=>!find(e.event))
    entries=saved.entries.filter(e=>find(e.event)?.version===e.version).map(e=>({...e,vehicle:currentId(e.vehicle)}))
  }catch(e){
    console.error('Best times could not be read, starting again: '+e.message)
@@ -62,9 +64,9 @@ function createTimes(dir){
  function save(){
    if(!dir)return
    try{
-     fs.writeFileSync(file+'.new',JSON.stringify({store,entries}))
+     fs.writeFileSync(file+'.new',JSON.stringify({store,entries:[...entries,...others]}))
      fs.renameSync(file+'.new',file)
-     const used=new Set(entries.map(e=>e.ghost&&e.ghost+'.ghost'))
+     const used=new Set([...entries,...others].map(e=>e.ghost&&e.ghost+'.ghost'))
      for(const name of fs.readdirSync(dir))if(name.endsWith('.ghost')&&!used.has(name))fs.unlinkSync(path.join(dir,name))
    }catch(e){console.error('Best times were not saved: '+e.message)}
  }

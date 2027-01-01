@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {deckPosts,cartonJumps,giants,stations,labHeight,labRegion,washboard,quarter,quarterTop,tunnel,cones,createTrap,createJumps} from '../ridgeline/app/lab.js'
 import {solids,debris} from '../ridgeline/app/props.js'
 import {anchors} from '../ridgeline/app/shared.js'
-import {flights,runways,RUNWAY} from '../ridgeline/app/rings.js'
+import {rings,runways,RUNWAY} from '../ridgeline/app/rings.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,vehicles} from '../ridgeline/app/models.js'
 import {tune} from '../ridgeline/app/tuning.js'
@@ -19,7 +19,7 @@ test('large things are solid and stand clear',()=>{
    assert.ok(max(abs(x),abs(z))+r<61,kind+' is on the mat');assert.equal(labHeight(x,z),0)
    for(const [,u] of stations.slice(0,6))assert.ok(abs(x-u)>r+6||z>30,kind+' leaves the lanes free')
    for(const [u,v] of anchors[3])assert.ok(hypot(x-u,z-v)>r+3,kind)
-   for(const g of flights.filter(f=>f.course===3).flatMap(f=>f.gates))assert.ok(hypot(g.x-x,g.z-z)>r+3.5||g.y-3.5>h,kind+' leaves the rings free')
+   for(const g of rings.filter(f=>f.course===3).flatMap(f=>f.gates.filter(g=>g.radius)))assert.ok(hypot(g.x-x,g.z-z)>r+3.5||g.y-3.5>h,kind+' leaves the rings free')
    assert.equal(labRegion(x,z)[0],'Paint shelf')
  }
  for(const [name,x,z] of stations)for(const p of posts)assert.ok(hypot(p.x-x,p.z-z)>p.r+2,name)
@@ -30,7 +30,7 @@ test('the cardboard jumps can be driven both ways and are clear of everything',(
    for(const [v,h] of line)if(h)assert.ok(abs(labHeight(x,z-v)-h)<1e-9)
    for(const p of posts)assert.ok(jumpGap(j,p.x,p.z)>p.r+1.4,'post at '+p.x+', '+p.z)
    for(let v=-5;v<=long+10;v++)for(const u of [-3,3])assert.ok(!onStrip(x+u,z-max(0,v),.5))
-   for(const g of flights.filter(f=>f.course===3).flatMap(f=>f.gates))assert.ok(jumpGap(j,g.x,g.z)>3.5||g.y-3.4>max(...line.map(p=>p[1])))
+   for(const g of rings.filter(f=>f.course===3).flatMap(f=>f.gates.filter(g=>g.radius)))assert.ok(jumpGap(j,g.x,g.z)>3.5||g.y-3.4>max(...line.map(p=>p[1])))
    for(const model of [fleet[0],fleet.at(-1)])for(const [turn,from] of [[0,z+5],[Math.PI,z-long-5]]){
      const car=new Crawler(labHeight,tune(model,[])),end=turn?z+3:z-long-3
      car.reset(x,from,turn);let least=1
@@ -61,7 +61,6 @@ test('the test gear and the loose things leave each other, the strip, the rings 
  for(const a of areas){
    for(const [u,v] of anchors[3])assert.ok(away(a,u,v)>2,a[0]);for(const p of posts)if(!deckPosts.some(([x,z])=>x===p.x&&z===p.z))assert.ok(away(a,p.x,p.z)>p.r+.5,a[0]+' by a post at '+p.x+', '+p.z)
    for(const o of debris[3])assert.ok(away(a,o.x,o.z)>1.2,a[0]+' by a '+o.kind+' at '+o.x+', '+o.z)
-   for(const f of flights.filter(f=>f.course===3))for(const [x,y,z] of f.path)assert.ok(hypot(away(a,x,z),max(0,y-a[5]))>2.4,a[0]+' under '+f.name)
    for(let x=a[1];x<=a[2];x+=1)for(let z=a[3];z<=a[4];z+=1)assert.ok(!onStrip(x,z,1),a[0]+' on the strip')
  }
  for(const o of debris[3].filter(o=>!o.kind.startsWith('lab-'))){

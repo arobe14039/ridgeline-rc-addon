@@ -10,16 +10,16 @@ export {order} from './device.js'
 // ground: from how far the ground is drawn with coarser versions, see distance.js.
 // relief: distance factor for fine surface detail. range: desert detail distance.
 export const levels={
- low:{name:'Low',note:'For very old computers. Simple lighting, no shadows, lowest resolution.',
+ low:{name:'Low',note:'No shadows and plain light, for older devices.',
   ratio:.75,pixels:960*540,adaptive:.6,shadow:0,post:false,simple:true,relief:0,particles:.35,range:18,texture:1024,ground:[14,40],
   crowd:{near:6,far:16,least:.012,cast:.4}},
- medium:{name:'Medium',note:'For laptops and phones. Adds shadows and reflections.',
+ medium:{name:'Medium',note:'Softer light and shorter views of the small things. For phones and laptops.',
   ratio:1,pixels:1600*900,adaptive:.65,shadow:.5,post:false,simple:false,relief:0,particles:.7,range:32,texture:2048,ground:[24,60],
   crowd:{near:8,far:22,least:.008,cast:.4}},
- high:{name:'High',note:'For most desktops. Adds depth of field, glow and surface detail.',
+ high:{name:'High',note:'The full look at a high frame rate.',
   ratio:1.6,pixels:3840*2160,adaptive:.625,shadow:1,post:true,simple:false,relief:1,particles:1,range:52,texture:4096,ground:[55,130],crowd:{near:15,far:45,least:.004,cast:.2},
   taps:{occlusion:10,bokeh:20,shafts:14}},
- ultra:{name:'Ultra',note:'For powerful graphics cards. Highest resolution, widest shadows and longest views.',
+ ultra:{name:'Epic',note:'Everything on. For the strongest graphics cards.',
   ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,ground:[1e9,1e9],crowd:{near:34,far:90,least:.002,cast:.1},
   taps:{occlusion:20,bokeh:44,shafts:28}}
 }

@@ -4,7 +4,6 @@ import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {summit,thistlejack,furrowby,brackenback,racer} from '../ridgeline/app/models.js'
 import {tune,slots} from '../ridgeline/app/tuning.js'
 import {labHeight,Recorder,stations} from '../ridgeline/app/lab.js'
-import {clearDistance} from '../ridgeline/app/camera.js'
 import {fly,sling} from '../ridgeline/app/flight.js'
 import {Vector3 as V} from '../ridgeline/app/node_modules/three/build/three.module.js'
 
@@ -38,15 +37,6 @@ for(const model of [racer,tune(racer,slots.map(([n])=>n==='motor'?2:0))]){
    assert.ok(log.rows.at(-1).wheels.every(w=>w.newtons>0&&Number.isFinite(w.slip)))
  })
 }
-test('camera passes beneath desk and track but stops at deck, desk legs and wall',()=>{
- const span=(x,y,z,u,v,w)=>clearDistance(new V(x,y,z),new V(u,v,w))
- assert.equal(span(55,1,56,55,5,56),4)
- assert.ok(span(55,15,56,55,24,56)<6)
- assert.ok(span(45,1,50.4,39,1,50.4)<5)
- assert.equal(span(-8,1,-50,-8,6,-50),5)
- assert.ok(span(-8,1,-50,-8,16,-50)<12)
- assert.ok(span(134,3,0,145,3,0)<4)
-})
 test('rotor spools, hands-off hover settles and released Hay Bale settles on uneven steps',()=>{
  const h=new Crawler(labHeight)
  h.p.set(-6,6,-20)

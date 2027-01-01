@@ -3,16 +3,12 @@ import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {fleet,summit,racer,vehicles} from '../ridgeline/app/models.js'
-import {debris,looseName,solids,solidField,overlap,fence,outline,strike,openGround,border,wall} from '../ridgeline/app/props.js'
+import {debris,looseName,solids,solidField,overlap,fence,outline,strike,border,wall} from '../ridgeline/app/props.js'
 import {createDebris,bend} from '../ridgeline/app/debris.js'
-import {segments,floorAt,playHeight,playPlaces} from '../ridgeline/app/playroom.js'
 import {cupPath,cupStarts,tablePlaces,surface,paperHeight} from '../ridgeline/app/tabletop.js'
 import {runways,RUNWAY} from '../ridgeline/app/rings.js'
-import {rallyPath} from '../ridgeline/app/rally.js'
 import {events} from '../ridgeline/app/trials.js'
 import {byCourse} from '../ridgeline/app/stages.js'
-import {places} from '../ridgeline/app/world.js'
-import {buildYard,liquidAt,yardPlaces,scramble,laneHalf} from '../ridgeline/app/yard.js'
 import {tune} from '../ridgeline/app/tuning.js'
 import {anchors} from '../ridgeline/app/shared.js'
 import {sharedRoom} from '../ridgeline/app/room.js'
@@ -20,7 +16,7 @@ const {hypot,abs,cos,sin,max,min}=Math
 const trials=events.filter(e=>e.offroad)
 const flat=()=>0
 flat.grip=()=>1
-const grounds=[flat,surface(paperHeight),floorAt,flat,buildYard()]
+const grounds=[flat,surface(paperHeight),flat,flat]
 const posts=grounds.map((g,i)=>solids(i,g))
 const legs=grounds.map((_,i)=>new Set(byCourse[i].posts.map(p=>p.x+','+p.z)))
 const mover=(sim,id='self')=>({id,own:id==='self',model:sim.model,p:sim.p,q:sim.q,yaw:sim.yaw,v:sim.v,omega:sim.omega})
@@ -38,19 +34,6 @@ test('fixed posts leave every racing line, trial, runway and start clear',()=>{
  // The mega ramp has its own timbers below it: mega-ramp-trial.test.mjs drives the whole lap among them.
  // Arches stand over the road, the feet of the start arch close beside it.
  for(const o of posts[1])if(o.y0<2.3)assert.ok(cupPath.every(p=>hypot(p.x-o.x,p.z-o.z)>(hypot(o.x+9,o.z-44)<6?3.6:4.9)+o.r),`Kitchen Cup ${o.x},${o.z}`)
- for(const o of posts[2])for(const s of segments){
-   const t=(o.x-s.x)*s.dx+(o.z-s.z)*s.dz
-   if(t< -.3||t>s.len+.3||o.y1<s.y+.1||o.y0>s.y+1.4)continue
-   assert.ok(abs((o.z-s.z)*s.dx-(o.x-s.x)*s.dz)>s.half+o.r,`Speedway ${o.x},${o.z}`)
- }
- // The beam of the start gate spans the road, high above every roof.
- for(const o of [...posts[0],...debris[0]])assert.ok(rallyPath.every(p=>o.y0>p.y+2.5||hypot(p.x-o.x,p.z-o.z)>5.4+(o.r??0)),`Rally ${o.x},${o.z}`)
- for(const o of posts[4])if(o.y0<2)assert.ok(scramble.every(p=>hypot(p.x-o.x,p.z-o.z)>laneHalf+o.r),`Scramble ${o.x},${o.z}`)
- // Scripted routes: the ridge run and the lap of camp on the home screen.
- for(const o of posts[0]){
-   for(let z=0;z>-60;z--)assert.ok(hypot(48-6*sin(z*.115)-o.x,z-o.z)>2.5,`ridge ${o.x},${o.z}`)
-   assert.ok(abs(hypot(o.x,o.z)-14)>1.8,`camp ${o.x},${o.z}`)
- }
  posts.forEach((list,course)=>{
    for(const o of list){
      for(const r of runways[course]){
@@ -58,11 +41,10 @@ test('fixed posts leave every racing line, trial, runway and start clear',()=>{
        assert.ok(abs(u*cos(r.a)-v*sin(r.a))>RUNWAY.width/2+o.r||abs(u*sin(r.a)+v*cos(r.a))>RUNWAY.length/2)
      }
      if(!legs[course].has(o.x+','+o.z))for(const e of trials)if(e.course===course)for(const p of e.path)if(o.y1>p.y+.35&&o.y0<p.y+1.5)assert.ok(hypot(p.x-o.x,p.z-o.z)>p.half+o.r-.1,`${e.id} ${o.x},${o.z}`)
-     const spots=[places.map(p=>p.slice(1,3)),[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])],playPlaces.map(p=>p.slice(1,3)),[],yardPlaces.map(p=>p.slice(1,3))][course]
+     const spots=course===1?[...tablePlaces.map(p=>p.slice(1,3)),...cupStarts.map(s=>[s[1].x,s[1].z])]:[]
      for(const [x,z] of [[0,0],...spots])if(o.y0<1)assert.ok(hypot(o.x-x,o.z-z)>1.9+o.r,`start ${x},${z}`)
    }
  })
- assert.ok(!openGround(trials[0].gates[0].x+1,trials[0].gates[0].z))
 })
 
 for(const model of [...fleet,racer])test(model.id+' cannot drive through a winch point',()=>{
@@ -113,24 +95,10 @@ test('a cone is knocked away at once and costs little speed',async()=>{
  }finally{world.dispose()}
 })
 
-test('a block tower stands until it is hit, then falls and slows the truck',async()=>{
- const specs=debris[2].filter(d=>d.kind==='block').slice(0,4).map((d,k)=>({...d,x:0,z:-14,lift:1.2+2.4*k}))
- const world=await createDebris(specs.map(spec=>({spec})),{ground:flat})
- try{
-  const sim=new Crawler(flat,summit);sim.reset(0,-6,0)
-  for(let i=0;i<60;i++)world.update(frame,[mover(sim)])
-  assert.ok(world.items.every(o=>o.p.distanceTo(o.home.p)<.05),'stands by itself')
-  const free=new Crawler(flat,summit);free.reset(0,-6,0)
-  drive(sim,2.5,{world});drive(free,2.5)
-  assert.ok(world.items.some(o=>o.p.y<o.home.p.y-1),'topples')
-  assert.ok(free.p.z<sim.p.z-.3,'weight is felt')
-  assert.ok(Number.isFinite(sim.p.lengthSq())&&sim.p.y<2)
- }finally{world.dispose()}
-})
 
 test('every loose object rests where it is drawn',async()=>{
- for(const course of [1,2,4]){
-   const base=grounds[course],ground=course===4?(x,z)=>max(base(x,z,1),liquidAt(x,z)):course===2?(x,z)=>playHeight(x,z,1.5):surface(paperHeight,undefined,true)
+ for(const course of [1]){
+   const base=grounds[course],ground=surface(paperHeight,undefined,true)
    const world=await createDebris(debris[course].map(spec=>({spec})),{ground,posts:posts[course]})
    try{
     const rig={model:tune(summit,[]),p:new V(),q:new Q(),yaw:0,v:new V(),omega:new V()}
@@ -150,22 +118,6 @@ test('every loose object rests where it is drawn',async()=>{
  }
 })
 
-test('a wedged toy car stops the truck instead of vanishing inside it',async()=>{
- const spec={...debris[2].find(d=>d.kind==='car'),x:0,z:-8,turn:Math.PI/2}
- const wall=(x,z)=>z< -10.5?20:0
- const world=await createDebris([{spec}],{ground:wall})
- try{
-  const sim=new Crawler(flat,summit);sim.reset(0,0,0)
-  // Pushed long enough, the car tips up on end or squirts out sideways. When
-  // that happens varies. Until then the truck must stay behind it.
-  let held=0
-  drive(sim,2.5,{world,each(){
-    if(world.items[0].p.y<.25){held++;assert.ok(sim.p.z>-7.8,'truck at '+sim.p.z)}
-    assert.ok(sim.p.z>-9,'truck through the wall at '+sim.p.z)
-  }})
-  assert.ok(sim.p.z<-7&&held>50,'held '+held)
- }finally{world.dispose()}
-})
 
 test('flexible markers bend away and spring back',()=>{
  const s={x:.3,z:-6,y:0,h:1.7,r:.09},q=new Q(),sim=new Crawler(flat,summit)

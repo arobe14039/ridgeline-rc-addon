@@ -19,7 +19,7 @@ const cases={
        const response=await r.fetch()
        const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(').replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+`
 gl.render=()=>{};window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+1000/60);return !joining}
-window.play=()=>{choose(3);openGarage();garage.close?.();show('settings');panel.close();startTrial(events[0]);endTrial();choose(9);tick(60);return sim.model.id}`
+window.play=()=>{choose(3);show('settings');panel.close();startTrial(events[0]);endTrial();choose(13);tick(60);return sim.model.id}`
        await r.fulfill({response,body})
      })
      await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=store-'+name+Date.now()+'&course=3')
@@ -27,7 +27,7 @@ window.play=()=>{choose(3);openGarage();garage.close?.();show('settings');panel.
      // Without a saved name the game asks for one.
      if(await page.$('#driver[open]')){await page.fill('#driver input','Zed');await page.keyboard.press('Enter')}
      await page.waitForFunction(()=>tick())
-     assert.equal(await page.evaluate(()=>play()),'nettlewasp-200',name)
+     assert.equal(await page.evaluate(()=>play()),'tall-order',name)
      assert.deepEqual(errors,[],name)
      await page.close();console.log(name,'ok')
    }

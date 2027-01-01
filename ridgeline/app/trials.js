@@ -2,12 +2,6 @@
 // renderer or DOM imports, so the tests drive the same code as the browser.
 import {cupPath,cupLength} from './tabletop.js'
 import {tourPath,tourLength,tourStart} from './pizzeria.js'
-import {segments,marks,dropStart} from './playroom.js'
-import {tourPath as boardPath,tourLength as boardLength,tourStart as boardStart,laneHalf as boardHalf} from './gamesroom.js'
-import {copperPath,copperLength,copperHalf,copperStart} from './basin.js'
-import {rallyPath,rallyLength,rallyStart} from './rally.js'
-import {run,runLength,runHalf} from './allotment.js'
-import {scramble,scrambleLength,laneHalf} from './yard.js'
 import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './bay.js'
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
@@ -49,47 +43,14 @@ function kitchen(){
    .map(p=>({...p,distance:(p.distance-cupPath[first].distance+cupLength)%cupLength}))
  return circuit(1,'Kitchen Cup',points,cupLength,5.6,24,{x:-12,z:44,a:-Math.PI/2})
 }
-const rally=()=>circuit(0,'Red Rock Rally',rallyPath,rallyLength,5.6,24,rallyStart)
-function playroom(){
- // Driving order from the bed: drop, loop, hairpin, gap jump, then the rest.
- const split=segments.findIndex(s=>s.piece===1)
- const exit=segments.slice(0,split),rest=segments.slice(split)
- const at=rest.findIndex(s=>s.y>13&&hypot(s.x-marks.start.x,s.z-marks.start.z)<.3)+6
- // Six samples on is the painted start line.
- let length=0
- const points=[...rest.slice(at),...exit,...rest.slice(0,at)].map(s=>{
-   const p={x:s.x,z:s.z,y:s.y,dx:s.dx,dz:s.dz,half:s.half+.8,distance:length}
-   length+=s.len
-   return p
- })
- // The second gate hangs on the Mega Drop: only the whole run-up makes the loop.
- // The third stands where the way out of the loop begins.
- return {...circuit(2,'Playroom Speedway',points,length,0,40,dropStart),restarts:{1:[0,1.5],2:[2,2]}}
-}
-function backyard(){
- const first=scramble.findIndex(p=>p.x>=4)
- const points=[...scramble.slice(first),...scramble.slice(0,first)]
-   .map(p=>({...p,distance:(p.distance-scramble[first].distance+scrambleLength)%scrambleLength}))
- const [{x,z,dx,dz}]=points
- return circuit(4,'Backyard Scramble',points,scrambleLength,laneHalf+2,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)})
-}
-// Behind the Backyard's fence, from the start arch between the cabbages and the corn.
-function harvest(){
- const first=run.findIndex(p=>p.x>=128),points=[...run.slice(first),...run.slice(0,first)].map(p=>({...p,distance:(p.distance-run[first].distance+runLength)%runLength}))
- const [{x,z,dx,dz}]=points
- return circuit('harvest-run','Harvest Run',points,runLength,runHalf+1.6,24,{x:x-dx*4,z:z-dz*4,a:Math.atan2(-dx,-dz)},4)
-}
 // Indexed by course. The Proving Ground has no circuit.
-export const circuits=[rally(),kitchen(),playroom(),null,backyard()]
+export const circuits=[null,kitchen(),null,null]
 // More circuits on the same courses, for time trials in free roam. One line each:
 // circuit('name-of-it','Title',points,length,half,spacing,start,course). Points
 // carry x, z, the way dx, dz and the distance from the line, as cupPath does.
 export const tours=[
- circuit('copperhead','Copperhead',copperPath,copperLength,copperHalf+.6,24,copperStart,0),
  circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
  circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3),
- circuit('play-tour','Board Game Boulevard',boardPath,boardLength,boardHalf+.8,40,boardStart,2),
- harvest(),
  // The mega ramp: once from the tower to the dinner table instead of round and round.
  ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.gates,FASTER)}]:[]
 ]

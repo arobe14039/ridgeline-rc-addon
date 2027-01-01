@@ -14,8 +14,8 @@ export const WILD=3
 export const isWild=build=>build[slots.findIndex(([key])=>key==='motor')]>=WILD
 // Offroad trials are about control, not speed. There every motor counts.
 export const counts=(event,build)=>!!event.offroad||!isWild(build)
-// Paints for what a player finds in free roam, see roamlooks.js: name, color, how many finds they take, and whether they are metal.
-export const earned=[['Butter',0xeac561,2],['Mint',0x7ccba6,4],['Blueberry',0x3c55ad,7],['Beetroot',0xa22165,10],['Paprika',0xce451d,14],['Copper Pan',0xe19973,18,1],['Kettle',0xdddee1,23,1],['Burnt Toast',0x291f19,28],['Golden Nut',0xe39c22,32,1]]
+// Paints for what a player finds in free roam, see roamlooks.js: name, color, how many finds they take, and whether they are metal, and how rough, as in the Unreal version.
+export const earned=[['Butter',0xeac561,2,0,.28],['Mint',0x7ccba6,4,0,.28],['Blueberry',0x3c55ad,7,0,.25],['Beetroot',0xa22165,10,0,.25],['Paprika',0xce451d,14,0,.25],['Copper Pan',0xe19973,18,1,.3],['Kettle',0xdddee1,23,1,.16],['Burnt Toast',0x291f19,28,0,.45],['Golden Nut',0xe39c22,32,1,.2]]
 // Stable order for saves and network packets. Each row is one independent socket.
 export const slots=[
  ['paint','Body paint','Finish','Factory|Glacier|Obsidian|Lagoon|Rally red|Saffron|Juniper|Cobalt|Copper'+earned.map(([name])=>'|'+name).join(''),'Body color only.'],
@@ -50,8 +50,8 @@ export const palette=[null,0xe9ecdc,0x191e26,0x087c86,0xcb2418,0xffad19,0x436044
 export const EARNED=9
 // Metal paint shines like metal; any other gets back what the vehicle's paint is made of.
 export function glint(paint,pick){
- const metal=!!earned[(pick?.paint??0)-EARNED]?.[3];paint.userData.plain??=paint.metalness
- paint.metalness=metal?.72:paint.userData.plain;if(metal&&!pick.finish)paint.roughness=.24
+ const own=earned[(pick?.paint??0)-EARNED],metal=!!own?.[3];paint.userData.plain??=paint.metalness
+ paint.metalness=metal?.72:paint.userData.plain;if(own&&!pick.finish)paint.roughness=own[4]
 }
 export const options=slots.map(s=>s[3].split('|'))
 export const clean=values=>options.map((list,i)=>Number.isInteger(values?.[i])&&values[i]>=0&&values[i]<list.length?values[i]:0)

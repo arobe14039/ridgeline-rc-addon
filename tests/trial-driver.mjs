@@ -7,8 +7,6 @@ import {Lap,Watch,restart} from '../ridgeline/app/trials.js'
 import {byCourse} from '../ridgeline/app/stages.js'
 import {solids,solidField} from '../ridgeline/app/props.js'
 import {bumpProps} from '../ridgeline/app/tabletop.js'
-import {guard} from '../ridgeline/app/playroom.js'
-import {wade} from '../ridgeline/app/yard.js'
 const {abs,min,max,sin,cos,hypot,atan2}=Math
 const clamp=(x,l,h)=>max(l,min(h,x))
 export const PACES=[1,.8,.6,1.4,.7,1.8,.5,1.2,.9,2.2]
@@ -51,7 +49,7 @@ export function run(event,model,height,{control,spy,paces=PACES,limit=600,patien
  for(let t=0;t<limit;t+=STEP){
    const c=control?control(car,t):follow(car,event.path,watch.at,paces[tries%paces.length])
    car.step(c.gas,c.steer,!!c.brake,false,undefined,c.pitch??0,0)
-   if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
+   if(event.course===1)bumpProps(car);
    field.bump(car);field.bump(car,kit.balls)
    kit.move([car],STEP)
    spy?.(car,watch,placed);placed=false
@@ -77,7 +75,7 @@ export function leg(event,model,height,i,speeds){
      const c=follow(car,event.path,watch.at,k)
      car.step(c.gas,c.steer,false,false,undefined,c.pitch,0)
      swept.bump(car,kit.balls)
-     if(event.course===1)bumpProps(car);else if(event.course===2)guard(car,STEP);else if(event.course===4)wade(car,STEP)
+     if(event.course===1)bumpProps(car);
      kit.move([car],STEP)
      if(watch.step(car,i+1,STEP))return false
      if(watch.at>=event.gates[i+1].at-2)return true
