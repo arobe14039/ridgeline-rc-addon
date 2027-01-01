@@ -262,7 +262,9 @@ test('things with a shape cut from their model stay where they are put, and move
  const kinds=new Map(debris.flatMap(list=>list??[]).filter(o=>o.solid).map(o=>[looseName(o),o]))
  assert.ok(kinds.size>20)
  for(const [name,o] of kinds){
-   const world=await createDebris([{spec:{...o,x:0,y:0,z:0}}],{ground:flat}),[item]=world.items
+   // What lies anywhere in the room is placed by its middle: as high as its shape reaches down.
+   const turn=o.quat&&new Q(...o.quat),y=turn?-Math.min(...o.solid.flatMap(h=>h.length%3?[]:Array.from({length:h.length/3},(_,i)=>new V(...h.slice(i*3,i*3+3)).applyQuaternion(turn).y))):0
+   const world=await createDebris([{spec:{...o,x:0,y,z:0}}],{ground:flat}),[item]=world.items
    try{
      const m=fleet[0],ride=m.droop-9.81/(4*m.spring)+m.radius,truck={id:'self',own:true,model:m,p:new V(0,ride,8),q:new Q(),yaw:0,v:new V(),omega:new V()}
      for(let k=0;k<75;k++)world.update(1/30,[truck])
