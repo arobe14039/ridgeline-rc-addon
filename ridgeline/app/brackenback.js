@@ -2,6 +2,7 @@ import * as T from 'three'
 import {mergeGeometries,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
 import {mat,group,mesh,box,disc,ring,bake,texture} from './vehicle.js'
 import {smooth,mix,tube,outline,extrude,sheet,front,mirror,decal,FACE,lettering,badge} from './thistlejack.js'
+import {cabin} from './rocktoad.js'
 // The Rock Toad, our own four-door trail rig with its overland parts.
 // In millimeters: y = 0 on the ground at ride
 // height, z = 0 midway between the axles, nose toward -z.
@@ -13,7 +14,7 @@ const lens=mat(0xffffff,0,.12,{transparent:true,opacity:.42,depthWrite:false,col
 const tireRubber=mat(0x191a1b,0,.86,both),lugRubber=mat(0x1b1c1d,0,.9)
 export const rimGray=mat(0x868d94,.32,.42)
 // Tinted windows over an unlit cabin, as on the hard plastic body.
-export const smoke=mat(0x15181a,.35,.07,{transparent:true,opacity:.9})
+export const smoke=new T.MeshPhysicalMaterial({color:0x4a5a58,roughness:.04,metalness:0,transparent:true,opacity:.34,clearcoat:1,side:T.DoubleSide})
 
 // Surface through rows of points. The two ends of a row stay open.
 function loft(p,m,rows,crease=0){
@@ -88,9 +89,9 @@ function wordmark(c){
 let art
 function artwork(){
  return art??={
-  name:decal(texture(1200,120,c=>{
+  name:decal(texture(2400,240,c=>{c.scale(2,2)
    c.transform(1,0,-.32,1,30,0)
-   write(c,'ROCK TOAD',46,27,84,66,49,[['#17100f',50],['#a01d17',39],['#1c1817',31],['#6f7176',22]])
+   c.font='700 116px A';c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';const long=c.measureText('ROCK TOAD').width;c.translate(38,101);c.scale(1090/long,1);c.strokeStyle='#10160a';c.lineWidth=22;c.strokeText('ROCK TOAD',0,0);c.fillStyle='#fff6df';c.fillText('ROCK TOAD',0,0)
   }),{roughness:.35,metalness:.2,side:T.BackSide}),
   mark:decal(texture(256,256,c=>{
    c.fillStyle='#0d0f0f';c.beginPath();c.roundRect(2,2,252,252,14);c.fill()
@@ -323,8 +324,6 @@ function shellBody(p,paint,lamp,art){
  loft(p,paint,roof)
  for(const x of [-12.4,-8.2,-4,0,4,8.2,12.4])box(p,paint,x,65.95-(x/22)**2*.5,-2,1.9,.5,22,.2)
  box(p,paint,0,66.1,39,3.4,.8,44,.35)
- // Dark cabin floor hides the chassis electronics from above.
- box(p,dark,0,45,19,48,.4,92);box(p,dark,0,44,63.5,46,28,.4)
 }
 
 function screen(p,paint){
@@ -500,7 +499,7 @@ export function buildBrackenback(b,model,paint,lamp){
  paint.side=T.DoubleSide;paint.metalness=0
  const art=artwork(),p=group(b);p.scale.setScalar(model.mm)
  shellBody(p,paint,lamp,art);bonnet(p,paint,art);grille(p,paint,art);fenders(p,art);screen(p,paint)
- lamps(p,art);racks(p,art);tools(p);cans(p);bumpers(p,art)
+ cabin(p);lamps(p,art);racks(p,art);tools(p);cans(p);bumpers(p,art)
  // Full-size spare on the tailgate.
  box(p,satin,0,43,69.4,9,9,3.6,.8)
  const spare=trailWheel();spare.position.set(0,43.4,76.4);spare.rotation.z=.2;p.add(spare)

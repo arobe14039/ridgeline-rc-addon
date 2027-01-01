@@ -341,9 +341,9 @@ function build(){
  // Boot: badge, name, T-handle, plate and fuel cap.
  const lid=group(p,...top(0,58,.1));lid.rotation.x=-PI/2+.16
  fit(mesh(lid,new T.ShapeGeometry(roundel(1.6)),m.badge,0,0,.12),1.6);panel(lid,m.chrome,roundel(1.65),.02,.08)
- const script=lettering(p,'CRUMPET',7,1.1,'#e8ecee','',true);
+ const script=lettering(p,'CRUMPET',7,1.45,'#fff6df','',true);
  {// Laid along the lid, which falls away to the side and the back.
-  const V=(x,z)=>new T.Vector3(...top(x,z,.16)),X=V(15,65.5).sub(V(9.4,65.5)).normalize(),N=V(12.2,65).sub(V(12.2,66)).cross(X).negate().normalize()
+  const V=(x,z)=>new T.Vector3(...top(x,z,.3)),X=V(15,65.5).sub(V(9.4,65.5)).normalize(),N=V(12.2,65).sub(V(12.2,66)).cross(X).negate().normalize()
   script.position.copy(V(12.2,65.5));script.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,N.clone().cross(X),N))
  }
  const handle=group(p,...panelAt(0,22.3,.1));handle.rotation.x=-.46

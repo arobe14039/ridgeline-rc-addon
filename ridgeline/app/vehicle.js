@@ -16,6 +16,8 @@ import {buildComet} from './claycomet.js'
 import {buildCragjack} from './cragjack.js'
 import {buildBaron} from './dustbaron.js'
 import {buildFernowl} from './fernowl.js'
+import {buildApex} from './apex.js'
+import {buildHayBale} from './haybale.js'
 const {PI,sin,cos}=Math, tau=2*PI,V=T.Vector3
 export function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -117,13 +119,6 @@ function wheel(p,model){
  wheelCache.set(model.id,w)
  }
  const copy=w.clone();p.add(copy);return copy
-}
-function plaque(p,x,y,z,w,h,text,bg,fg){
- const map=texture(768,160,(c,W,H)=>{
- c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.font='900 115px sans-serif'
- c.textAlign='center';c.fillText(text,W/2,121,W-50)
- })
- return mesh(p,new T.PlaneGeometry(w,h),mat(0xffffff,.12,.38,{map}),x,y,z)
 }
 const contactMap=texture(128,128,c=>{
  const gradient=c.createRadialGradient(64,64,0,64,64,64)
@@ -429,123 +424,10 @@ function magWheel(){
  disc(w,seal,0,0,8.32,1.86,.3,6)
  return bake(w)
 }
-const liner=mat(0x101014,0,.9)
-function pickup(b,model,paint,lamp){
- const p=group(b);p.scale.setScalar(model.mm)
- const amber=mat(0xee6818,.3,.22),bright=mat(0xe7ebf0,.72,.19),liner=mat(0x1c2127,.12,.71)
- const rod=(m,r,...points)=>tube(p,m,r,points)
- // Sweep the shoulder, crease, sill and rolled lips along the two cutouts.
- for(const s of [-1,1]){
-   const rows=[],lip=[]
-   for(let j=0;j<=312;j++){
-     const z=-74+j*.5,d=Math.abs(Math.abs(z)-49.5)
-     const bottom=31+17*Math.sqrt(Math.max(0,1-(d/18.4)**2))
-     const flare=Math.max(0,1-d/21)
-     const f=(x,y)=>[s*x,y,z]
-     rows.push([f(27,bottom),f(29.5+flare,bottom),f(30.2+flare,bottom+.65),
-       f(30.6+flare,Math.max(bottom+1,39)),f(30.15,Math.max(bottom+1.3,40)),
-       f(30.65,51.5),f(30.85,52),f(30.4,52.7),f(29,54.4),f(28.7,56),f(26.9,56),f(26.9,bottom)])
-     if(d<19)lip.push(f(30.26+flare,bottom+.38))
-   }
-   const pos=[],uv=[],indices=[]
-   rows.forEach((row,i)=>row.forEach((v,j)=>{
-     pos.push(...v);uv.push(i/312,j/11)
-     const k=i*12+j
-     if(i&&j)indices.push(...(s>0?[k-13,k-12,k,k-13,k,k-1]:[k-13,k,k-12,k-13,k-1,k]))
-   }))
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-   g.setIndex(indices);g.computeVertexNormals();mesh(p,g,paint)
-   for(const end of [-1,1])tube(p,paint,.5,lip.filter(v=>v[2]*end>0))
-   for(const z of [-25,9.5,13])rod(trim,.13,[s*30,31,z],[s*30.45,42,z],[s*30.9,52,z],[s*29,55,z])
-   const side=group(p,s*30.72,0,0);side.rotation.y=s*PI/2
-   box(side,chrome,-s*3,52.4,.2,6.6,1.05,.72,.3)
-   box(side,seal,-s*3,52.45,.59,4.9,.46,.15)
-   plaque(side,s*20,51.8,.33,10,2.05,'4 X 4','#252c32','#eeeeee')
-   plaque(side,s*32,47,.29,5.5,1.8,'V8','#c1c6cc','#19222a')
-   for(const z of [-69,77]){
-     box(side,chrome,-s*z,46,0,5.3,2.7,.53,.25)
-     box(side,z<0?amber:red,-s*z,46,.34,4.7,2.05,.35,.16)
-   }
-   rod(chrome,.55,[s*28,55,-18],[s*34,58,-20])
-   box(p,chrome,s*34,59,-20,5.5,3.5,1.8,.65)
-   box(p,steel,s*34,59,-19,4.9,2.9,.2)
- }
- // Hood crown, cowl and narrow vent windows on a tapered cab.
- box(p,paint,0,52,-47,58,7.7,54,1.45)
- box(p,paint,0,55.4,-46,31,1.55,53,.73)
- box(p,paint,0,43,-7,55,23,38,1.6)
- box(p,paint,0,64,10,53,19,3,1.25)
- box(p,paint,0,73.34,-3,49.6,3.32,28,1.65)
- box(p,glass,0,64.35,-20.5,48,21,1.3,.6).rotation.x=.586
- box(p,seal,0,64.5,11.54,45.5,14.4,.74,.36)
- box(p,glass,0,64.5,11.93,44.4,13.45,.46,.22)
- for(const s of [-1,1]){
-   const side=group(p,s*27,55,0);side.rotation.z=s*.181
-   const path=new T.Shape()
-   path.moveTo(26,0);path.lineTo(15,16);path.quadraticCurveTo(14,17,12,17)
-   path.lineTo(-6,17);path.quadraticCurveTo(-8,17,-8,15);path.lineTo(-8,0);path.closePath()
-   panel(side,glass,path,.6,.18).rotation.y=PI/2
-   rod(paint,1.4,[s*27.6,55,-26.5],[s*24,72.4,-15.7])
-   rod(paint,1.65,[s*27.6,55,9],[s*23.6,72.4,8.3])
-   rod(chrome,.29,[s*27.85,55,-18],[s*25.5,67,-15.2])
-   rod(bright,.19,[s*27.9,55,-25],[s*27.9,55,8])
-   rod(trim,.4,[s*23,56,-26],[s*4,56.3,-25])
- }
- box(p,liner,0,47.4,-47,55,1.4,52,.5)
- // Bed liner with raised wheel tubs and twin tubular sport bars.
- box(p,liner,0,42,47,55,3,68,.8)
- for(let x=-24;x<=24;x+=2)box(p,trim,x,43.6,47,1,.82,67,.4)
- box(p,liner,0,49,13,55,13,2,.65)
- for(const s of [-1,1]){
-   box(p,liner,s*26.6,49,47,1.4,13,68,.48)
-   box(p,liner,s*22,45,49.5,12,10,34,3)
-   rod(chrome,1.35,[s*21,74,17],[s*25.5,56,44])
-   box(p,chrome,s*26,56,44,5.5,1,6,.45)
- }
- for(const z of [15,18.3])rod(chrome,1.27,[-23,55,z],[-22,71,z],[-21,73,z],[-18,73.7,z],[0,73.7,z],[18,73.7,z],[21,73,z],[22,71,z],[23,55,z])
- box(p,paint,0,44.6,81,59,22,3,1)
- box(p,paint,0,45,82.5,53,15,1.25,.6)
- box(p,paint,0,54.3,82.45,54,1.55,1,.48)
- // Raised, body-colored tailgate lettering.
- const glyphs={H:[5,5,7,5,5],E:[7,4,7,4,7],A:[7,5,7,5,5],Y:[5,5,2,2,2],B:[6,5,6,5,6],L:[4,4,4,4,7],' ':[]}
- Array.from('HAY BALE').forEach((letter,i)=>glyphs[letter].forEach((bits,j)=>{
-   for(let k=0;k<3;k++)if(bits&(4>>k))box(p,paint,4.82*(i-3.5)+1.12*(k-1),44.7+1.35*(2-j),83.19,1.12,1.35,.42,.055)
- }))
- box(p,bright,0,43,-73.4,59.7,16.7,2.4,1)
- box(p,trim,0,43,-74.65,56.8,14.5,.7,.33)
- // Upright bars behind a painted crossbar that carries the name.
- for(let i=-13;i<=13;i++)box(p,steel,i*1.36,43,-75.11,.42,12.6,.4)
- box(p,paint,0,43,-75.45,36,5,1,.4)
- plaque(p,0,43,-76,28,3.78,'H A Y   B A L E','#23282d','#eef1ee').rotation.y=PI
- box(p,paint,0,52,-74,58,4.8,1.7,.8)
- // Badge: a red barn in a chrome frame.
- for(const [m,k,z] of [[chrome,1,-75],[mat(0xb3271e),.76,-75.35]]){
-   const barn=new T.Shape([[-2.5,-1.7],[2.5,-1.7],[2.5,.2],[1.7,1.3],[0,2],[-1.7,1.3],[-2.5,.2]].map(([x,y])=>new T.Vector2(x*k,y*k)))
-   barn.closePath();panel(p,m,barn,.6,.12).position.set(0,52,z)
- }
- box(p,bright,0,51.35,-75.78,1.1,1.5,.2,.05)
- for(const s of [-1,1]){
-   const x=s*23
-   box(p,chrome,x,43,-75,11,14.3,1.3,.56)
-   box(p,steel,x,44,-75.8,9.4,8.4,.9,.4)
-   box(p,led,x,44,-76.1,8.2,7.2,.6,.28)
-   for(let k=-3;k<=3;k++)box(p,bright,x+k*1.1,44,-76.42,.14,6.6,.09)
-   box(p,amber,x,37.6,-75.76,7,1.5,.65,.3)
-   box(p,chrome,s*28.1,44,82.7,3.9,15,1.9,.89)
-   box(p,lamp,s*28.1,43,83.62,3.05,10.8,.92,.42)
-   box(p,bright,s*28.1,49.5,83.61,3,2,.65,.3)
-   for(const y of [39,46.8])box(p,red,s*28.1,y,84.12,3.08,.4,.16)
- }
- for(const z of [-74.5,82.4])box(p,bright,0,33,z,62,5.1,4,1.15)
- box(p,trim,0,30.8,83,6.2,3.6,2.4,.5)
- box(p,seal,0,31,84.25,3.4,2.5,.5)
-}
-const builders={thistlejack:buildThistlejack,brackenback:buildBrackenback,furrowby:pickup}
+const builders={thistlejack:buildThistlejack,brackenback:buildBrackenback,furrowby:buildHayBale}
 const presets=new Map()
 export function buildVehicle(scene,config,color=config.color){
- if(config.body==='racer')return apex(scene,config)
+ if(config.body==='racer')return buildApex(scene,config)
  if(config.body==='crumpet')return buildCrumpet(scene,config)
  if(config.body==='whirligust')return buildWhirligust(scene,config)
  if(config.body==='atv')return buildTussock(scene,config)
@@ -612,107 +494,4 @@ export function pose(car,position,rotation,steer,spin,lengths,blend=1){
  car.linkage?.(steer)
  if(!car.driveline)return
  moveDriveline(car.driveline,car.wheels,steer,rolled)
-}
-
-// Apex 27. Loft transverse sections through the wheel arches, hood and fastback.
-function apex(scene,model){
- const p=group(scene),body=group(p),wing=group(p),wheels=[]
- const paint=new T.MeshPhysicalMaterial({color:model.color,metalness:.38,roughness:.27,clearcoat:1,clearcoatRoughness:.04})
- const lamp=new T.MeshBasicMaterial({color:0xff240d}),rim=mat(0xede6cb,.68,.22),tint=glass.clone()
- const cream=mat(0xfff2d5),accent=mat(0xff5016),ink=mat(0x0c1c32)
- const badge=mat(0xffffff,.05,.38,{map:texture(512,256,c=>{
-   c.fillStyle='#0c1c32';c.fillRect(0,0,512,256)
-   c.fillStyle='#ff521c';c.fillRect(0,0,52,256)
-   c.fillStyle='#fff3db';c.font='italic 1000 250px sans-serif';c.textAlign='center';c.fillText('27',273,217)
- })})
- function skin(material,rows){
-   const g=new T.BufferGeometry(),xyz=[],uv=[],ix=[],n=rows[0].length
-   rows.forEach((row,i)=>row.forEach(([x,y,z],j)=>{
-     xyz.push(x,y,z);uv.push(j/(n-1),i/(rows.length-1))
-     const k=i*n+j
-     if(i&&j)ix.push(k-n-1,k-1,k,k-n-1,k,k-n)
-   }))
-   g.setIndex(ix);g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
-   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
-   material.side=T.DoubleSide;mesh(body,g,material)
- }
- const sections=[],stripe=[],edge=[]
- for(let i=0;i<=128;i++){
-   const z=(i-64)*1.13/64,u=Math.abs(z),d=Math.abs(u-.73)
-   const arch=d<.277?-.077+Math.sqrt(.277**2-d*d):-.153
-   const w=.566+.04*Math.exp(-d*d*20)-.068*Math.max(0,u-.94)/.19
-   const y=.222+.036*z-.088*Math.max(0,-z-.8)/.33
-   const h=Math.max(y,arch+.04)
-   const row=[[w,arch,z],[w+.006,h-.044,z],[w-.018,h-.012,z],[w-.08,h,z],[.34,y+.01,z],[.19,y+.018,z]]
-   sections.push([...row.map(([x,y,z])=>[-x,y,z]),[0,y+.018,z],...row.reverse()])
-   stripe.push([[-.115,y+.021,z],[.046,y+.021,z]])
-   edge.push([[.069,y+.021,z],[.115,y+.021,z]])
- }
- skin(paint,sections);skin(cream,stripe);skin(accent,edge)
- const roof=[[-.54,.44,.205],[-.44,.425,.294],[-.16,.37,.471],[-.075,.365,.497],[.28,.356,.496],[.39,.36,.47],[.79,.46,.25]]
- skin(tint,roof.map(([z,w,h])=>[[-w,.198,z],[-w+.029,h-.05,z],[-w+.055,h-.013,z],[0,h,z],[w-.055,h-.013,z],[w-.029,h-.05,z],[w,.198,z]]))
- box(body,paint,0,.491,.104,.681,.037,.475,.018)
- box(body,cream,-.034,.511,.104,.16,.007,.445)
- box(body,accent,.092,.511,.104,.045,.007,.445)
- box(body,ink,0,-.099,0,.91,.107,2.27,.035)
- box(body,paint,0,-.022,-1.106,1.05,.276,.134,.062)
- box(body,paint,0,.038,1.097,1.07,.425,.136,.06)
- box(body,ink,0,.079,1.156,.966,.173,.028,.012)
- box(body,ink,0,-.033,-1.174,.57,.133,.02,.01)
- box(body,trim,0,-.142,-1.09,1.13,.04,.25,.016)
- box(body,accent,0,-.136,-1.214,.83,.017,.015)
- for(let j=-5;j<=5;j++)box(body,alloy,j*.046,-.03,-1.186,.009,.113,.012)
- for(const s of [-1,1]){
-   const x=s*.574
-   tube(body,paint,.022,roof.map(([z,w,h])=>[s*(w-.042),h-.011,z]))
-   tube(body,ink,.021,[[s*.405,.22,.192],[s*.32,.482,.184]])
-   box(body,ink,x,-.126,0,.073,.078,.91,.026)
-   box(body,accent,x*1.07,-.128,0,.01,.027,.84)
-   mesh(body,new T.PlaneGeometry(.49,.245),badge,s*.58,.028,0).rotation.y=s*PI/2
-   box(body,ink,s*.458,.296,-.301,.168,.063,.092,.03)
-   box(body,steel,s*.48,.296,-.254,.107,.038,.01)
-   box(body,ink,s*.394,.028,-1.162,.196,.09,.029,.014)
-   box(body,led,s*.394,.044,-1.178,.164,.027,.009)
-   for(let j=0;j<2;j++){
-     disc(body,seal,s*(.294+.122*j),.082,1.178,.059,.026)
-     ring(body,lamp,s*(.294+.122*j),.082,1.192,.04,.009)
-   }
-   disc(body,steel,s*.33,-.101,1.173,.047,.107)
-   disc(body,seal,s*.33,-.101,1.229,.036,.006)
-   box(wing,ink,s*.324,.337,1.014,.035,.218,.088).rotation.x=.29
-   box(wing,accent,s*.601,.438,1.059,.025,.109,.246,.01)
-   for(let j=0;j<4;j++)box(body,ink,s*.27,.215+j*.005,-.831+.052*j,.155,.02,.022)
- }
- box(wing,ink,0,.442,1.045,1.205,.045,.212,.016).rotation.x=-.12
- box(wing,cream,0,.469,1.14,1.18,.013,.02)
- bake(body);bake(wing)
- const whip=rcAntenna(p,.226,.26,.838,accent)
- for(const [x,z] of model.corners){
-   const mount=group(p,x,-.1,z),tire=group(mount),s=Math.sign(x)
-   const discX=(m,offset,r,d)=>{const a=disc(tire,m,s*offset,0,0,r,d,48);a.rotation.set(0,0,PI/2)}
-   discX(rubber,0,.219,.163)
-   for(const dx of [-.068,.068])ring(tire,tread,dx,0,0,.197,.026).rotation.y=PI/2
-   discX(ink,.084,.158,.013)
-   ring(tire,rim,s*.093,0,0,.145,.009).rotation.y=PI/2
-   for(let j=0;j<8;j++){
-     const a=j*PI/4
-     box(tire,rim,s*.093,.085*cos(a),.085*sin(a),.018,.125,.025,.006).rotation.x=a+.16
-   }
-   discX(rim,.099,.05,.017);discX(accent,.111,.026,.012)
-   bake(tire);wheels.push({mount,tire})
- }
- const rig={p,wheels,lamp,whip,wing,fit(m){
-   rig.model=m
-   const k=m.pick
-   paint.color.setHex(palette[k.paint]??m.color)
-   paint.roughness=[.21,.69,.105][k.finish];paint.clearcoat=k.finish===1?.08:1;glint(paint,k)
-   rim.color.setHex([0xede6cb,0x454751,0xb99357,0xf6ffff][k.wheel])
-   tint.color.setHex([0x233844,0x101116,0x2281bd][k.glass])
-   wheels.forEach(({mount,tire},i)=>{
-     const [x,z]=m.corners[i];mount.position.set(x,-.1,z)
-     tire.scale.set(m.width/.183,m.radius/.223,m.radius/.223)
-   })
- }}
- rig.fit(model)
- return rig
 }

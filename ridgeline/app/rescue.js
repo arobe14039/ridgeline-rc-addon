@@ -1,6 +1,6 @@
 import {isLean} from './pictures.js'
 import {sling} from './flight.js'
-import {liftMagnet,REACH} from './helicopter.js'
+import {liftMagnet,REACH} from './liftmagnet.js'
 import {createHoist,swing,carry} from './hoist.js'
 import * as T from './node_modules/three/build/three.module.js'
 import {anchors} from './shared.js'
