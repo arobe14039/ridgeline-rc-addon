@@ -32,6 +32,7 @@ import {drawMegaRamp} from './megarampscape.js'
 import {loosePaper} from './loosepaper.js'
 import {watch,lying,lay} from './movers.js'
 import {floorGames} from './floorgames.js'
+import {painted} from './lanepaint.js'
 import {lighter as T} from './lighter.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -372,6 +373,7 @@ export function buildKitchen(){
  const flecks=new T.Points(dust,mote(new T.PointsMaterial({size:.032,color:0xffeabd,transparent:true,opacity:.52,depthWrite:false})))
  scene.add(flecks)
  // After the batches, in one group of its own: tools/build-kitchen-solids.mjs passes it by.
+ if(RAMP){painted(oak);painted(scene.userData.tabletop,{mean:.124,maple:0})}
  const dipper=RAMP?drawMegaRamp({scene,wood,paint,worktop:oak,tabletop:scene.userData.tabletop}):null
  // Before the pack is drawn: it makes the shapes of what the games have put down.
  const games=floorGames((x,z,y)=>height(x,z,y,1))

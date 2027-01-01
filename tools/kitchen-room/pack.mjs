@@ -21,7 +21,7 @@ const ERRORS=process.argv[2]==='ways'?[.02,.06,.18,.45]:[.02,.05,.15,.45]
 // Fine ridges side by side fray at that: these boxes are cells of their own with less. [x0, x1, z0, z1, below y]
 // The second: the pantry's tower of biscuit tins, where the printed bands lie close on the tin.
 // From the third on: cloth and signs whose pattern is the color of their corners. Their shape may be as far off as all else, but not their colors.
-const PAINTED=[[91,124.5,-45,-29,3],[42,46,-44,-27,4],[-93,-77,86,118,-20],[-91,-67,116,141,-24],[-66,-56,-52,70,-22],[-56,-16,174,181.5,-4],[152,220,96,130,-8]]
+const PAINTED=[[91,124.5,-45,-29,3],[42,46,-44,-27,4],[-93,-77,86,118,-20],[-91,-67,116,141,-24],[-66,-56,-52,70,-22],[-56,-16,174,181.5,-4],[152,220,96,130,-8],[127,151,-28,-5,-27.2]]
 const FINE=[[-102,-77,-72,-28,-15],[286,312,-138,-112,51],...PAINTED],CARE=[[.008,.016,.06,.25],[.01,.02,.03,.04],...PAINTED.map((_,i)=>i===2?[.01,.02,.1,.45]:[.02,.05,.15,.45])]
 const fineOf=(x,y,z)=>FINE.findIndex(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&y<b[4])
 // What lies about by the thousand: how far its shape may be off, and how much of it stays.

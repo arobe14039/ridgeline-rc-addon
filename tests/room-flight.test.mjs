@@ -27,3 +27,13 @@ test('the ring courses are clear of the room and can be flown clean',()=>{
   for(let t=0;t<90&&news!=='finish';t+=1/180){soar(s,1/180,navigate(s,path,state),zone);assert(!s.wreck,event.id+' broke at ring '+lap.next+' '+s.p.toArray().map(v=>v.toFixed(1)));news=lap.step(s)}
   assert.equal(news,'finish',event.id+' reached ring '+lap.next)}
 })
+test('a plane flies through the red door into the pantry, turns in there and comes out again',()=>{
+ const door=-123.18,s=craft(185,14,door,-Math.PI/2);let most=0
+ for(let t=0;t<4.6&&!s.wreck;t+=1/180){soar(s,1/180,{gas:.55},zone);most=Math.max(most,s.p.x)}
+ assert(!s.wreck,'broke at '+s.p.toArray().map(v=>v.toFixed(1)));assert(most>246,'came to '+most.toFixed(1))
+ // Hands off the stick it stays clear of the far wall.
+ const far=craft(262,24,-125,-Math.PI/2);for(let t=0;t<5&&!far.wreck;t+=1/180){soar(far,1/180,{gas:.55},zone);most=Math.max(most,far.p.x)}
+ console.log('far',far.p.toArray().map(v=>v.toFixed(0)).join(' '),'wreck',far.wreck,'most',most.toFixed(1))
+ const back=craft(285,16,door,Math.PI/2);let least=999;for(let t=0;t<5&&!back.wreck;t+=1/180){soar(back,1/180,{gas:.55},zone);least=Math.min(least,back.p.x)}
+ assert(!back.wreck,'broke at '+back.p.toArray().map(v=>v.toFixed(1)));assert(least<235,'came back to '+least.toFixed(1))
+})

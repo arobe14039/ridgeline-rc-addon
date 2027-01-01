@@ -8,6 +8,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {build} from './rampmodels.js'
 import {plywood} from './homemade.js'
+import {coated} from './lanepaint.js'
 import {grain} from './surface.js'
 import {isLean} from './pictures.js'
 const {abs,min,max,sqrt,floor,round,ceil,hypot,sin,cos}=Math
@@ -26,14 +27,14 @@ function skin(ply,oak){
  m.onBeforeCompile=(s,gl)=>{
    before.call(m,s,gl)
    s.uniforms.oakMap={value:oak}
-   s.vertexShader='attribute float look;varying float vLook;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vColor*=vColor;vLook=look;')
-   s.fragmentShader='uniform sampler2D oakMap;varying float vLook;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   s.vertexShader='attribute float look;varying float vLook;\n'+coated.vertex(s.vertexShader).replace('#include <color_vertex>','#include <color_vertex>\n vColor*=vColor;vLook=look;')
+   s.fragmentShader=coated.top+'uniform sampler2D oakMap;varying float vLook;float laneCoat=0.;\n'+s.fragmentShader.replace('#include <map_fragment>',`
     float kind=floor(vLook+.5);
-    {vec2 X=dFdx(vMapUv),Y=dFdy(vMapUv);if(kind<.5)diffuseColor*=textureGrad(map,vMapUv,X,Y);
+    {vec2 X=dFdx(vMapUv),Y=dFdy(vMapUv);if(kind<.5)${coated.wood}
     // The picture of oak is dark orange itself. Evened out, honey stays honey.
     else if(kind<1.5)diffuseColor.rgb*=textureGrad(oakMap,vMapUv,X,Y).rgb*vec3(1.5,2.2,4.);}`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=kind<.5?${ROUGH[0]}:kind<1.5?.5:kind<2.5?${ROUGH[2]}:kind<4.5?${ROUGH[3]}:kind<5.5?.5:.95;`)
+    roughnessFactor=kind<.5?mix(${ROUGH[0]},.42,laneCoat):kind<1.5?.5:kind<2.5?${ROUGH[2]}:kind<4.5?${ROUGH[3]}:kind<5.5?.5:.95;`)
     .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
     if(abs(kind-${STEEL}.)<.5)metalnessFactor=.85;`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>

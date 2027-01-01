@@ -8,8 +8,8 @@ import {rampTops} from './megarampsolids.js'
 import {desk} from './playroom.js'
 import {fence} from './yard.js'
 import {plot} from './allotment.js'
-import {roomBlocks} from './roomsolid.js'
-const {abs,sin,cos,hypot,round,atan2}=Math
+import {roomBlocks,roomIsOpen,LARDER} from './roomsolid.js'
+const {abs,sin,cos,hypot,round,atan2,max}=Math
 export const RUNWAY={length:24,width:5.4}
 // Centre and take-off heading, on the flattest open ground of each course.
 export const runways=[
@@ -27,12 +27,15 @@ export function threshold({x,z,a,y},inset=1.9){
  return {x:x+sin(a)*d,z:z+cos(a)*d,a,y}
 }
 const underDesk=(x,y,z)=>abs(x-desk.x)<desk.w/2+.2&&abs(z-desk.z)<desk.d/2+.2&&y>desk.h-1.6&&y<desk.h-.2
+// The Kitchen's room, the walk-in pantry behind its red door, and both as one for whoever flies at the open door.
+const wholeRoom={x0:-112,x1:215,z0:-165,z1:152,pad:6,ceiling:66,low:-31,open:offTable,solid:(x,y,z)=>offTable(x,z)&&y<73.5&&roomBlocks(x,z,y-.1,y+.1)},
+ pantry={...wholeRoom,x0:LARDER.x0+12,x1:LARDER.x1-11,z0:LARDER.z0+10,z1:LARDER.z1-10,pad:16,ceiling:LARDER.top-3},throughDoor={...wholeRoom,x1:pantry.x1,ceiling:LARDER.lintel}
 // Past these lines the plane turns itself back. `pad` is the hard stop.
 export const zones=[
  {x0:-92,x1:236,z0:-92,z1:182,pad:9,ceiling:44},
  // The whole room, as far as nothing hangs on its walls, with the mega ramp. `low`: where a plane that went
  // past the counter is lost, just above the floor.
- RAMP?{x0:-112,x1:215,z0:-165,z1:152,pad:6,ceiling:66,low:-31,open:offTable,solid:(x,y,z)=>offTable(x,z)&&y<73.5&&roomBlocks(x,z,y-.1,y+.1)}:{x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
+ RAMP?{...wholeRoom,at:(p,v)=>!roomIsOpen()?wholeRoom:p.x>LARDER.x0-2?p.y<LARDER.lintel-2&&abs(p.z-LARDER.door)<LARDER.half-2&&v.x<0?throughDoor:pantry:v.x>0&&p.x>150&&p.y<LARDER.lintel-2&&abs(p.z+v.z/max(1,v.x)*(LARDER.x0-p.x)-LARDER.door)<LARDER.half-2?throughDoor:wholeRoom}:{x0:-64,x1:164,z0:-119,z1:103,pad:14,ceiling:42,open:offTable},
  {x0:-122,x1:122,z0:-110,z1:110,pad:12,ceiling:62,solid:underDesk},
  {x0:-54,x1:222,z0:-54,z1:183,pad:7,ceiling:36},
  {x0:-88,x1:plot.x1-12,z0:-88,z1:88,pad:fence-90,ceiling:52},
