@@ -5,6 +5,9 @@ const {floor,min,max,abs,sin,cos,hypot,atan2,sign}=Math
 const NONE=-Infinity
 let S=null
 export const ROOM={x0:-142,x1:242,z0:-197,z1:181,floor:-28}
+// The walk-in pantry behind the red door in the east wall, a room of its own.
+export const LARDER={x0:242,x1:353,z0:-185.5,z1:-64.5,top:51,door:-123.18,half:15.05,lintel:42.6}
+export const inLarder=(x,z)=>x>=LARDER.x0&&x<LARDER.x1&&z>LARDER.z0&&z<LARDER.z1
 export const roomIsOpen=()=>!!S
 export function openSolid(buffer){
  const [x0,z0,step,w,d,n]=new Float32Array(buffer,0,6),most=new Uint8Array(buffer,32,w*d),B=new Uint8Array(buffer,32+w*d+(4-w*d%4)%4),tops=new Int16Array(n),lows=new Int16Array(n),first=new Uint32Array(d*Math.ceil(w/16))
@@ -18,14 +21,14 @@ const start=(i,j)=>{let q=S.first[j*S.wide+(i>>4)];for(let k=j*S.w+(i&~15);k<j*S
 // Highest top on one line that is a floor or a wall for a chassis which reaches up to `most`.
 function lineTop(i,j,high){const n=S.most[j*S.w+i];let q=start(i,j);for(const e=q+n;q<e;q++)if(S.lows[q]<=high)return S.tops[q]/100;return ROOM.floor}
 const inRoom=(x,z)=>x>=ROOM.x0&&x<ROOM.x1&&z>=ROOM.z0&&z<ROOM.z1
-// Behind the walls there is something only where the mouse's den and its tunnel are.
+// Behind the walls there is something only where the pantry, the mouse's den and its tunnel are.
 const inside=(x,z)=>S&&(inRoom(x,z)||behind(x,z)>0)
 function behind(x,z){const i=Math.round((x-S.x0)/S.step),j=Math.round((z-S.z0)/S.step);return i<0||j<0||i>=S.w||j>=S.d?0:S.most[j*S.w+i]}
 // Is there a way under the floor or behind a wall at this place?
 export function hidden(x,z,y){
  if(!S)return false
  const n=behind(x,z);if(!n)return false
- if(!inRoom(x,z))return y<ROOM.floor+13
+ if(!inRoom(x,z))return y<(inLarder(x,z)?LARDER.top:ROOM.floor+13)
  return y<ROOM.floor-.5&&S.tops[start(Math.round((x-S.x0)/S.step),Math.round((z-S.z0)/S.step))+n-1]<ROOM.floor*100-60
 }
 // The ground at a place for a chassis at height y with `head` above it, as in covers.js. -Infinity outside the room.
@@ -69,6 +72,8 @@ export function holdInRoom(rig,box){
      let l=hypot(nx,nz);if(l<.5){nx=p.x-x;nz=p.z-z;l=hypot(nx,nz)||1}nx/=l;nz/=l
      let d=.1;while(d<1.6&&roomBlocks(x+nx*d,z+nz*d,low,high))d+=.1
      if(d>=1.6)continue
+     // Ground that only rises, met by a nose that dips in a hollow or leans in a bend, is for the wheels as well.
+     const r=d+.25;if(roomTop(x,z,y)-roomTop(x+nx*r,z+nz*r,y)<min(.5,r*.9))continue
      if(d>worst){worst=d;px=nx;pz=nz}
    }
    if(!worst)break

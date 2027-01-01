@@ -1,5 +1,6 @@
 // Draws the two ways that go with the room, Crumbtown Express under the table and the mouse's den and tunnel, and writes their shapes like
-// capture.cjs: node ways.cjs <ridgeline-unreal> <app folder of mat.cjs> <out> tunnel|hole
+// capture.cjs: node ways.cjs <ridgeline-unreal> <app folder of mat.cjs> <out> tunnel|hole|pantry
+// and the pantry behind the red door (pantry).
 // Their drawing code runs as it is; what it asks of the Kitchen's own materials becomes one of the 32 surfaces (SURF).
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright')
 const [,,UE,APP,OUT,WHICH='tunnel']=process.argv;fs.mkdirSync(OUT,{recursive:true})
@@ -8,7 +9,7 @@ const SURF={ply:[24,5,1,[.62,.42,.24]],oak:[24,5,.8,[.8,.62,.42]],paint:[23,5,.8
 // Materials with pictures of their own: a surface, a picture ('print' or one that repeats), or nothing.
 const NAMED={tunnelboard:[28,4,1.6,[.64,.36,.14]],tunnelflute:[28,1,1.6,[.42,.22,.08]],tunnelcloth:[17,1.7,1.6,[.8,.77,.72]],tunnelfelt:[16,2.2,1.8,[.72,.72,.68]],tunnelknit:[18,2.2,1.6,[.7,.67,.62]],tunnelbark:[24,3,1.6,[.68,.56,.46]],tunnelink:null,tunnelflame:null,
  tunnel:'signs',tunnelpaper:'paper',jarglass:'glass',mouseglass:'glass',cloth:'cloth'}
-let code=require(`${UE}/scripts/kitchen-${WHICH==='hole'?'mousehole':'tunnel'}/export-lib.cjs`).code()
+let code=require(`${UE}/scripts/kitchen-${{hole:'mousehole'}[WHICH]??WHICH}/export-lib.cjs`).code()
 const was=code;code=code.replace(/^for\(const \[k,n\] of Object\.entries\(M\)\)\{.*$/m,()=>`for(const [k,[surf,size,gloss,tone]] of Object.entries(${JSON.stringify(SURF)}))M[k]={surf,size,gloss,tone};M.room=new T.MeshStandardMaterial({name:'room'});M.cloth=new T.MeshStandardMaterial({name:'cloth'})`)
 if(code===was)throw Error('no materials found')
 const page0=`<!doctype html><script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script><script type=module>
@@ -17,7 +18,7 @@ import {foodMaterials} from './foodkit.js'
 const NAMED=${JSON.stringify(NAMED)},send=(n,b)=>fetch('/put?n='+n,{method:'POST',body:b}),list=[]
 window.T=T;window.scene=new T.Scene();window.EX={material:()=>''}
 window.go=async()=>{const kit=foodMaterials(),built=rampBuild(T,scene,EX),pics={}
- for(const {name,class:cls,mesh,at} of built.parts){if(cls==='moving')continue
+ for(const {name,class:cls,mesh,at} of built.parts){if(cls==='moving'||cls==='loose'||at&&!at.length||!at&&/^(potato|onion|apple|lemon)[0-9]*$/.test(name))continue
   const m=mesh.material,g=mesh.geometry,n=g.attributes.position.count,a={position:g.attributes.position.array,normal:g.attributes.normal.array,color:g.attributes.color.array};let kind,F=g.attributes.finish?.array
   mesh.updateMatrixWorld(true)
   if(m===kit.food)kind='Food';else if(m===kit.craft)kind='Craft';else if(m.name==='room'){kind='room';a.stuff=g.attributes.stuff.array}

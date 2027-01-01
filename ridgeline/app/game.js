@@ -36,13 +36,13 @@ import {hall,doorway} from './gamesroom.js'
 import {playPlaces,playRegion,offRoom,playMiddle,playReach,guard,pilot,roomWidth,roomDepth,marks,dropStart,chartColor,loop,lane,playSlabs} from './playroom.js'
 import {createStunts} from './stunts.js'
 import {holdOnRamp} from './megaramp.js'
-import {holdInRoom,roomTop,ROOM} from './roomsolid.js'
+import {holdInRoom,roomTop,ROOM,LARDER} from './roomsolid.js'
 import {parts,holdParts,moveParts,honk} from './roomparts.js'
 import {anchors} from './shared.js'
 import {stands} from './movers.js'
 import {createJobs} from './roamjobs.js'
 import {createTow} from './roamtow.js'
-import {tablePlaces,roomPlaces,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
+import {tablePlaces,roomPlaces,larderPlace,tableCenter,tableDepth,cupStart,cupStarts,offTable,offKitchen,bumpProps,tableRegion,raceLine,kitchenSlabs} from './tabletop.js'
 import {offroadChart,south as worktopEnd} from './offroad.js'
 import {table as dinnerTable,tableChart,tourStarts} from './pizzeria.js'
 import {createGarage} from './garage.js'
@@ -530,13 +530,13 @@ function loadCourse(index){
  rescue.course(scene,index,course?stages[course].solid:rockHeight)
  if(runways[index].length)fields[index]??=buildAirfield(scene,index,course?stages[course].height:rockHeight)
  loadProps(index)
- places=[rockPlaces,[...tablePlaces,...roomPlaces.slice(0,-1)],playPlaces,[...stations,...hallPlaces],yardPlaces][course]??raceCourses[course].places
+ places=[rockPlaces,[...tablePlaces,...roomPlaces.slice(0,-1),larderPlace],playPlaces,[...stations,...hallPlaces],yardPlaces][course]??raceCourses[course].places
  // The middle of the course, for the ones that are not built round 0, 0.
  mapX=[(basin.x1-rockExtent)/2,(dinnerTable.x1-60)/2,playMiddle,(bay.x1-64)/2,(plot.x1-fence)/2][index]??raceCourses[index].layout.chart.x??0
  mapZ=index>4?raceCourses[index].layout.chart.z:index===1?tableCenter:index===3?(testHall.z1-64)/2:index?0:(south-rockExtent)/2
  extent=[(basin.x1+rockExtent)/2,max(tableDepth,dinnerTable.x1+60)/2+4,playReach+3,(bay.x1+66)/2,(plot.x1+fence)/2+4][course]??raceCourses[course].layout.chart.extent
- // The whole room round the counter and the dinner table.
- if(index===1&&bigDipper){mapX=(ROOM.x0+ROOM.x1)/2;mapZ=(ROOM.z0+ROOM.z1)/2;extent=196}
+ // The whole room round the counter and the dinner table, and the pantry.
+ if(index===1&&bigDipper){mapX=(ROOM.x0+LARDER.x1)/2;mapZ=(ROOM.z0+ROOM.z1)/2;extent=(LARDER.x1-ROOM.x0)/2+4}
  unit=extent/360
  document.title='Ridgeline RC • '+courses[course]
  for(const name of ['course','atlasTitle'])$(name).textContent=courses[course].toUpperCase()

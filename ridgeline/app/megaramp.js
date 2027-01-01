@@ -3,6 +3,7 @@
 // imports: the browser, the room server and the tests share it. megarampscape.js draws it. The layout itself is
 // copied from the Unreal version, see tools/sync-mega-ramp.mjs.
 import {FLOOR} from './rampcourse.js'
+import {LARDER} from './roomsolid.js'
 import {height,locate,surface,LENGTH,banks,molds,openings,home,wall,wings,WALLS,upPoint,upLength,UP,DECK,TOP,HALF} from './ramplayout.js'
 import {trial,ways} from './ramptrial.js'
 const {abs,min,max,sin,cos,hypot,floor,sign}=Math
@@ -108,10 +109,11 @@ export const guards=[]
    line([{x:x0+.2,y,z:141+HALF+.4},{x:x0+.2,y,z:edge}],()=>2.2)
    // The walls of the room.
    const stand=(points,y0,y1)=>{for(let i=1;i<points.length;i++){const [a,b]=points[i-1],[c,d]=points[i],l=hypot(c-a,d-b);guards.push({x:a,z:b,l,dx:(c-a)/l,dz:(d-b)/l,y0,y1})}}
-   // Open where the mouse comes and goes: behind the west wall lies its den, behind the east one its tunnel's end.
-   const holes=[[-141.4,-172,-158,FLOOR+11],[242,88,101,FLOOR+11]]
-   stand([[-141.4,181],[-141.4,holes[0][2]]],FLOOR,74);stand([[-141.4,holes[0][1]],[-141.4,-196.3],[242,-196.3],[242,holes[1][1]]],FLOOR,74);stand([[242,holes[1][2]],[242,181],[-141.4,181]],FLOOR,74)
-   for(const [x,z0,z1,y] of holes)stand([[x,z0],[x,z1]],y,74)
+   // Open where the mouse comes and goes, behind the west wall lies its den, behind the east one its tunnel's end, and at
+   // the door of the pantry: [where from, where to, how high].
+   const side=(x,holes)=>{let z=-196.3;for(const [z0,z1,y] of holes){stand([[x,z],[x,z0]],FLOOR,74);stand([[x,z0],[x,z1]],y,74);z=z1}stand([[x,z],[x,181]],FLOOR,74)}
+   side(-141.4,[[-172,-158,FLOOR+11]]);side(242,[[LARDER.door-LARDER.half,LARDER.door+LARDER.half,LARDER.lintel],[88,101,FLOOR+11]])
+   stand([[-141.4,-196.3],[242,-196.3]],FLOOR,74);stand([[242,181],[-141.4,181]],FLOOR,74)
  }
 }
 const fenced=new Map()

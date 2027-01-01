@@ -4,13 +4,14 @@
 // High and Ultra. Three materials draw it all: the room's own light (roomshade.js), 32 surfaces laid on from three
 // sides (food, cloth, wood, yarn), and one picture with everything printed.
 // kitchen-ways.bin holds the two ways of the same make: Crumbtown Express under the table and the mouse's den and tunnel
-// behind the walls. They have lamps of their own, the six strongest for each square.
+// behind the walls, kitchen-larder.bin the pantry behind the red door. They have lamps of their own, the six strongest for each square.
 import * as T from 'three'
 import {MeshoptDecoder as meshopt} from './meshopt.js'
 import {picture} from './scans.js'
 import {isLean} from './pictures.js'
 import {noise} from './weather.js'
 import shade from './roomshade.js'
+import {LARDER} from './roomsolid.js'
 // Far versions have fewer corners, and some faces keep only the normals of their neighbours round an edge. Shaded with those,
 // a face is all speckle. Where a normal lies nearly in the face itself, the face's own direction is used.
 export const TRUE=(n,at,least='.15')=>`{vec3 own=cross(dFdx(${at}),dFdy(${at}));float size0=length(own);if(size0>0.){own/=size0;if(abs(dot(${n},own))<${least})${n}=own;}}`
@@ -24,7 +25,7 @@ export function loadRoom(file){
  return loaded.get(file)
 }
 // What is printed or woven on the ways: a picture each, and whether it repeats.
-const PICTURES={signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{}}
+const PICTURES={signs:{},paper:{},cloth:{again:true},'pic-mouseseventies':{again:true},'pic-mousearcade':{again:true},'pic-mousepaper':{again:true},'pic-mouseart':{},'pic-pantryart':{}}
 // From how far each coarser version is used on High, metres from the edge of its square.
 const FROM=[16,60,150]
 function shape(pack,cell,v){
@@ -131,28 +132,33 @@ export function placeRoom(scene,{oak}){
  const print=new T.MeshStandardMaterial({map:picture('scan-room-color.webp',true),roughness:.5});print.map.userData.detail=2
  const glass=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.08,depthWrite:false})
  const kinds={room,food,print,glass},near=[]
- const ways=loaded.get('kitchen-ways.bin')?.here,groups={tunnel:[],hole:[],room:[]},art=new Map(),shown={}
- for(const [from,cell] of [...all(pack),...ways?all(ways):[]]){
+ const ways=['kitchen-ways','kitchen-larder'].map(f=>loaded.get(f+'.bin')?.here).filter(Boolean),wayLamps=Object.assign({},...ways.map(w=>w.lamps)),groups={tunnel:[],hole:[],room:[],pantry:[]},art=new Map(),shown={}
+ for(const [from,cell] of [...all(pack),...ways.flatMap(all)]){
    const steps=cell.l.map(v=>v?shape(from,cell,v):undefined),first=steps.findIndex(Boolean);if(first<0)continue
    const mesh=new T.Mesh(steps[first],cell.g?wayMaterial(cell):kinds[cell.f]);mesh.name=cell.f==='room'?'room':'room '+cell.f;groups[cell.g??'room'].push(mesh)
    mesh.position.fromArray(cell.o);mesh.scale.setScalar(1/cell.k);mesh.updateMatrix();mesh.matrixAutoUpdate=false
    mesh.userData.whole=true;mesh.receiveShadow=cell.f!=='glass'&&cell.f!=='room';mesh.castShadow=cell.f==='food'
    // What is too small to be drawn far away is not drawn there.
    mesh.userData.steps={shapes:[null,...steps],from:FROM};if(cell.f==='glass')mesh.renderOrder=2
-   mesh.userData.key=(cell.g??'')+cell.f+cell.o;mesh.userData.way=!!cell.g;mesh.updateMatrixWorld();mesh.userData.box=steps[first].boundingBox.clone().applyMatrix4(mesh.matrixWorld);near.push(mesh);scene.add(mesh)
+   mesh.userData.ball=cell.s;mesh.userData.key=(cell.g??'')+cell.f+cell.o;mesh.userData.way=!!cell.g;mesh.updateMatrixWorld();mesh.userData.box=steps[first].boundingBox.clone().applyMatrix4(mesh.matrixWorld);near.push(mesh);scene.add(mesh)
  }
  function wayMaterial(cell){
    const {f,g,s}=cell;if(f==='room'||f==='glass')return kinds[f]
-   const lamps=best(ways.lamps[g],s)
-   if(f==='food'){const m=surfaced();m.defines={...m.defines,ROOM_RELIEF:''};return lamplit(m,lamps,g==='hole')}
+   const lamps=best(wayLamps[g],s)
+   if(f==='food'){const m=surfaced();m.defines={...m.defines,ROOM_RELIEF:''};return lamplit(m,lamps,g!=='tunnel')}
    if(f==='cloth')return scene.userData.checked??kinds.print
    if(!art.has(f)){const map=picture('scan-way-'+f.replace('pic-','')+'-color.webp',true);if(PICTURES[f].again)map.wrapS=map.wrapT=T.RepeatWrapping;art.set(f,map)}
-   return lamplit(new T.MeshStandardMaterial({map:art.get(f),roughness:.8}),lamps,g==='hole')
+   return lamplit(new T.MeshStandardMaterial({map:art.get(f),roughness:.8}),lamps,g!=='tunnel')
  }
  // Under the floor nothing of the room is seen, and from the room nothing of what the mouse has, but for what is close to its two holes.
  function behindWalls(at){
-   const under=at.y<-31||at.x<-143||at.x>243,near=under||at.x<-85&&at.z<-130&&at.y<0||at.x>170&&at.z>50&&at.z<140&&at.y<0
-   show('hole',near);show('room',at.y>-31);show('tunnel',at.y>-31)
+   const inside=at.x>242&&at.z<LARDER.z1,under=at.y<-31||at.x<-143||at.x>243&&!inside,near=under||at.x<-85&&at.z<-130&&at.y<0||at.x>170&&at.z>50&&at.z<140&&at.y<0
+   show('hole',near&&!inside);if(!inside)show('room',at.y>-31);show('tunnel',at.y>-31&&!inside)
+   // Through the pantry's door only what lies in line with it is seen, from either side.
+   for(const name of inside?['pantry','room']:['pantry'])for(const m of groups[name]){const [x,,z,r]=m.userData.ball,own=x>242===inside;let on=!under
+     if(on&&!own){const t=(242-at.x)/(x-at.x);on=x+(inside?-r:r)>242===inside||Math.abs(at.z+(z-at.z)*t-LARDER.door)<LARDER.half+4+r*Math.abs(t)}
+     m.layers.mask=on?1:0}
+   if(inside)shown.room=null
  }
  // By layers, since `visible` belongs to distance.js.
  function show(name,on){if(shown[name]!==on){shown[name]=on;for(const m of groups[name])m.layers.mask=on?1:0}
@@ -163,7 +169,7 @@ export function placeRoom(scene,{oak}){
  // High and Ultra: the finest shape of what is close by, one square a frame. What is left behind is given back.
  let fine=null,asked=false,turn=0
  function refine(at){
-   if(!asked){asked=true;Promise.all(['kitchen-room-fine.bin',...ways?['kitchen-ways-fine.bin']:[]].map(loadRoom)).then(l=>{fine=new Map(l.flatMap(p=>p.cells.map(c=>[(c.g??'')+c.f+c.o,[p,c]])))},()=>setTimeout(()=>{asked=false},30000))}
+   if(!asked){asked=true;Promise.all(['kitchen-room-fine.bin',...ways.length?['kitchen-ways-fine.bin','kitchen-larder-fine.bin']:[]].map(loadRoom)).then(l=>{fine=new Map(l.flatMap(p=>p.cells.map(c=>[(c.g??'')+c.f+c.o,[p,c]])))},()=>setTimeout(()=>{asked=false},30000))}
    if(!fine)return
    for(let i=0;i<8;i++){
      const mesh=near[turn=(turn+1)%near.length],{shapes}=mesh.userData.steps,away=mesh.userData.box.distanceToPoint(at)

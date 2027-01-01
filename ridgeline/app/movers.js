@@ -1,7 +1,7 @@
 // Everything in the Kitchen that moves or lives by itself, as in the Unreal version: the people and their crowds, eggs and
 // gingerbread, the cat, the train on its shelf. This file says where each is at a moment and what of it is solid;
 // moverpack.js draws it. No renderer imports: tests read it in Node. Web axes, metres, y up.
-import {joints,folk,rampFolk,tunnelFolk,things,camp,den,train,hulls} from './moverdata.js'
+import {joints,folk,rampFolk,tunnelFolk,larderFolk,things,camp,den,larder,train,hulls} from './moverdata.js'
 import {airClock} from './clutter.js'
 import {overlap,strike} from './props.js'
 import {addPart,horns} from './roomparts.js'
@@ -25,7 +25,7 @@ const slot=(n,more)=>{const s={n,m:new Float64Array(16),pose:[0,0,0,0],shown:tru
 // ---- People ----------------------------------------------------------------------------
 const NEAR=42,SIGHT=90,EARSHOT=80,ASLEEP=175
 // The three mice of the den cheer as the people do.
-const mice=den.find(e=>e.move==='cheer'),dwellers=[...places.camp?tunnelFolk:[],...places.den?mice.at.map(q=>[mice.n,...q]):[]]
+const mice=den.find(e=>e.move==='cheer'),dwellers=[...places.camp?tunnelFolk:[],...places.den?mice.at.map(q=>[mice.n,...q]):[],...places.larder?larderFolk:[]]
 const crowd=[...folk,...rampFolk,...dwellers].map(([n,x,y,z,turn,size,phase])=>({s:slot(n,{far:170}),n,x,y,z,turn,size,phase:phase*TAU,own:phase,joy:0,look:0,armed:!!joints[n]?.[1],still:n==='angler'}))
 for(const o of crowd){place(o.s.m,o.x,o.y,o.z,o.turn,0,0,o.size);o.s.pose[3]=o.n==='egg0'?1:0}
 // Whoever hears a horn cheers.
@@ -45,7 +45,7 @@ function people(t,dt,cars,eyes){
  }
 }
 // ---- Single things, each with its own way to move ---------------------------------------
-const single=[...things,...places.camp?camp:[],...places.den?den.filter(e=>e!==mice):[]].flatMap(({n,move,at})=>at.map(([x,y,z,turn,size,phase,rate,r])=>({s:slot(n,{far:/balloon|^cat$/.test(n)?600:/hour|minute|pendulum|cuckoo/.test(n)?420:220}),move,x,y,z,turn,size,own:phase,phase:phase*TAU,rate,r,joy:0})))
+const single=[...things,...places.camp?camp:[],...places.den?den.filter(e=>e!==mice):[],...places.larder?larder:[]].flatMap(({n,move,at})=>at.map(([x,y,z,turn,size,phase,rate,r])=>({s:slot(n,{far:/balloon|^cat$/.test(n)?600:/hour|minute|pendulum|cuckoo/.test(n)?420:220}),move,x,y,z,turn,size,own:phase,phase:phase*TAU,rate,r,joy:0})))
 let sewn=0,press=0
 const tread=single.find(o=>o.move==='tread')
 const MOVES={
@@ -68,6 +68,9 @@ const MOVES={
  reel(m,o){place(m,o.x,o.y,o.z,o.turn+o.phase+sewn*o.rate,0,0,o.size)},
  tread(m,o){place(m,o.x,o.y,o.z,o.turn,0,o.r*(1-2*min(1,1.4*press)),o.size)},
  round(m,o,t){place(m,o.x,o.y,o.z,o.turn+o.phase+wrap(t*o.rate,TAU),0,0,o.size)},
+ // The pantry's carousel, and the biscuit animals on it: each up and down at its own time.
+ carousel(m,o,t){place(m,o.x,o.y,o.z,o.turn+wrap(t*o.rate,TAU),0,0,o.size)},
+ gallop(m,o,t){const a=o.phase+wrap(t*o.rate,TAU);place(m,o.x+cos(a)*o.r,o.y+.45*sin(t*1.9+o.phase*3),o.z-sin(a)*o.r,a,0,0,o.size)},
  spin(m,o,t){place(m,o.x,o.y,o.z,o.turn,0,o.phase+wrap(t*o.rate,TAU),o.size)}
 }
 function sew(dt,cars){

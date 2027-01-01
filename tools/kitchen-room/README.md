@@ -14,6 +14,7 @@ Made from ridgeline-unreal acc01933.
 
 ## Crumbtown Express and the mouse hole
 
-They are drawn by scripts/kitchen-tunnel and scripts/kitchen-mousehole over there and have their own pack:
-`node ways.cjs <ridgeline-unreal> <copy>/app rawt tunnel`, the same with `rawh hole`, then `node pack.mjs ways rawt rawh <ridgeline/app>`
-writes `kitchen-ways*.bin` and the `scan-way-*` pictures, and `node solids.mjs raw rawt rawh` makes the solid grid of all three together.
+They are drawn by scripts/kitchen-tunnel and scripts/kitchen-mousehole over there and have their own pack, and so has the pantry (scripts/kitchen-pantry):
+`node ways.cjs <ridgeline-unreal> <copy>/app rawt tunnel`, the same with `rawh hole` and `rawp pantry`, then `node pack.mjs ways kitchen-ways tunnel=rawt hole=rawh` and
+`node pack.mjs ways kitchen-larder pantry=rawp`
+write `kitchen-ways*.bin`, `kitchen-larder*.bin` and the `scan-way-*` pictures, and `node solids.mjs raw rawt rawh rawp` makes the solid grid of all together. A door that opens needs all three: room, pantry, solid grid.
