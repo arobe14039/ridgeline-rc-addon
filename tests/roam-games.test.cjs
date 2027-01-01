@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
-const controls=['.tl','#rescue','#garageBtn','#online','#menu','#recover','#camera','#dash','#lean','#map','#hints','#steeringWheel','#drift','.pedals [data-key=s]','.pedals [data-key=w]','#joinLocal','.rgBoard','.rgCard','.rgSay']
+const controls=['.tl','#rescue','#garageBtn','#online','#menu','#recover','#camera','#dash','#lean','#map','#hints','#steeringWheel','#drift','.pedals [data-key=s]','.pedals [data-key=w]','#joinLocal','.rgBoard','.rgCard','.rgSay','#rgCrew']
 const problems=[],errors=[]
 ;(async()=>{
  const b=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
@@ -25,6 +25,7 @@ window.games=games;window.tow=tow;window.me=()=>id;window.at=()=>[sim.p.x,sim.p.
  const measure=(page,list)=>page.evaluate(list=>list.flatMap(s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')return [];const r=e.getBoundingClientRect();return [[s,r.left,r.top,r.right,r.bottom]]}),list)
  // What the server would say, for each state of the screen.
  const states={
+   dare:'{dare:{n:1,by:9,name:"Somebody Long",best:9,bestName:"Somebody Long",time:83.41,start:[0,0,0],end:[30,0,0],yaw:0},run:{event:"dare",stage:"on",left:80,rows:[[id,0],[9,0]],gates:{}}}',
    invite:'{invite:{what:"butter",by:9,stage:"asking",left:15,said:[[id,"waiting"],[9,"yes"]]}}',
    host:'{invite:{what:"party",by:id,stage:"asking",left:15,said:[[id,"yes"],[9,"waiting"],[8,"yes"]]}}',
    vote:'{party:{at:4,games:4,in:[id,9,8,7],joining:[],sum:[],pick:["hide","spill"],votes:[[id,9],[8]],chosen:null,left:8}}',
@@ -54,7 +55,7 @@ window.games=games;window.tow=tow;window.me=()=>id;window.at=()=>[sim.p.x,sim.p.
        if(!boxes.some(x=>x[0]==='.rgBoard'||x[0]==='.rgCard'))problems.push(label+': nothing is shown')
        for(const [s,l,t,r,bottom] of boxes)if(!(l>=-.5&&t>=-.5&&r<=width+.5&&bottom<=height+.5))problems.push(label+': '+s+' is off screen '+[l,t,r,bottom].map(Math.round))
        boxes.forEach((a,i)=>boxes.slice(i+1).forEach(c=>{if((/rg/.test(a[0])||/rg/.test(c[0]))&&!(a[3]<=c[1]+.5||c[3]<=a[1]+.5||a[4]<=c[2]+.5||c[4]<=a[2]+.5))problems.push(label+': '+a[0]+' overlaps '+c[0]+' '+[a,c].map(x=>x.slice(1).map(Math.round).join(' ')).join(' and '))}))
-       if(touch)for(const [,l,t,r,bottom] of await page.evaluate(()=>[...document.querySelectorAll('.rgCard button')].map(e=>{const r=e.getBoundingClientRect();return [0,r.left,r.top,r.right,r.bottom]})))if(r-l<44||bottom-t<44)problems.push(label+': a button is under 44 px')
+       if(touch)for(const [,l,t,r,bottom] of await page.evaluate(()=>[...document.querySelectorAll('.rgCard button,.rgBoard button')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return [0,r.left,r.top,r.right,r.bottom]})))if(r-l<44||bottom-t<44)problems.push(label+': a button is under 44 px')
      }
    }
    await page.close()
