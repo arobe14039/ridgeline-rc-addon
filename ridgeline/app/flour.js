@@ -5,7 +5,7 @@ import * as T from './node_modules/three/build/three.module.js'
 import {flourAt} from './tabletop.js'
 import {noise,density} from './weather.js'
 import {coat,muck,muckAt,pickUp} from './muck.js'
-const {hypot,min,max,random,PI,sin,cos}=Math
+const {abs,hypot,min,max,random,PI,sin,cos}=Math
 export const STEP=.34,REACH=34   // length of a print, and how far clean tires are away
 // Follows one tire. Returns the print to stamp, or null.
 export function createTire(){
@@ -106,7 +106,9 @@ export function flour({scene}){
      // A landing throws up a ring of it.
      if(touching&&set.air>.22)for(let i=0,many=(8+min(16,set.air*22))*density.value;i<many;i++){const a=i/many*2*PI,out=1.6+random();puff(sim.p.x+cos(a)*.6,sim.p.y-.3,sim.p.z+sin(a)*.6,cos(a)*out,.5+random()*.8,sin(a)*out,.7+random()*.6)}
      set.air=rig.wheels.length&&!down?set.air+dt:0
-     if(own)muck.value=touching?min(.62,muck.value+dt*min(1.5,.1+pace*.13)*.055*touching/rig.wheels.length*2):max(0,muck.value-dt*pace*.0045)
+     // The Scrub-a-Dub on the floor of the Kitchen washes it off, as in the Unreal version.
+     if(own&&rig.wheels.length&&abs(sim.p.x+85)<4.1&&abs(sim.p.z-102)<14&&sim.p.y<-21)muck.value=max(0,muck.value-dt*.5)
+     else if(own)muck.value=touching?min(.62,muck.value+dt*min(1.5,.1+pace*.13)*.055*touching/rig.wheels.length*2):max(0,muck.value-dt*pace*.0045)
    }
    let any=false
    for(let i=0;i<PUFFS;i++)if(life[i*2]>0){

@@ -3,7 +3,7 @@
 // knocked down. Each game looks at the vehicles it shows, and what runs by itself runs by the clock all players share, so
 // nothing has to be sent. moverpack.js draws it. No renderer imports: tests read it in Node. Web axes, metres, y up.
 import {slot,place,times} from './movers.js'
-import {chimes,pops,patch,mouse,ball} from './floordata.js'
+import {chimes,pops,patch,mouse,ball,crane} from './floordata.js'
 import {airClock} from './clutter.js'
 import {outline} from './props.js'
 const {floor,ceil,min,max,abs,sin,cos,exp,hypot,atan2,PI,sign,random}=Math
@@ -207,8 +207,25 @@ export function rows(){
   }
  }
 }
+// ---- The Cookie Crane: six cutters of tin belong in the open biscuit tin; the helicopter's magnet lifts them ----
+export function cookieCrane(){
+ const HEARING=60,CLEAR=15,SETTLE=.6,PAUSE=6;let of=null,pins=[],seen=0,told=0,steady=0,full=0
+ return function play(dt,loose,cars,say){
+  if(of!==loose.items){of=loose.items;pins=of.filter(o=>o.spec.kind?.startsWith('tin_cutter'));seen=told=steady=full=0}
+  if(!pins.length)return
+  // One that only swings through on the magnet does not count.
+  const inside=pins.filter(({p})=>p.y>crane.y-.2&&p.y<crane.y+crane.h&&hypot(p.x-crane.x,p.z-crane.z)<crane.r).length
+  if(inside!==seen){seen=inside;steady=0;return}
+  if((steady+=dt)<SETTLE)return
+  const far=m=>hypot(m.p.x-crane.x,m.p.y-crane.y,m.p.z-crane.z),all=inside>=pins.length,own=cars.find(m=>m.own)
+  if(inside>told&&own&&far(own)<HEARING)say(all?`All ${inside} cutters are in the tin!`:`${inside} of ${pins.length} cutters in the tin`,all)
+  told=inside
+  if(!all)return full=0
+  if((full+=dt)>PAUSE&&cars.every(m=>far(m)>CLEAR)){full=0;for(const o of pins)loose.send(o)}
+ }
+}
 // ground(x, z, y): the floor there. touch and play are what game.js calls once a frame.
 export function floorGames(ground){
- const pop=bubbles(),bars=xylophone(),caps=toadstools(),rat=clockwork(ground),dance=ballroom(),stood=rows();let cars=[]
- return {pop,bars,caps,rat,dance,spots:[rat.run,dance.waltz],touch(dt,movers,answer){if(!(dt>0))return;cars=movers.filter(m=>m.model);const now=airClock();for(const g of [pop,bars,caps,rat,dance])g.step(min(dt,.1),cars,answer,now)},play(dt,loose,at,say){stood(dt,loose,cars,say)}}
+ const pop=bubbles(),bars=xylophone(),caps=toadstools(),rat=clockwork(ground),dance=ballroom(),stood=rows(),crate=cookieCrane();let cars=[]
+ return {pop,bars,caps,rat,dance,spots:[rat.run,dance.waltz],touch(dt,movers,answer){if(!(dt>0))return;cars=movers.filter(m=>m.model);const now=airClock();for(const g of [pop,bars,caps,rat,dance])g.step(min(dt,.1),cars,answer,now)},play(dt,loose,at,say){stood(dt,loose,cars,say);crate(dt,loose,cars,say)}}
 }

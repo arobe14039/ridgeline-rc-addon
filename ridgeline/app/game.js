@@ -1061,6 +1061,7 @@ function moveProps(dt){
  touch?.(dt,movers,answer)
  if(!debris)return
  const pace=hypot(sim.v.x,sim.v.z)
+ rescue.has(!!debris.lift(rescue.face,dt))
  const hit=debris.update(dt,[...movers,...rescue.toys,...stages[course]?.movers??[]])
  struck=max(struck,hit)
  stages[course]?.play?.(dt,debris,sim.p,(text,best)=>{if(trials.active)return;rescue.notify(text);sound.item?.(best?'win':'done',.8);rumble.pulse?.(.5,.6,.25)})
