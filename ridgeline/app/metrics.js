@@ -1,4 +1,4 @@
-import {choice,setChoice,arrows} from './menu.js'
+import {toggle as onOff,arrows} from './menu.js'
 // Local diagnostics. No room identifiers or telemetry leave the device.
 export function summary(values){
  if(!values.length)return null
@@ -23,7 +23,7 @@ export function recent(values){
 }
 const KEY='ridgeline.perf'
 export const routes={
- cup:['Kitchen Cup · Apex 27',1,3],ridge:['Razorback · Hay Bale',0,4],loop:['Playroom loop · Apex 27',2,3],
+ cup:['Kitchen Cup · Apex 27',1,3],
  flight:['Kitchen flyover · Kestrel',1,2],split:['Kitchen Cup · Split screen',1,3],split4:['Kitchen Cup · Four players',1,3]
 }
 // How many players a route needs on one screen.
@@ -62,18 +62,13 @@ export function diagnostics(gl,context,glance,route,guest){
  function show(on){
    visible=on;box.hidden=!on;last=0
    byId('perfToggle').textContent=on?'Hide overlay':'Show overlay'
-   const b=byId('perfSwitch')
-   if(b)paint(b)
- }
- function paint(b){
-   setChoice(b,visible?'On':'Off')
-   b.setAttribute('aria-pressed',String(visible))
+   byId('perfSwitch')?.paint()
  }
  // The switch in Settings. It is rebuilt each time the menu opens.
  function menu(container){
-   const b=choice('FPS overlay','',toggle,{id:'perfSwitch',detail:'Frame rate and timing while you drive'})
+   const b=onOff('FPS counter',()=>visible,toggle,{id:'perfSwitch',detail:'Frame rate and timing'})
    b.title='Click or press F9 to change.'
-   paint(b);container.append(b)
+   container.append(b)
  }
  const fields=Object.fromEntries([...box.querySelectorAll('[data-perf]')].map(e=>[e.dataset.perf,e]))
  function draw(elapsed){

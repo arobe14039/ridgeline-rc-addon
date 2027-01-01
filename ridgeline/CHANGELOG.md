@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.296.0
+
+**The web game becomes a copy of the Unreal game**
+
+- New home screen, menus and driving display, the same as in the Unreal game: Drive, Map, Vehicle, Friends and Settings.
+- Driving with friends: start a drive, give them its four letters, done. It works from phone to computer.
+- The maps are the Kitchen and the Proving Ground. The other maps, races, the garage and the dirt bike are gone, as in Unreal.
+- Your best times, finds and account are still there.
+- No more rolling noise from the tires. You hear the motor, drifts and skids, landings and hits.
+- Much less to download, and every menu works with a controller, a thumb or the keyboard.
+
 ## 1.295.0
 
 **Golden nuts and finds of the Unreal version**

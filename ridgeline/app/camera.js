@@ -1,16 +1,8 @@
-import {deckAt,TOL,desk,posts,floorAt,offRoom} from './playroom.js'
 const {sin,cos,atan2,asin,hypot,max,min,abs,exp,tanh,PI}=Math
-
-export function blocked(x,y,z){
- if(offRoom(x,z,.35)||floorAt(x,z,y,.22)>y-.22)return true
- if(Math.abs(x-desk.x)<desk.w/2+.25&&Math.abs(z-desk.z)<desk.d/2+.25&&y>desk.h-1.3&&y<desk.h+.3)return true
- for(const [u,v,r,h] of posts)if(y<h+.25&&(u-x)**2+(v-z)**2<(r+.24)**2)return true
- return deckAt(x,z,y+.46-TOL,.4)>y-.25
-}
 
 // How far a straight line gets from the vehicle towards the lens before it
 // meets something solid.
-export function clearDistance(pivot,lens,solid=blocked){
+export function clearDistance(pivot,lens,solid){
  const x=lens.x-pivot.x,y=lens.y-pivot.y,z=lens.z-pivot.z,length=hypot(x,y,z),steps=Math.ceil(length/.18)
  for(let i=1;i<=steps;i++){const f=i/steps;if(solid(pivot.x+x*f,pivot.y+y*f,pivot.z+z*f))return max(.18,(i-1)*length/steps)}
  return length

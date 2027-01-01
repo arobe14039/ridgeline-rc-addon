@@ -4,17 +4,17 @@
 import {hits} from './sounds/hits.js'
 import {clips} from './sounds/items.js'
 import {clips as floorClips} from './sounds/kitchen.js'
-import {raceSong,homeSong} from './music.js'
+import {homeSong} from './music.js'
 import {groundAt} from './ground.js'
 import {choice,setChoice,cycle} from './menu.js'
 const {abs,min,max,hypot,random,sqrt,exp}=Math
 const unit=x=>min(1,max(0,x))
 const PAD=.12
 // Background loudness per course, under everything the vehicle does.
-const calm=[.13,.45,.5,.4,.22,.45,.22,.3,.5]
-const places=['desert','kitchen','bedroom','bench','garden','kitchen','garden','desert','bedroom']
+const calm=[0,.45,0,.4]
+const places=[,'kitchen',,'bench']
 // Room echo per course: seconds and how much of it. Nothing answers outdoors.
-const rooms=[null,[.42,.2],[.3,.13],[.8,.2],null,[.42,.2],null,null,[.3,.13]]
+const rooms=[null,[.42,.2],null,[.8,.2]]
 const loose=new Set(['dirt','grass','mud','water'])
 // First sound and quieter second sound of a landing or a dropped object.
 const surfaces={dirt:['dirt','soft'],grass:['grass','soft'],mud:['squish','soft'],water:['splash','soft'],wood:['wood','soft'],
@@ -30,7 +30,7 @@ const materials={cereal:['plastic',2.1],sugar:['stone',1.8],domino:['wood',1.35]
 const MOTOR=[650,1000]
 const loops=[...MOTOR.map((_,i)=>'motor-'+(i+1)),'gears','rotor','helimotor','prop','servo','scuff','slide','wind',...['dirt','grass','mud','water','wood','plastic','stone','carpet','paper'].map(n=>'roll-'+n)]
 
-const singles=['key-piano','key-bell','rush','mudin-1','mudin-2','mudin-3']
+const singles=['key-piano','rush','mudin-1','mudin-2','mudin-3']
 
 // Decoded recordings, shared by every engine on one context.
 export function recordings(ctx,load){
@@ -168,8 +168,11 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
    gears(0);servo(0);scuff(0);slide(0)
  }
  function quietAircraft(){rotor(0);helimotor(0);prop(0)}
+ // Alex, 2027-01-01: no rolling noise of tires for now, only drift and skid. true brings it back. As in the Unreal version 56.
+ const ROLLING=false
  // Tires on whatever is underneath, from separate crunches at a crawl to a steady roar.
  function tires(speed,contact,slip,dt,width=1){
+   if(!ROLLING)return
    const pace=speed*contact,level=sqrt(unit(pace/9))*.42*unit(pace/1.2)
    rolls[ground]??=loop('roll-'+ground)
    for(const [name,voice] of Object.entries(rolls)){
@@ -274,16 +277,6 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
    hit(name,unit(power*.16)*.9/(1+distance*.16),pitch,pan)
  }
 
- // ---- Race items ------------------------------------------------------------------
- // One-shots, and what is chasing somebody. Fetched in the lobby of the first race:
- // one that is only fetched when it should sound is silent that time.
- const arm=()=>{for(const name of ['items','vacuum','clockwork'])ready(name)}
- let chasers=null
- function chase(vacuum,mouse){
-   if(!chasers){if(!vacuum&&!mouse)return;chasers=[loop('vacuum'),loop('clockwork')]}
-   ready('vacuum');ready('clockwork')
-   chasers[0](min(1,vacuum)*.6,.96+.05*vacuum);chasers[1](min(1,mouse)*.7,1)
- }
  // One recording, played once at a chosen speed.
  function single(name,level,rate=1,pan=0,target=master){
    const buffer=ready[name]
@@ -306,12 +299,6 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
    // The games on the Kitchen's floor have a recording of their own, fetched when the first of them sounds.
    if(floorClips[name]){ready('kitchen');strike('kitchen',floorClips[name],name,power,pitch??1,pan,0,pitch!==undefined);return}
    ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
- let band=null
- function music(level,course,last){
-   if(quiet||!band&&!level)return
-   band??=raceSong(ctx,common,ready);band.set(level,course,last)
- }
-
  // ---- Surroundings -----------------------------------------------------------------
  const ambience={}
  let here=-1
@@ -370,10 +357,6 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
      if(n.pan&&cam){const e=cam.matrixWorld.elements;set(n.pan.pan,.75*(dx*e[0]+dz*e[2])/max(6,d),.12)}
    }
  }
- // One key of the floor piano, in half tones above middle C, or a brass bell.
- function pling(key,loud=1,pan=0,bell=false){
-   if(!quiet&&loud>.004)single(bell?'key-bell':'key-piano',(bell?.36:.24)*loud,2**(key/12),pan)
- }
  // Keep race timing and rumble in sync with the existing cue calls.
  function tone(pitch,length){
    if(length>.3){
@@ -398,11 +381,10 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
    source.start()
  }
  function stop(){
-   band?.stop()
    for(const source of running)source.stop()
    running.clear();limiter.disconnect()
  }
- return {drive,honk,knock,visit,near,pling,tone,note,arm,item,rush,chase,music,prime,stop,volume(v,all=v){set(master.gain,v,.03);set(common.gain,all,.03)}}
+ return {drive,honk,knock,visit,near,tone,note,item,rush,prime,stop,volume(v,all=v){set(master.gain,v,.03);set(common.gain,all,.03)}}
 }
 
 export function createSound(){
@@ -418,8 +400,8 @@ export function createSound(){
  const own={paused:false,mixer:null},seats=new Set([own])
  let ctx,ready,theme,enabled=true,failed=false,quiet=0,retry=0,remind=8
  const levels=[.25,.5,.75,1]
- let loud=1,tunes=true
- try{enabled=localStorage.getItem('sound')!=='off';loud=levels.find(v=>v===+localStorage.getItem('volume'))??1;tunes=localStorage.getItem('raceMusic')!=='off'}catch{}
+ let loud=1 
+ try{enabled=localStorage.getItem('sound')!=='off';loud=levels.find(v=>v===+localStorage.getItem('volume'))??1}catch{}
  const hint=document.getElementById('soundHint')
  // Three or four vehicles together are as loud as two.
  const playing=()=>[...seats].some(s=>!s.paused)
@@ -550,9 +532,9 @@ export function createSound(){
  // Each seat's settings show the same switch.
  const labels=new Map()
  const relabel=()=>{for(const [button,update] of labels)button.isConnected?update():labels.delete(button)}
- function menu(container){
-   const b=choice('Sound','',(by,e)=>{
-     enabled=!enabled;remind=0
+ function menu(container,{choice,toggle,friends}){
+   const b=toggle('Sound',()=>enabled,(on,e)=>{
+     enabled=on;remind=0
      try{localStorage.setItem('sound',enabled?'on':'off')}catch{}
      if(!enabled){
        needsTap=true
@@ -565,29 +547,16 @@ export function createSound(){
      try{localStorage.setItem('volume',loud)}catch{}
      volume();relabel()
    },{id:'volume',turns:true})
-   const songs=choice('Race music','',()=>{
-     tunes=!tunes
-     try{localStorage.setItem('raceMusic',tunes?'on':'off')}catch{}
-     relabel()
-   },{id:'raceMusic'})
-   const test=choice('Test sound',null,(by,e)=>{
-     unlock(e)
-     if(!ctx||!enabled)return
-     // The settings menu mutes the driving mixer, so audition separately.
-     const voice=ctx.createBufferSource(),level=ctx.createGain()
-     level.gain.value=.4;voice.connect(level);level.connect(ctx.destination)
-     ready('key-piano').then(buffer=>{if(buffer){voice.buffer=buffer;voice.start()}})
-   },{id:'testSound'})
+   const others=toggle('Friends’ horns',friends.get,friends.set,{id:'horns',detail:'From other screens in your drive'})
    const label=()=>{
      b.disabled=!Audio
-     test.disabled=level.disabled=songs.disabled=!enabled||!Audio
-     setChoice(songs,tunes?'On':'Off');songs.setAttribute('aria-pressed',String(tunes))
+     others.disabled=level.disabled=!enabled||!Audio
      setChoice(b,b.disabled?'Unavailable':enabled?'On':'Off');setChoice(level,Math.round(loud*100)+'%')
      b.setAttribute('aria-pressed',String(enabled))
    }
    // The menu is built anew each time it opens. Let go of the old one.
    for(const old of labels.keys())if(!old.isConnected)labels.delete(old)
-   label();container.append(b,level,songs,test);labels.set(b,label)
+   label();container.append(b,level,others);labels.set(b,label)
  }
  if(Audio&&enabled)for(const name of ['hits',...loops,...singles])load(name).catch(()=>{})
  // state: {low, course, dt, impact, hit, loaded, attached, rev}. rev is the gas
@@ -603,23 +572,14 @@ export function createSound(){
    if(last&&last.seat!==s&&now-last.at<within&&power<last.power*1.4)return false
    lately.set(key,{seat:s,at:now,power});return true
  }
- // What chases a player is heard by the one it is closest to.
- function chase(s,...levels){
-   s.near=levels
-   heard(s)?.chase(...levels.map((v,i)=>[...seats].some(o=>o!==s&&heard(o)&&(o.near?.[i]??0)>v)?0:v))
- }
  const controls=s=>({menu,unlock,leaveHome(){if(s===own)theme?.(false)},update(sim,state,pause){
    if(pause!==s.paused){s.paused=pause;volume()}
    if(s.paused||document.hidden)return
    if(s===own)status(state.dt)
    const mixer=heard(s)
    if(mixer){mixer.visit(state.course);mixer.near(state.spots,sim.p,state.cam);mixer.drive(sim,state)}
- },knock(kind,power,distance,pan){if(heard(s)&&first(s,'knock '+kind,power/(1+distance*.16),100))s.mixer.knock(kind,power,distance,pan)},pling(...args){heard(s)?.pling(...args)},tone(pitch,length){if(heard(s)&&first(s,'tone '+pitch+' '+length,1,450))s.mixer.tone(pitch,length)},
-  honk(...args){heard(s)?.honk(...args)},note(...args){heard(s)?.note(...args)},item(name,power,pan,pitch){if(heard(s)&&first(s,name+' '+(pitch??''),power,160))s.mixer.item(name,power,pan,pitch)},rush(...args){heard(s)?.rush(...args)},chase(...args){chase(s,...args)},
-  // In a race room, from the lobby on. Called every frame.
-  arm(){s.mixer?.arm()},
-  // `on`: a race is running. Called every frame.
-  music(on,course,last){s.mixer?.music(on&&tunes&&playing()?.5:0,course,last)}})
+ },knock(kind,power,distance,pan){if(heard(s)&&first(s,'knock '+kind,power/(1+distance*.16),100))s.mixer.knock(kind,power,distance,pan)},tone(pitch,length){if(heard(s)&&first(s,'tone '+pitch+' '+length,1,450))s.mixer.tone(pitch,length)},
+  honk(...args){heard(s)?.honk(...args)},note(...args){heard(s)?.note(...args)},item(name,power,pan,pitch){if(heard(s)&&first(s,name+' '+(pitch??''),power,160))s.mixer.item(name,power,pan,pitch)},rush(...args){heard(s)?.rush(...args)}})
  // Every other seat is a frame of its own. A tap there reaches only that window.
  function join(view){
    const s={paused:false,mixer:null},page=view.document

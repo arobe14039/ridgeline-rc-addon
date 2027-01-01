@@ -3,10 +3,11 @@
 // item's index is also its number in the room messages. No DOM or server imports.
 import {vehicles,START} from './models.js'
 const names={'summit-01':'Summit 01','thistlejack':'Mud Newt','kestrel-h1':'Kestrel H1','apex-27':'Apex 27','furrowby':'Hay Bale','swift-a1':'Swift A1','crumpet':'Crumpet','whirligust-88':'Gravel Hare 88','tussock-500':'Bog Badger 500','nettlewasp-200':'Dirt Cricket 200','balsa-biplane':'Balsa Biplane','brackenback':'Rock Toad','paper-plane':'Paper Plane','tall-order':'Tall Order','skitter-8':'Skitter 8','clay-comet':'Clay Comet 14','cragjack':'Cragjack 4','dust-baron':'Dust Baron 52','fernowl-71':'Quick Finch 71'}
-const courses=[['red-rock','Red Rock Pass','red-rock.jpg'],['kitchen','Kitchen Workshop','workshop.jpg'],['playroom','Playroom Speedway','playroom.jpg'],['proving','Proving Ground','card-training.webp'],['backyard','The Backyard','backyard.jpg']]
+// The last value: no longer in the game, but old purchases can still name it.
+const courses=[['red-rock','Red Rock Pass','',true],['kitchen','Kitchen','card-map-kitchen.webp'],['playroom','Playroom Speedway','',true],['proving','Proving Ground','card-map-proving.webp'],['backyard','The Backyard','',true]]
 const items=[
  ...vehicles.map(({id,retired=false},index)=>({key:'vehicle:'+id,kind:'vehicle',index,retired,name:names[id]??id,picture:'card-'+id+'.webp'})),
- ...courses.map(([id,name,picture],index)=>({key:'course:'+id,kind:'course',index,name,picture}))
+ ...courses.map(([id,name,picture,retired=false],index)=>({key:'course:'+id,kind:'course',index,retired,name,picture}))
 ]
 // What is in the game. Best times and old purchases can still name the rest.
 export const catalog=items.filter(item=>!item.retired)

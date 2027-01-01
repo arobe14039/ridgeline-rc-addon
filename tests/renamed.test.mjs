@@ -50,6 +50,8 @@ test('the browser moves builds, times and the last vehicle, once and without a s
  moveSaved({getItem(){throw Error('denied')}});moveSaved(storage({'ridgeline.account':'{'}))
 })
 test('the member file moves locks, packs, purchases, unlocks, counts and saves',()=>{
+ // The Gravel Hare is the vehicle the game starts with, and that one is never locked.
+ const [from,to]=['cj5-1976','thistlejack']
  const dir=folder(),old='vehicle:'+from,now='vehicle:'+to
  createMembers(dir).close()
  const db=new DatabaseSync(path.join(dir,'members.db')),put=(text,...values)=>db.prepare(text).run(...values)

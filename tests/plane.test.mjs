@@ -2,16 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3 as V,Quaternion as Q} from '../ridgeline/app/node_modules/three/build/three.module.js'
 import {soar,park,launch,altitude} from '../ridgeline/app/wings.js'
-import {RUNWAY,RING,runways,threshold,flights,rings,signpost,zones,airGround,pass,resume,flightPath,navigate} from '../ridgeline/app/rings.js'
+import {RUNWAY,RING,runways,threshold,rings,signpost,zones,airGround,pass,resume,flightPath,navigate} from '../ridgeline/app/rings.js'
 import {events,eligible,Lap,saveBest,loadBest} from '../ridgeline/app/trials.js'
 import {vehicles} from '../ridgeline/app/models.js'
-import {buildWorld} from '../ridgeline/app/world.js'
 import {surface,paperHeight} from '../ridgeline/app/tabletop.js'
-import {playHeight} from '../ridgeline/app/playroom.js'
 import {labHeight} from '../ridgeline/app/lab.js'
-import {buildYard} from '../ridgeline/app/yard.js'
 const STEP=1/180
-const heights=[buildWorld().height,surface(paperHeight),playHeight,labHeight,buildYard()].map((h,i)=>airGround(i,h))
+const heights=[null,surface(paperHeight),null,labHeight].map((h,i)=>h&&airGround(i,h))
 let model
 const craft=(height=()=>0)=>({p:new V(),v:new V(),q:new Q(),omega:new V(),height,model,steer:0,wheels:Array(4).fill({length:.3})})
 const upright=s=>new V(0,1,0).applyQuaternion(s.q).y
@@ -91,7 +88,7 @@ check('a held dive rounds out and a wall ends the flight',()=>{
  fly(w,3,{},s=>s.crashed);assert.ok(w.crashed)
 })
 check('the plane turns back at the edge of every course',()=>{
- for(const zone of zones)for(const a of [0,.8,1.57,2.6,3.14,-1.57]){
+ for(const zone of zones.filter(Boolean))for(const a of [0,.8,1.57,2.6,3.14,-1.57]){
    const s=craft(()=>-50);launch(s,{x:0,y:zone.ceiling-8,z:0,a})
    let held=0
    for(let i=0;i<20/STEP;i++){
@@ -150,7 +147,7 @@ test('the biplane is slower than the Swift, lifts off shorter and turns tighter,
 })
 
 test('the arrow in every hoop points at the exact centre of the next one',()=>{
- for(const [list,loop] of [[flights,true],[rings,false]])for(const e of list)e.gates.forEach((g,i)=>{
+ for(const [list,loop] of [[rings,false]])for(const e of list)e.gates.forEach((g,i)=>{
    if(!g.radius)return
    const to=e.gates[loop?(i+1)%e.gates.length:i+1],way=new V(...signpost(e.gates,i,loop)),name=e.name+' '+i
    assert.ok(Math.abs(way.length()-1)<1e-6,name)

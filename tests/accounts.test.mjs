@@ -17,7 +17,6 @@ const {createMembers,passwordProblem,cleanEmail}=require('../ridgeline/app/membe
 const {csv}=require('../ridgeline/app/admin.cjs')
 const {catalog,itemOf,keyOf,ALWAYS_FREE}=require('../ridgeline/app/catalog.js')
 const {vehicles,START}=require('../ridgeline/app/models.js')
-const {cups}=require('../ridgeline/app/race.js')
 const {mailbox}=require('./mailbox.cjs')
 const app=fileURLToPath(new URL('../ridgeline/app/',import.meta.url))
 const folder=()=>fs.mkdtempSync(path.join(os.tmpdir(),'rc-'))
@@ -94,14 +93,14 @@ test('emails and passwords are checked',()=>{
  assert.ok(passwordProblem('annabelle12','annabelle@example.com'))
 })
 test('every item has one lasting name',()=>{
- assert.equal(new Set(catalog.map(i=>i.key)).size,23)
+ assert.equal(new Set(catalog.map(i=>i.key)).size,19)
  assert.equal(keyOf('vehicle',13),'vehicle:tall-order');assert.equal(keyOf('course',4),'course:backyard')
  for(const i of catalog)assert.ok(fs.existsSync(app+i.picture),i.picture)
 })
 test('a vehicle taken out of the game keeps its number, and nobody can use it',()=>{
- assert.deepEqual(vehicles.flatMap((m,i)=>m.retired?[m.id+' '+i]:[]),['summit-01 0'])
+ assert.deepEqual(vehicles.flatMap((m,i)=>m.retired?[m.id+' '+i]:[]),['summit-01 0','nettlewasp-200 9'])
  assert.ok(!catalog.some(i=>i.index===0&&i.kind==='vehicle'));assert.equal(itemOf('vehicle:summit-01').name,'Summit 01')
- assert.ok(cups.every(c=>c.cars.every(i=>i>0&&!vehicles[i].retired)));assert.ok(!vehicles[START].retired&&ALWAYS_FREE.includes(keyOf('vehicle',START)))
+ assert.ok(!vehicles[START].retired&&ALWAYS_FREE.includes(keyOf('vehicle',START)))
 })
 test('spreadsheet formulas in names are harmless',()=>assert.equal(csv([['=1+1','a"b']]),'"\'=1+1","a""b"'))
 
@@ -180,14 +179,6 @@ test('codes work once, for five tries and a short time',async()=>{
  m.close()
 })
 
-test('the control room can be read while a race runs on a track of its own',async()=>{
- const server=await start(folder()),alex=server.owner('alex'),race=await seat(server,null,'room=cup&mode=race&name=Ann')
- race.send({race:{car:3}});race.send({race:{setup:[0,0,0,0]}});race.send({race:{ready:true}})
- assert.ok(await race.until(m=>m.course>4),'the first race is on a track that nobody can buy')
- const {rooms}=await ok(alex.get('live'));assert.equal(rooms.length,1);assert.match(rooms[0].course,/Grand Prix/);assert.equal(rooms[0].drivers.length,1)
- assert.equal((await ok(alex.get('overview'))).playing,1)
- race.close();await server.stop()
-})
 test('the control room is for the owner and those let in',async()=>{
  const server=await start(folder())
  assert.equal((await fetch('http://127.0.0.1:'+server.admin+'/api/overview')).status,403,'nobody without a Home Assistant name')
@@ -210,13 +201,12 @@ test('testers see locks first, and the server holds them',async()=>{
  await ok(ann.post('signup',person('ann@example.com')));await ok(bob.post('signup',person('bob@example.com','Bob')))
  const [a,b]=['ann@','bob@'].map(q=>alex.get('members?q='+q)),annId=(await ok(a)).list[0].id;assert.equal((await ok(b)).total,1)
  // Rules that keep the free game whole.
- for(const [key,state] of [['vehicle:tall-order','paid'],['vehicle:summit-01','paid'],['course:kitchen','paid'],['course:backyard','hidden'],['x','paid']])assert.equal((await alex.post('content',{key,state})).status,400,key)
- for(const key of ['vehicle:whirligust-88','course:backyard'])await ok(alex.post('content',{key,state:'paid'}))
+ for(const [key,state] of [['vehicle:summit-01','paid'],['course:kitchen','paid'],['course:backyard','hidden'],['vehicle:whirligust-88','paid'],['x','paid']])assert.equal((await alex.post('content',{key,state})).status,400,key)
+ for(const key of ['vehicle:crumpet','course:proving'])await ok(alex.post('content',{key,state:'paid'}))
  for(const id of ['swift-a1','balsa-biplane'])await ok(alex.post('content',{key:'vehicle:'+id,state:'paid'}))
- assert.match((await alex.post('content',{key:'vehicle:paper-plane',state:'paid'})).data.error,/Flight Cup needs/)
  assert.equal((await alex.post('mode',{mode:'test'})).status,400,'first a pack')
- assert.equal((await alex.post('pack',{name:'Rally',price:0,items:['vehicle:whirligust-88']})).status,400)
- await ok(alex.post('pack',{name:'Rally',about:'Go sideways',price:499,active:true,items:['vehicle:whirligust-88','course:backyard','vehicle:swift-a1','vehicle:balsa-biplane']}))
+ assert.equal((await alex.post('pack',{name:'Rally',price:0,items:['vehicle:crumpet']})).status,400)
+ await ok(alex.post('pack',{name:'Rally',about:'Go sideways',price:499,active:true,items:['vehicle:crumpet','course:proving','vehicle:swift-a1','vehicle:balsa-biplane']}))
  assert.deepEqual((await bob.state()).locked,[],'prepared, but still off')
  await ok(alex.post('mode',{mode:'test'}))
  assert.match((await alex.post('mode',{mode:'on'})).data.error,/connect stripe/)
@@ -225,22 +215,16 @@ test('testers see locks first, and the server holds them',async()=>{
  await ok(alex.post('edit',{...card,tester:true}))
  assert.ok(await seatA.until(m=>m.account),'told while playing')
  assert.equal((await ann.state()).locked.length,4);assert.deepEqual((await bob.state()).locked,[])
- seatB.drive(7,5);assert.ok(await seatB.until(m=>Array.isArray(m)&&m.some(r=>r[18]===7)))
- seatA.drive(7,9);seatA.drive(13,3)
+ seatB.drive(6,5);assert.ok(await seatB.until(m=>Array.isArray(m)&&m.some(r=>r[18]===6)))
+ seatA.drive(6,9);seatA.drive(13,3)
  assert.ok(await seatB.until(m=>Array.isArray(m)&&m.some(r=>r[1]===3)));assert.ok(!seatB.got.some(m=>Array.isArray(m)&&m.some(r=>r[1]===9)),'a locked car stays out')
- seatA.send({course:4});assert.match((await seatA.until(m=>m.notice)).notice,/Backyard is locked/)
- seatA.send({course:2});assert.ok(await seatA.until(m=>m.course===2))
- const own=await seat(server,ann,'room=mine&course=4');assert.equal(own.room.course,1);own.close()
- // Races: a locked car cannot be picked, the others can.
- const race=await seat(server,ann,'room=cup&mode=race')
- const mine=async()=>{await new Promise(r=>setTimeout(r,150));return race.got.findLast(m=>m.race).race.drivers.find(d=>!d.bot).car}
- assert.equal(await mine(),3);race.send({race:{car:7}});assert.equal(await mine(),3);race.send({race:{car:6}});assert.equal(await mine(),6)
- race.close()
+ seatA.send({course:3});assert.match((await seatA.until(m=>m.notice)).notice,/Proving Ground is locked/)
+ const own=await seat(server,ann,'room=mine&course=3');assert.equal(own.room.course,1);own.close()
  // A gift opens it, also on the running connection.
  const packs=(await ok(alex.get('packs'))).packs.filter(p=>p.active)
  await ok(alex.post('give',{id:annId,pack:packs[0].id}))
  assert.deepEqual((await ann.state()).locked,[])
- seatA.drive(7,11);assert.ok(await seatB.until(m=>Array.isArray(m)&&m.some(r=>r[1]===11)))
+ seatA.drive(6,11);assert.ok(await seatB.until(m=>Array.isArray(m)&&m.some(r=>r[1]===11)))
  // Something added later belongs to those who have the pack.
  await ok(alex.post('content',{key:'vehicle:apex-27',state:'paid'}))
  assert.deepEqual((await ann.state()).locked,['vehicle:apex-27'])
@@ -249,10 +233,10 @@ test('testers see locks first, and the server holds them',async()=>{
  const {owns}=await ok(alex.get('member?id='+annId))
  await ok(alex.post('takeBack',{id:annId,grant:owns[0].id}));assert.equal((await ann.state()).locked.length,5)
  // Hidden is for everyone, whatever the locks say.
- await ok(alex.post('content',{key:'vehicle:nettlewasp-200',state:'hidden'}));assert.deepEqual((await bob.state()).hidden,['vehicle:nettlewasp-200'])
+ await ok(alex.post('content',{key:'vehicle:cragjack',state:'hidden'}));assert.deepEqual((await bob.state()).hidden,['vehicle:cragjack'])
  // Signing in while connected: the pass ties this connection to the account.
- const guest=await seat(server,null,'room=late');guest.drive(7,21);assert.ok(await guest.until(m=>Array.isArray(m)&&m[0]?.[1]===21))
- guest.send({pass:(await ann.state()).pass});guest.drive(7,22);guest.drive(13,23)
+ const guest=await seat(server,null,'room=late');guest.drive(6,21);assert.ok(await guest.until(m=>Array.isArray(m)&&m[0]?.[1]===21))
+ guest.send({pass:(await ann.state()).pass});guest.drive(6,22);guest.drive(13,23)
  assert.ok(await guest.until(m=>Array.isArray(m)&&m[0]?.[1]===23));assert.ok(!guest.got.some(m=>Array.isArray(m)&&m[0]?.[1]===22))
  for(const s of [seatA,seatB,guest])s.close()
  // A blocked member is out at once.
@@ -446,7 +430,7 @@ test('a guest preview shows locks, gifts and the members’ leaderboard',async()
  const look=async()=>(await fetch(server.url+'/account.json',preview())).json()
  assert.deepEqual([(await look()).locked,(await look()).live],[[],false],'nothing while locks are off')
  await ok(alex.post('mode',{mode:'test'}))
- const guest=await look();assert.ok(guest.preview&&guest.live&&guest.perks.includes('course:red-rock')&&guest.locked.includes('vehicle:swift-a1')&&guest.locked.includes('course:red-rock'))
+ const guest=await look();assert.ok(guest.preview&&guest.live&&guest.locked.includes('vehicle:swift-a1'))
  assert.deepEqual([(await server.browser().state()).locked,(await server.browser().state()).live],[[],false],'only for who asks')
  assert.match((await fetch(server.url+'/?preview=guest')).headers.get('set-cookie'),/rc_preview=1/)
  // Times: a guest keeps them, a member shares them.
@@ -457,7 +441,7 @@ test('a guest preview shows locks, gifts and the members’ leaderboard',async()
  await ok(ann.post('signup',person('ann@example.com','Cat')))
  const both=ann.cookie+'; rc_preview=1';assert.equal(await send({Cookie:both}),204)
  const seen=await board(both);assert.equal(seen.closed,false);assert.equal(seen.boards[event.id][0].name,'Cat')
- const member=await (await fetch(server.url+'/account.json',{headers:{Cookie:both}})).json();assert.ok(!member.locked.includes('course:red-rock')&&member.locked.includes('vehicle:swift-a1')&&!member.perks.length)
+ const member=await (await fetch(server.url+'/account.json',{headers:{Cookie:both}})).json();assert.ok(member.locked.includes('vehicle:swift-a1')&&!member.perks.length)
  // Without locks a guest still shares, but not under a member's name.
  assert.equal(await send({},{...lap,player:'d'.repeat(32),time:98}),204);assert.equal((await board('')).boards[event.id][0].name,'Cat ddd')
  // Times from before joining move to the account's own seat, the faster one stays.

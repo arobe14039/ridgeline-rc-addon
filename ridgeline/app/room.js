@@ -2,8 +2,6 @@ import {createWorld} from './jolt.js'
 import {items,anchors,span,ramp} from './shared.js'
 import {hook} from './roamhook.js'
 import {surface,paperHeight,offTable,deck,kitchenSlabs} from './tabletop.js'
-import {playHeight,playItems,playSlabs,offRoom} from './playroom.js'
-import {yardHeight} from './yard.js'
 import {vehicles as fleet} from './models.js'
 import {tune,pullOf} from './tuning.js'
 import {outline} from './props.js'
@@ -18,14 +16,10 @@ const fixed=surface(paperHeight,undefined,true)
 // Per course: loose props, the fixed ground and its sample grid.
 const stages=[null,
  {items,sample:(x,z)=>fixed(x,z,-Infinity),slabs:kitchenSlabs,origin:-128,west:-64,pitch:.5,count:512,outside:offTable},
- {items:playItems,sample:(x,z)=>playHeight(x,z,1.5,-Infinity),slabs:playSlabs,origin:-153.6,pitch:.6,count:512,
-  // These toys belong to the first room: the server knows no floor beyond the doorway.
-  outside:(x,z)=>offRoom(x,z,.4)||x>150}
+ null
 ]
 // Per runtime: its shapes cannot be used in another.
 const surfaces=new WeakMap()
-// Sampled from buildWorld to avoid blocking every room on first anchor use.
-export const rockLevels=[-0.46786,0.50742,4.79518,1.7793,7.73685,7.63393,5.29875,5.10147,19.36692,-0.8224]
 // The goods of The Weigh-In on the Kitchen's floor, a world of their own (roamwork.js): the steel plate, and the red ramp round it.
 stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,pitch:1,count:64,low:SCALE.y-3,friction:.45,
  outside:(x,z)=>x<26||x>62||z<95||z>133,
@@ -207,7 +201,7 @@ export function sharedRoom(room){
  }
  function anchor(index){
    const [x,z]=anchors[room.course][index]
-   return [x,(room.course===4?yardHeight(x,z):room.course===3?0:room.course===2?playHeight(x,z):room.course?fixed(x,z):rockLevels[index])+.8,z]
+   return [x,(room.course===3?0:fixed(x,z))+.8,z]
  }
  function connect(s,b,index){
    // Between two vehicles it runs from the nearest end to the nearest end.
@@ -319,7 +313,7 @@ export function sharedRoom(room){
        const h=l.hoist
        let target=b
        if(!target){
-         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w,p[1]+v+.5):room.course===2?playHeight(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
+         const ground=(u,v,w)=>(room.course===1?fixed(x+u,z+w,p[1]+v+.5):a.state[12])+.02-p[1]
          swing(h,motion(a),l.length,ground,dt)
        }
        const tip=p.map((n,i)=>n+h.r[i])

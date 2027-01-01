@@ -6,9 +6,6 @@ import {readFileSync} from 'node:fs'
 import {Crawler,STEP,steerAngle} from '../ridgeline/app/physics.js'
 import {vehicles,tallorder,skitter,comet,cragjack,baron,summit,racer} from '../ridgeline/app/models.js'
 import {tune,stats} from '../ridgeline/app/tuning.js'
-import {cups} from '../ridgeline/app/race.js'
-import {createField} from '../ridgeline/app/bots.js'
-import {recruit} from '../ridgeline/app/crew.js'
 import {events,eligible} from '../ridgeline/app/trials.js'
 
 const own=[tallorder,skitter,comet,cragjack,baron]
@@ -68,18 +65,6 @@ for(const model of own)test(model.id+' stays on its wheels, stops and settles',(
  const car=run(flat(model),900,1,0);run(car,500,0,0,true);assert.ok(car.v.length()<.1)
  const drop=flat(model);drop.p.y+=3;let rise=0;for(let i=0;i<700;i++){drop.step(0,0);rise=Math.max(rise,drop.v.y)}
  assert.ok(rise<1.6&&drop.v.length()<.02,'rebound '+rise)
-})
-test('no design buys a win: the same driver is no quicker in a paid one than in the best free one',()=>{
- // Each car trades top speed against pull and grip, so only the time round a track tells.
- for(const course of [5,7]){
-   const time=model=>{
-     const car=vehicles.indexOf(model),[bot]=recruit(1,[car],{names:[],cars:[]},()=>.4),f=createField({course,laps:2,level:2,bots:[{...bot,id:1,slot:0,car,skill:1}]});f.go()
-     for(let i=0;i<300/STEP&&f.field[0].time===null;i++)f.step()
-     return f.field[0].time??Infinity
-   },free=Math.min(...[racer,skitter,tallorder].map(time))
-   for(const model of [comet,baron]){const paid=time(model);assert.ok(Number.isFinite(paid)&&paid>free-.3,model.id+' takes '+paid+' on course '+course+', the best free one '+free)}
- }
- for(const model of own)assert.ok(cups.some(c=>c.cars.includes(vehicles.indexOf(model))),model.id+' has a cup')
 })
 test('trucks may enter offroad trials, the buggy and the sprint car may not',()=>{
  for(const e of events)for(const model of own)assert.equal(eligible(e,model.body),!e.ring&&!(e.offroad&&model.road),model.id+' '+e.name)

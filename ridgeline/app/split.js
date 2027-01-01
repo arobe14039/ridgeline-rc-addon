@@ -28,7 +28,7 @@ export function keyName({key='',code='',shiftKey}){
 export const shortcut=e=>e.type==='keydown'&&!!(e.metaKey||e.ctrlKey&&e.key!=='Control')
 // `canJoin`: player one's screen is free for X. `open`: the room is ready for more players.
 // `space`: the room has a place left.
-export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,flying,racing=()=>false}){
+export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,flying}){
  const body=document.body,button=document.getElementById('joinLocal')
  // One entry a player, in the order of the views: {seat, pad, typed, frame, cover}.
  // pad: the controller's index, kept while it is unplugged. gone: it is unplugged now.
@@ -70,9 +70,17 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
    const next=vacant()
    if(next)free.innerHTML='<span>Player '+next+'</span><span>Press <b>X</b> on another controller</span>'
    if(mates.length)button.textContent='P1 · End split'
-   else button.innerHTML='Press <b>X</b> to join'
+   else button.innerHTML='Press <b>X</b> on another controller to join'
    release();resize()
  }
+ // Where the other views load from: the room that this page is in.
+ function address(){
+   const params=new URLSearchParams(location.search),ask={room:params.get('room')??'public'}
+   if(['split','split4'].includes(params.get('benchmark')))ask.benchmark=params.get('benchmark')
+   return location.pathname+'?'+new URLSearchParams(ask)
+ }
+ // Player one changed the room: everybody on this screen comes along.
+ function follow(){if(!guest)for(const m of mates){const to=address();if(new URL(to,location.href).search!==new URL(m.frame.src).search)m.frame.src=to}}
  const vacant=()=>[2,3,4].find(n=>!mates.some(m=>m.seat===n))
  function join(index){
    if(guest)return host.join(index)
@@ -80,7 +88,7 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
    if(!space()){window.notice?.('No room for another player: every place is taken.');return}
    // A controller that lies there while player one drives with the keys is free for others.
    if(!mates.length&&me.typed>me.touched)me.pad=null
-   const seat=vacant(),params=new URLSearchParams(location.search)
+   const seat=vacant()
    const frame=document.createElement('iframe'),cover=document.createElement('div')
    // Always player two's, whoever sits where.
    frame.id=seat===2?'copilot':'copilot'+seat
@@ -90,17 +98,13 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
    frame.allow='gamepad'
    cover.textContent='P'+seat+'  /  Loading vehicle…'
    frame.onload=()=>{cover.remove();frame.contentDocument?.body?.classList.toggle('quad',mates.length>1)}
-   const ask={room:params.get('room')??'public'}
-   // A room that everybody lost at once is opened again by whoever is back first.
-   if(params.get('mode'))ask.mode=params.get('mode')
-   if(['split','split4'].includes(params.get('benchmark')))ask.benchmark=params.get('benchmark')
-   frame.src=location.pathname+'?'+new URLSearchParams(ask)
+   frame.src=address()
    mates.push({seat,frame,cover,pad:index,gone:false,typed:-Infinity})
    mates.sort((a,b)=>a.seat-b.seat)
    // Moving a frame in the page would load it again, so only its place changes.
    document.documentElement.append(frame,cover)
    layout()
-   if(mates.length===1&&!ask.benchmark)window.notice?.('Players 3 and 4 can join too: press X on another controller.')
+   if(mates.length===1&&!new URLSearchParams(location.search).has('benchmark'))window.notice?.('Players 3 and 4 can join too: press X on another controller.')
    return seat
  }
  // One player, or everybody but player one.
@@ -144,7 +148,7 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
    if(host.pass(own,mapped,k,press)){e.preventDefault();e.stopImmediatePropagation();return}
    // A guest's menu leaves the driving keys to player one.
    if(e.type==='keydown'&&busy(document)&&(!guest||writes(e)||!['w','a','s','d'].includes(k)))return
-   if(!mapped&&!['w','a','s','d',' ','g','c','r','shift'].includes(k)&&!('eq'.includes(k)&&racing()))return
+   if(!mapped&&!['w','a','s','d',' ','g','c','r','e','f','h','q','t','shift'].includes(k))return
    e.preventDefault();e.stopImmediatePropagation()
    host.press(mapped,press)
  }
@@ -223,7 +227,7 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
    held=new Set(pads.filter(pressed).map(g=>g.index));known=new Set(pads.map(g=>g.index))
    return pads.find(g=>g.index===me.pad)
  }
- return {select,join,leave,focused,
+ return {select,join,leave,focused,follow,
    get active(){return host.active},get full(){return host.full},get count(){return host.count},
    // The number of the player who joins next.
    get next(){return host.next}}
