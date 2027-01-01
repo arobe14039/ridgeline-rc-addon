@@ -21,10 +21,3 @@ export function ramp(z){
  const t=(Math.abs(z+11)-2.4)/5.6
  return t>0&&t<1?Math.sin(t*Math.PI):0
 }
-
-// State arrays have the server-assigned driver ID first. Tow from the
-// leader's rear bumper to the follower's front. Winch from the nose.
-export function hook(state,rear=false){
- const d=({3:1.17,7:1.64,9:1}[state[18]]??1.55)*(rear?1:-1)
- return [state[1]+d*Math.sin(state[3]),state[7]+.04,state[2]+d*Math.cos(state[3])]
-}

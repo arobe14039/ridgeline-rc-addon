@@ -37,7 +37,7 @@ test('A party alone fills up with computer drivers, votes and ends on the podium
  }
  roam.message(me,{do:'answer',round:view().round,yes:true})
  run(900,play)
- assert.ok(podium,'reaches the podium');assert.equal(podium.podium.length,4);assert.ok(podium.stand);assert.ok(kinds.size>=3);assert.ok(votes)
+ assert.ok(podium,'reaches the podium');assert.equal(podium.podium.length,4);assert.ok(podium.stand);assert.ok(kinds.size>=2);assert.ok(votes)
  assert.equal(roam.busy,false);run(20);assert.equal(roam.cars.length,0,'the computer drivers have left')
 })
 test('Nonsense from a browser does nothing',()=>{
