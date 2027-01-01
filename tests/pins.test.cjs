@@ -19,7 +19,9 @@ window.pick=i=>{choose(i);tick(25)}
 // The plane always lands at its runway, so send it up instead.
 window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(winged()?3:25)}
 window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))
-window.jobNames=()=>chores.JOBS.map(j=>j.name);window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).concat(course===1&&!winged()&&selection!==HELI?chores.JOBS.map(j=>j.name):[]).sort()
+window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).concat(winged()||selection===HELI?[]:jobsHere().map(j=>j.name)).sort()
+window.marked=()=>pins.marks.map(m=>m.name).sort()
+window.far=n=>parseFloat(distanceText(Math.min(...pins.marks.filter(m=>m.name===n).map(m=>Math.hypot(m.x-sim.p.x,m.y-sim.p.y,m.z-sim.p.z)))))
 window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(20)}
 window.aim=id=>{const e=events.find(e=>e.id===id);return window.place(e.start.x+30*sin(e.start.a),e.start.z+30*cos(e.start.a),e.start.a)}
 window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
@@ -49,17 +51,13 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  const page=await open({viewport:{width:1280,height:720}})
  const course=async i=>{await page.evaluate(i=>requestCourse(i),i);await page.waitForFunction(i=>tick(1)===i,i);await page.evaluate(()=>tick(30))}
  // A truck can enter offroad trials and circuits, a road car circuits and the mega
- // ramp, the plane its rings. The helicopter sees everything on the ground.
- for(const [vehicle,index] of [['truck',13],['road car',3],['plane',5]]){
+ // ramp, the plane its rings. The helicopter needs no jobs: they want the tow line.
+ // The map marks all of them, the screen only those within 100 ft.
+ for(const [vehicle,index] of [['truck',13],['road car',3],['plane',5],['helicopter',2]]){
    await page.evaluate(i=>pick(i),index)
-   assert.deepEqual(await around(page,0,0),await page.evaluate(()=>usable()),vehicle)
+   assert.deepEqual(await page.evaluate(()=>marked()),await page.evaluate(()=>usable()),vehicle)
+   for(const name of await around(page,0,0))assert.ok(await page.evaluate(n=>far(n)<=100,name),vehicle+' sees '+name+' from too far away')
  }
- await page.evaluate(()=>pick(13))
- // From the helicopter the jobs are not marked: they need the tow line.
- const ground=await page.evaluate(()=>usable().filter(n=>!jobNames().includes(n)))
- await page.evaluate(()=>pick(2))
- assert.deepEqual(await around(page,0,0),ground)
- await shot(page,'kitchen-helicopter')
  await page.evaluate(()=>{pick(13);aim('babel')})
  assert.ok((await names(page)).includes('Tower of Books'))
  await shot(page,'kitchen')
@@ -72,19 +70,12 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  await page.evaluate(()=>aim('babel'))
  assert.equal(await page.locator('#pins').isHidden(),false)
  assert.ok((await names(page)).includes('Tower of Books'))
- await page.click('#garageBtn')
- assert.equal(await page.isVisible('#pins'),false)
- await page.click('#builder [data-key=back]')
- for(const [i,id] of [[0,'trestle'],[4,'timber-yard'],[2,'shelf-life']]){
-   await course(i)
-   await page.evaluate(id=>aim(id),id)
-   assert.ok((await names(page)).length,'pins on course '+i)
-   await shot(page,'course-'+i)
- }
- // Course 2 has a circuit high above the floor.
- await page.evaluate(()=>place(20,20,Math.PI/4));await shot(page,'playroom-far')
- await course(3)
- assert.deepEqual(await names(page),[])
+ await page.click('#menu');assert.equal(await page.isVisible('#pins'),false);await page.click('#close')
+ // The large map, by its key and by a press on the small one.
+ await page.evaluate(()=>tick(3));await page.keyboard.press('m');await page.evaluate(()=>tick(3));assert.ok(await page.isVisible('#mapSheet'))
+ await shot(page,'map');await page.keyboard.press('Escape');assert.equal(await page.isVisible('#mapSheet'),false);assert.equal(await page.isVisible('#panel'),false)
+ await page.click('#map');assert.ok(await page.isVisible('#mapSheet'));await page.click('#mapTop .tab');assert.equal(await page.isVisible('#mapSheet'),false)
+ await course(3);await page.evaluate(()=>aim('tool-time'));assert.ok((await names(page)).includes('Tool Time'));await shot(page,'course-3')
  await page.close()
  const phone=await open({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2})
  for(const [width,height] of [[844,390],[390,844],[360,640]]){

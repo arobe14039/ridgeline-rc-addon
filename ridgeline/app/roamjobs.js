@@ -107,10 +107,10 @@ export function createJobs(o){
  let task=null,fresh_=0
  const here=(a,d)=>{const p=o.sim().p;return hypot(p.x-a[0],p.y-a[1],p.z-a[2])<d}
  function next(reach){
-   const p=o.sim().p,holds=k=>o.holds(k),is=(job,title,what,value,spot,grams)=>({job,title,what,value,spot,grams,at:!!spot})
+   const p=o.sim().p,holds=k=>o.holds(k),is=(job,title,what,spot,value='',step=0,steps=0,more)=>({job,title,what,value,step,steps,spot,at:!!spot,...more})
    if(!o.done('chest')&&here(areas.chest,20*reach)){
      const h=holds(FLAP),what=chest(to.leaf,h==='me',h==='other'),up=what==='chestFree'||what==='chestClimb'
-     return is('chest','The Spice Chest',what,(up?3:what==='chestHook'?1:2)+' of 3',what==='chestHook'?handle(to.leaf):what==='chestClimb'?[THIMBLE[0],THIMBLE[1]+1,THIMBLE[2]]:null)
+     return is('chest','The Spice Chest',what,what==='chestHook'?handle(to.leaf):what==='chestClimb'?[THIMBLE[0],THIMBLE[1]+1,THIMBLE[2]]:null,'Step',up?3:what==='chestHook'?1:2,3)
    }
    if(to.recipe<RECIPES.length&&!o.done('weigh')&&here([SCALE.x,SCALE.y,SCALE.z],18*reach)){
      const X=SCALE.x,Z=SCALE.z+SCALE.plate,lies=(a,wide)=>abs(a.x-X)<wide&&abs(a.z-Z)<wide,want=RECIPES[to.recipe],mine=goods.findIndex((_,i)=>holds(i)==='me')
@@ -120,23 +120,23 @@ export function createJobs(o){
        const i=fits(want-to.on,GOODS.map(g=>g.mass*100),goods.map(g=>g.p.distanceTo(p)),on,busy,15)
        if(i>=0){const g=goods[i].p;spot=[g.x,g.y+GOODS[i].off+GOODS[i].h,g.z]}
      }
-     return is('weigh','The Weigh-In',what,'recipe '+(to.recipe+1)+' of '+RECIPES.length+', '+Math.round(to.on)+' of '+want+' g',spot,abs(want-to.on))
+     return is('weigh','The Weigh-In',what,spot,'Recipe',to.recipe+1,RECIPES.length,{grams:abs(want-to.on),have:Math.round(to.on),want})
    }
    const stage=STAGES[to.stage],age=(performance.now()-stageAt)/1000,hot=stage==='hot'||stage==='flying'&&age<4
    if((hot||stage==='ready')&&!o.done('toast')&&(here(TOAST.knob,19*reach)||hot&&here(TOAST.napkin,30))){
      const [x,y,z]=TOAST.ring,mine=holds(LEVER)==='me',what=toast(hot||to.drop>TOAST.slips,mine,hypot(p.x-x,p.z-z)<2.6),go=what==='toastGo'||what==='toastStay'
-     return is('toast','Toast Launch',what,stage==='hot'?'toast in '+max(1,Math.ceil(TOAST.bakes-age))+' s':(go?3:mine?2:1)+' of 3',what==='toastGo'?[x,y+.6,z]:what==='toastHook'?TOAST.knob.map((n,i)=>n+TOAST.toggle[i]-(i===1?to.drop:0)):null)
+     return is('toast','Toast Launch',what,what==='toastGo'?[x,y+.6,z]:what==='toastHook'?TOAST.knob.map((n,i)=>n+TOAST.toggle[i]-(i===1?to.drop:0)):null,stage==='hot'?'Toast in '+max(1,Math.ceil(TOAST.bakes-age))+' s':'Step',go?3:mine?2:1,3)
    }
    if(!to.taken&&!o.done('reveal')&&here(areas.reveal,22*reach)){
      const rings=[0,1].map(i=>sledRing(i,to.pull[i])),held=[0,1].map(i=>holds(SLED+i)),near=i=>hypot(p.x-rings[i][0],p.z-rings[i][2])
      const [what,side]=dome(to.pull,held.indexOf('me'),held.map(Boolean),to.alone?1:max(2,o.about(areas.reveal,DOME.nearby)),near(0)<=near(1)?0:1)
-     return is('reveal','The Big Reveal',what,'',what==='domeHook'||what==='domeOther'?rings[side]:what==='domeDrive'?[DOME.x,DOME.y+1.2,DOME.z]:null)
+     return is('reveal','The Big Reveal',what,what==='domeHook'||what==='domeOther'?rings[side]:what==='domeDrive'?[DOME.x,DOME.y+1.2,DOME.z]:null)
    }
    const g=to.gates,{side,way}=inLane(p.x,p.y,p.z),gate=spotAt(0,plateAt(0))
    // In the lane, or before its entrance.
    if(!g.taken&&!o.done('grater')&&here(middle,45)&&(abs(side)<LANE.half+1&&way>0&&way<LANE.end+3||here(gate,15*reach))){
      const at=inLane(box.p.x,box.p.y,box.p.z),lies=at.up<4?[0,1,2].findIndex(i=>onPlate(i,at.side,at.way)):-1,[what,n]=gateStep(side,way,g.high,g.held,g.alone,lies,holds(SUGAR)==='me')
-     return is('grater','The Grater Escape',what,n<3?'gate '+(n+1)+' of 3':'',what==='gateHold'?null:what==='gateCheese'?spotAt(0,LANE.cheese,.6):what==='gateSugar'?[box.p.x,box.p.y+1,box.p.z]:what==='gateGo'?spotAt(0,gateAt(n),.6):spotAt(0,plateAt(n),.6))
+     return is('grater','The Grater Escape',what,what==='gateHold'?null:what==='gateCheese'?spotAt(0,LANE.cheese,.6):what==='gateSugar'?[box.p.x,box.p.y+1,box.p.z]:what==='gateGo'?spotAt(0,gateAt(n),.6):spotAt(0,plateAt(n),.6),...n<3?['Gate',n+1,3]:[])
    }
    return null
  }
@@ -169,7 +169,7 @@ export function createJobs(o){
  }
  return {
    JOBS,receive,goods,complete:done,get plate(){return to.on},
-   // {title, value, line, spot, button}: what the card says.
+   // {job, title, value, step, steps, have, want, line, spot, button}: what the card says.
    get task(){return task&&{...task,line:line(task),button:button(task.what,o.attached(),o.reach())}},
    get here(){return !!built&&o.course()===1},
    // Things for the tow line, as [their number, x, y, z].

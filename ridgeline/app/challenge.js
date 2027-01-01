@@ -1,6 +1,6 @@
-import {drawBoard} from './times.js'
+import {facts,stub} from './cards.js'
 // Start-line prompt. Any activity can offer one: pass a spot on the course,
-// a title, a detail line, whether it is open to this vehicle and what to do
+// a title, a few facts, its `kind` for the drawing (lap, rocks, ring, dare), whether it is open to this vehicle and what to do
 // when the driver accepts.
 const NEAR=9,FAR=12
 // The offer in range, or null. An offer already showing holds a little longer
@@ -23,15 +23,13 @@ export function createChallenge(){
    document.body.classList.toggle('challenged',!!offer)
    if(!offer)return
    $('challengeTitle').textContent=offer.title
-   $('challenge').firstElementChild.textContent=offer.small??'CHALLENGE'
+   stub($('challengeStub'),offer.kind)
    refresh()
  }
  // Call when the best times change.
  function refresh(){
    if(!shown)return
-   const rows=shown.board?.()??[]
-   $('challengeDetail').textContent=shown.detail(rows)
-   drawBoard($('challengeBoard'),rows)
+   facts($('challengeDetail'),shown.facts())
  }
  // Returns true if there was a prompt to accept.
  function accept(){

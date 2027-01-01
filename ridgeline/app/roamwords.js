@@ -1,6 +1,11 @@
 // What the free roam games say, as in the Unreal version (Roam/RidgeGameWords.h). Short words only.
 import {LOAD} from './roamrules.js'
 export const TITLE={party:'Party',butter:'Butterfingers',spill:'Spill!',top:'Top Crumb',jam:'In a Jam',order:'Order Up!',bowl:'Scrambled!',hide:'Hide and Seek',raid:'Pantry Raid'}
+// Two lines for its card in the menu: what to do, and what wins. Then how it is played together.
+export const TELL={party:'Four games. Vote before each one, then meet on the podium',butter:'Hold the butter to score. Bump whoever has it to take it',spill:'Gather candies, bring them to the doily and avoid bumps',
+ top:'Push the others off and be alone on top of the turning table',jam:'Keep clean of the jam. Full of it? Bump somebody',order:'Tow and push groceries onto the scale before time runs out',
+ bowl:'Dodge the paddles and stay in the mixing bowl the longest',raid:'Steal biscuits from the other team and bring them home',hide:'One seeks, everybody else has 20 seconds to hide'}
+export const MODE={party:'Four games',butter:'Free for all',spill:'Free for all',top:'Free for all',jam:'Free for all',order:'Work together',raid:'Two teams',hide:'One seeks',bowl:'Last one in'}
 export const SHORT={raid:"Steal the other team's biscuits",party:'Vote for each game, then the podium',butter:'Get the butter and keep it',spill:'Gather candies, do not get bumped',top:'Stay on top of the turning table',jam:'Stay clean, or bump the others',order:'Fill the scale in time',bowl:'Stay in the mixing bowl',hide:'One seeks, everybody else hides'}
 // `has`: this driver's purse is not empty (jammed, seeking, out, or candies on board).
 export const about=(g,has,side)=>({raid:side?"You drive for Cherry. Steal Mint's biscuits and bring them to your mat":"You drive for Mint. Steal Cherry's biscuits and bring them to your mat",

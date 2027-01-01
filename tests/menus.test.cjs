@@ -14,7 +14,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
-       .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+'\nwindow.tick=()=>frame(last+1000/60);window.open_=show;window.part_=name=>{part=name;redraw()}'})
+       .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+'\nwindow.tick=()=>frame(last+1000/60);window.open_=show;window.part_=name=>{part=name;redraw()};window.shelf_=name=>{open_("drive");document.querySelector("#page-"+name).click()};window.land_=index=>choose(index)'})
    })
    await page.goto(url+path);await page.waitForFunction(()=>window.tick)
    return page
@@ -33,10 +33,13 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    }
    return [...new Set(out)]
  },[root,strips])
+ const shelves=['party','clocked','offroad','jobs','dares','specials']
  async function room(){
    const page=await open('/?room=menus-'+Date.now()+'&course=1',{hasTouch:true})
    await page.waitForFunction(()=>(tick(),document.querySelector('#players').textContent.includes('ONLINE')))
    await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(1500)
+   // A truck has every kind of trial.
+   await page.evaluate(()=>{land_(4);for(let i=0;i<5;i++)tick()});await page.waitForFunction(()=>(tick(),!document.body.classList.contains('loading')))
    for(const size of ['Standard','Largest']){
      await page.evaluate(size=>{while(fitMenus(0)!==size)fitMenus(1)},size)
      for(const [width,height] of screens){
@@ -45,6 +48,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
        for(const tab of ['drive','map','vehicle','friends','settings']){
          await page.evaluate(t=>open_(t),tab);await page.waitForTimeout(220)
          add(label(tab),await problems(page,'#panel'))
+         if(tab==='drive')for(const name of shelves){await page.evaluate(n=>shelf_(n),name);add(label(name),await problems(page,'#panel'))}
          if(tab==='settings')for(const name of ['Display','Sound','Game and controller','Controls','What’s new','Credits','Picture']){await page.evaluate(n=>part_(n),name);add(label(name),await problems(page,'#panel'))}
        }
      }
@@ -59,6 +63,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
        add(name+' in a quarter of '+width,[...list.filter(p=>!p.endsWith(' is small')),...right>width/2+1||bottom>height/2+1?['leaves its quarter']:[]])
      }
      for(const tab of ['drive','map','vehicle','friends','settings']){await page.evaluate(t=>open_(t),tab);await page.waitForTimeout(220);await inside(tab,'#panel')}
+     for(const name of shelves){await page.evaluate(n=>shelf_(n),name);await inside(name,'#panel')}
    }
    await page.evaluate(()=>{document.body.classList.remove('duo','quad','controller');while(fitMenus(0)!=='Largest')fitMenus(1)})
    // A setting shows its value, and moves on with each press.

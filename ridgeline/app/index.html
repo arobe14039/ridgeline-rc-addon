@@ -47,8 +47,7 @@ body:not(.together):not(.duo) #joinLocal,.duo #joinLocal,.ontrial #joinLocal{dis
 #lean{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--dim)}
 #tilt{color:#fff;font:700 13px A;font-variant-numeric:tabular-nums}
 #lean.warn,#lean.warn #tilt{color:#ffc24a}
-#mapCorner>.gl{position:absolute;right:calc(var(--r) + 122px);bottom:calc(var(--b) + 122px);z-index:1}.duo #mapCorner>.gl{right:calc(var(--r) + 66px);bottom:calc(var(--b) + 66px)}.touch #mapCorner>.gl{right:auto;bottom:auto;left:var(--l);top:var(--t)}
-#map{inset:auto var(--r) var(--b) auto;z-index:0;width:158px;border-radius:50%;border:2px solid #ffffff73;background:#17191bba;cursor:pointer;box-shadow:0 6px 20px #0006}
+#map{inset:auto var(--r) var(--b) auto;z-index:0}
 #hints{left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 14px;border-radius:12px;background:var(--plate);font:500 13px A;transition:opacity .8s;pointer-events:none}
 #hints kbd:not(:first-child){margin-left:8px}#hints .cap{display:inline-flex;gap:4px}.tiny.cramped:not(.short) .letterPad{grid-template-columns:repeat(5,minmax(0,1fr))}#hints .cap:not(:first-child){margin-left:12px}
 #joinLocal{right:var(--r);top:calc(var(--t) + 54px);padding:8px 14px;border-radius:18px;background:var(--plate);border:1px solid var(--line);font:700 12px A;transition:opacity .8s,visibility .8s}
@@ -56,21 +55,8 @@ body:not(.together):not(.duo) #joinLocal,.duo #joinLocal,.ontrial #joinLocal{dis
 /* Key reminders and the split-screen invite step aside once you are driving. */
 .settled #hints,.settled:not(.duo) #joinLocal{opacity:0;visibility:hidden}
 #cableStatus{left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
-#cableStatus:not(:empty){font:700 14px A;background:var(--plate);border:1px solid var(--line);padding:9px 13px;border-radius:9px}
+#cableStatus:empty,#trialNote:empty{display:none!important}#cableStatus{width:max-content;max-width:calc(100*var(--vw) - 32px);white-space:normal}
 /* ---- Best times ------------------------------------------------------- */
-.board{display:grid;gap:3px;margin:10px 0 0;padding:0;list-style:none;font:700 14px A;text-align:left}
-.board li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:3px 8px;border-radius:6px;background:#ffffff12}
-.board i{font-style:normal;color:var(--dim)}.board li:first-child i,.board li:first-child span{color:#ffd060}
-.board b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board span{font-variant-numeric:tabular-nums}
-.board .mine{background:#ff702b33}
-.board small{grid-column:2/-1;font:500 12px A;letter-spacing:0;color:var(--dim)}
-/* As wide as the clock or prompt above, however long the names are. */
-#trialBoard,#challengeBoard{width:0;min-width:100%}#challengeDetail:empty{display:none!important}
-#trialBoard{padding:6px;border-radius:12px;background:var(--plate);margin-top:8px}
-#boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-#boards>div{padding:12px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}#boards>div>b{font:21px/1 B}
-#boards>div:focus-visible{outline:3px solid #ff893e;outline-offset:2px}#boards p{margin:10px 0 0;color:var(--dim)}
-@media(max-height:500px){#trial .board,#challenge .board{gap:1px;margin-top:5px;padding:2px;font-size:12px}#trial .board li,#challenge .board li{padding:1px 6px}.touch #challenge>small:first-child{display:none}}
 #account{width:min(28rem,calc(94*var(--vw)));padding:1.25rem;touch-action:pan-y}#account .bar{display:flex;align-items:center;gap:1rem;margin:0 0 .875rem}#account .bar strong{font-size:1.75rem;line-height:1.1}#account .bar button{margin-left:auto;width:3rem;height:3rem;padding:0;display:grid;place-items:center;flex:none}
 #account form{display:grid;gap:.75rem}#account p{margin:0;font-size:1rem;color:#dbe3ea;overflow-wrap:anywhere}#account p.small{font-size:.9375rem;color:var(--dim)}#account p.warn{color:#ffd08a}#account [role=alert]{color:#ffc09a}#account [role=alert]:empty{display:none}
 #account label{display:grid;gap:.3rem;font:700 .9375rem A;color:var(--dim)}#account input{width:100%;min-height:3rem;padding:.7rem .875rem;font:500 1.0625rem A;color:#fff;background:#060a0e;border:1px solid #ffffff40;border-radius:.5625rem;user-select:text;-webkit-user-select:text;touch-action:manipulation}#account input:focus{outline:2px solid #ff8a4a;outline-offset:1px}
@@ -86,45 +72,35 @@ body:not(.together):not(.duo) #joinLocal,.duo #joinLocal,.ontrial #joinLocal{dis
 #soundHint{position:absolute;left:50%;bottom:calc(var(--b) + 52px);transform:translateX(-50%);max-width:calc(90*var(--vw));padding:12px 18px;border-radius:12px;background:#0c1218eb;border:1px solid var(--hot);color:#fff;text-align:center;pointer-events:none}
 #soundHint[hidden],.home #soundHint,.editing #soundHint,.guest #soundHint{display:none}
 #trial{left:50%;top:var(--t);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none;text-align:center}
-.clock{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--plate);border:1px solid var(--line)}
-.clock>div{min-width:172px}
-#trialTime{display:block;font:42px/1 B;font-variant-numeric:tabular-nums}
-#trialBest{color:#a9e8ff;margin-top:4px;letter-spacing:1px}
-#trialPace{--metal:#c98046;display:flex;align-items:center;gap:8px;margin-top:6px;font:700 12px/1 A;font-variant-numeric:tabular-nums;color:var(--metal);white-space:nowrap}#trialPace[hidden]{display:none}
+#trial>.pc,#challenge>.pc{zoom:var(--cz,1)}#cableStatus{font-size:calc(17px*var(--cz,1))!important;min-height:calc(40px*var(--cz,1))}#trial,#challenge{width:max-content}
+.touch :is(#trial,#challenge){--cz:.72;--st:64px;--most:calc(288px/var(--cz))}.touch :is(#trial,#challenge) .words{padding-inline:15px}.touch #trial .clock{gap:8px}.touch #trial .clock>div{min-width:150px;max-width:calc(var(--most) - 34px - 88px/var(--cz))}
+@media(orientation:landscape) and (max-width:760px){.touch :is(#trial,#challenge){--most:calc(226px/var(--cz))}}@media(orientation:portrait) and (max-width:700px){.touch :is(#trial,#challenge){--cz:.8;--most:calc((100*var(--vw) - 24px)/var(--cz))}}
+.clock{display:flex;align-items:center;gap:12px;padding:9px 9px 13px}
+.clock>div{min-width:172px;display:grid;justify-items:center}
+#trialTime{font:42px/1 B;font-variant-numeric:tabular-nums}
+#trialBest{margin-top:5px;justify-content:center}
+#trialPace{--metal:#c98046;display:flex;align-items:center;gap:8px;margin-top:6px;font:700 14px/1 A;font-variant-numeric:tabular-nums;color:var(--brown);white-space:nowrap;justify-self:stretch}#trialPace[hidden]{display:none}
 #trialPace[data-medal=silver]{--metal:#c6d0da}#trialPace[data-medal=gold]{--metal:#ffc845}#trialPace[data-medal=platinum]{--metal:#a8f0ff}
-#trialPace .lane{flex:1;height:5px;border-radius:3px;background:#ffffff24;overflow:hidden}#trialPace .lane i{display:block;height:100%;border-radius:3px;background:var(--metal);transform-origin:left}
+#trialPace .lane{flex:1;height:8px;box-sizing:border-box;padding:1.5px;border-radius:4px;background:var(--brown);overflow:hidden}#trialPace .lane i{display:block;height:100%;border-radius:3px;background:var(--metal);transform-origin:left}
 .touch #trialPace{flex-wrap:wrap;justify-content:center;gap:5px}.touch #trialPace .lane{order:1;flex:0 0 100%;height:4px}#trialPace[data-medal=bronze] .lane{display:none}#trialPace[data-medal=bronze]{justify-content:center}
-#trial button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#ffffff1f}
-#trial button:active{background:var(--hot);color:var(--ink)}
+#trial .key button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:#fff}.touch:not(.controller) #trial .key button{width:calc(44px/var(--cz,1));height:calc(44px/var(--cz,1))}
+#trial .key button:active{background:var(--hot);color:var(--ink)}
 /* The D-pad direction under each button, for controller players. */
-.key{display:grid;justify-items:center;gap:4px}
+.key{display:grid;justify-items:center;align-content:center;border-radius:9px;background:var(--brown)}.controller .key{padding-bottom:5px}
 .dpad{display:none;width:24px;height:24px;fill:#ffffff40;stroke:#fff;stroke-width:1.4;stroke-linejoin:round}.controller .dpad{display:block}
 .dpad path+path{fill:var(--hot)}.dpad.right{transform:scaleX(-1)}.dpad.up{transform:rotate(90deg)}.dpad.down{transform:rotate(-90deg)}
 /* While driving, the button that opens each of these stands on it. */
 .controller .tr :is(.gl,.dpad){flex:none}.controller .tr button:has(>.gl,>.dpad)>.ic,.flying .tr #garageBtn .gl,.winged .tr #garageBtn .gl{display:none}.flying .tr #garageBtn>.ic,.winged .tr #garageBtn>.ic{display:block}.controller .tr .dpad{width:28px;height:28px}
-#trialNote{margin-top:8px;font:700 16px A;white-space:nowrap}
-#trialNote:not(:empty){padding:6px 12px;border-radius:8px;background:var(--plate)}
-/* The medal at the finish, and the way on to the next trial. */
-#trialMedal{--metal:#c98046;display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px 12px 8px 10px;border-radius:14px;background:#0c1218eb;border:1px solid var(--metal);text-align:left;white-space:nowrap;animation:award .45s cubic-bezier(.2,1.6,.4,1)}
-#trialMedal[hidden]{display:none}#trialMedal[data-medal=silver]{--metal:#c6d0da}#trialMedal[data-medal=gold]{--metal:#ffc845}#trialMedal[data-medal=platinum]{--metal:#a8f0ff}
-#trialMedal svg{width:44px;height:52px;flex:none;fill:var(--metal)}#trialMedal .band{fill:#2f62c6}#trialMedal .rim{fill:none;stroke:#0003;stroke-width:2}#trialMedal .star{fill:#fff9}
-#medalName{display:block;font-size:27px;line-height:1;color:var(--metal)}#medalGoal{display:block;margin-top:4px;font:500 13px A;letter-spacing:0;text-transform:none;color:#dfe6ed}
-#medalSaved{display:block;margin-top:3px;font:500 13px A;letter-spacing:0;text-transform:none;color:var(--good)}#medalSaved:empty{display:none}#medalSaved[data-tone=bad]{color:#ffc09a;white-space:normal;max-width:230px}
-#trial #trialNext{display:flex;align-items:center;gap:8px;width:auto;height:auto;min-height:44px;margin-left:4px;padding:8px 14px;background:var(--hot);color:var(--ink);font-size:14px}#trial #trialNext[hidden]{display:none}
-#trial #trialNextKey{display:inline-grid;width:25px;height:25px;padding:0;border-radius:50%;background:#236be0;border:0;font-size:14px}.touch:not(.controller) #trialNext .press{display:none}
+#trialNote{margin-top:8px;max-width:var(--most,calc((100*var(--vw) - 24px)/var(--cz,1)))}
+/* The medal at the finish, and the way on to the next trial. Dark green, on which all four coins stand out. */
+#trialMedal{margin-top:8px;max-width:var(--most,calc((100*var(--vw) - 24px)/var(--cz,1)));animation:award .45s cubic-bezier(.2,1.6,.4,1)}#trialMedal .words{padding-top:9px}
+#medalGoal{margin-top:2px;font:500 16px/1.25 A}#medalSaved{margin-top:2px;font:700 16px/1.25 A;color:var(--green)}#medalSaved:empty{display:none}#medalSaved[data-tone=bad]{color:var(--red);max-width:300px}
+#trialNext b{font:inherit}.pc #challengeKey,.pc #trialNextKey{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:0;border-radius:50%;background:#236be0;color:#fff;font:700 14px/1 A}.touch:not(.controller) #trialNext .press{display:none}
 @keyframes award{from{opacity:0;transform:scale(.6)}}
-.duo #trialMedal svg{width:30px;height:36px}.duo #medalName{font-size:21px}
-@media(max-height:560px){.touch #trialNote:has(+#trialMedal:not([hidden])){display:none}#trialMedal:not([hidden])~#trialBoard{display:none}#trialMedal svg{width:34px;height:40px}#medalName{font-size:22px}#medalGoal{white-space:normal;max-width:132px}#trialMedal #trialNext{white-space:normal;max-width:150px;text-align:left}}
-.duo #trialMedal:not([hidden])~#trialBoard{display:none}.upright #trialMedal{flex-wrap:wrap;justify-content:center}
-#trialNote[data-tone=good]{color:var(--good)}#trialNote[data-tone=bad]{color:#ffc09a}
+@media(max-height:560px){.touch #trialNote:has(+#trialMedal:not([hidden])){display:none}}
 /* A start-line offer uses the same spot, because the two never show together. */
-#challenge{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);z-index:1;text-align:center;white-space:nowrap;padding:14px 18px 16px;background:#0c1218eb;border:1px solid var(--hot);border-radius:16px;animation:challenge .22s ease-out}
-#challengeTitle{display:block;font-size:27px;line-height:1.15;margin:4px 0}
-#challenge>small{color:var(--hot-soft)}#challenge>#challengeDetail{color:#a9e8ff;letter-spacing:.3px;font-size:13px}
-#challengeAccept{background:var(--hot);color:var(--ink);margin-top:12px;width:100%;min-height:46px;font-size:15px;padding:9px 18px}
-@media(hover:hover){#challengeAccept:hover{background:#ff8f57}}
-#challenge #challengeKey{display:inline-grid;width:25px;height:25px;padding:0;margin:0 4px;border-radius:50%;background:#236be0;border:0;font-size:14px}
-#challenge .tap,.touch:not(.controller) #challenge .press{display:none}.touch:not(.controller) #challenge .tap{display:inline}
+#challenge{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);z-index:1;animation:challenge .22s ease-out}#challenge>.pc{width:max-content;max-width:var(--most,calc((100*var(--vw) - 24px)/var(--cz,1)))}body:not(.touch) #challenge .words{min-width:min(250px,40*var(--vw))}#challengeDetail{margin-top:3px}
+.touch:not(.controller) #challenge .press{display:none}
 .challenged:not(.duo) #joinLocal,body:not(.duo):has(#trialMedal:not([hidden]) #trialNext:not([hidden])) #joinLocal,.touch.challenged .tl{display:none}
 @keyframes challenge{from{opacity:0;transform:translate(-50%,-12px)}}
 body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}body.controller.ontrial:where(:not(.quad)):not(#_) #cableStatus{top:calc(var(--t) + 150px)}
@@ -197,10 +173,10 @@ body.photo #padbar{background:#070b10fa}
 .pin b{display:block;font:700 13px/1.15 A}.pin i{display:block;font:500 12px/1.15 A;color:var(--dim);font-variant-numeric:tabular-nums}
 @keyframes hover{from{translate:0 0}to{translate:0 -4px}}
 .home :is(#itemSlot,#race,#raceOrder,#raceCall,#raceRush,#pins,#trial,#challenge,#joinLocal,#cableStatus),.editing :is(#itemSlot,#race,#raceOrder,#raceCall,#raceRush,#pins,#trial,#challenge,#joinLocal,#cableStatus),
-body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#dash,#mapCorner,#hints,#touch){display:none!important}
+body.home>:is(header,#dash,#map,#hints,#touch),body.editing>:is(header,#dash,#map,#hints,#touch){display:none!important}
 @media(max-width:1180px){.tr .wide,#rail kbd,.tr kbd{display:none}#hints{font-size:12px;gap:5px}#hints .extra{display:none}}
 @media(max-width:860px){#hints{display:none}.tl .mark{display:none}#region{font-size:22px}.tr button:not(#menu),#rail button{padding:0 10px}}
-@media(max-height:560px){#map{width:110px}#speed{font-size:50px}#itemSlot{bottom:calc(var(--b) + 126px)}}
+@media(max-height:560px){#speed{font-size:50px}#itemSlot{bottom:calc(var(--b) + 126px)}}
 .duo #itemSlot{bottom:calc(var(--b) + 108px)}.duo #raceItem{width:80px;height:80px}.duo #itemSlot{width:80px}.duo #raceNews{font-size:13px}
 /* ---- Touch controls --------------------------------------------------- */
 #touch{display:none}
@@ -227,7 +203,7 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .touch #rail button{min-width:48px;height:48px;padding:0 12px;border-radius:24px}
 .touch #rail .touchOnly{display:flex}
 /* The left thumb owns the lower left, so speed and map move to the top. */
-.touch #map{inset:var(--t) auto auto var(--l);width:72px}
+.touch #map#map{inset:var(--t) auto auto var(--l);width:72px;height:72px}
 .touch #dash{left:calc(var(--l) + 82px);top:calc(var(--t) + 6px);bottom:auto;padding:0;background:none;border:0;column-gap:8px;text-shadow:0 2px 8px #000d}
 .touch #speed{font-size:44px}.touch .unit{gap:3px}
 .touch #gear{position:relative;min-height:30px;background:var(--plate)}.touch #gear:after{content:'';position:absolute;inset:-6px -12px -10px}
@@ -247,8 +223,6 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 .flat.touch:not(.drifting):not(#_) #itemSlot{right:calc(var(--r) + 252px);bottom:calc(var(--b) + 16px)}.flat.touch:not(.drifting) #itemName{right:-150px;bottom:calc(100% + 7px)}
 .touch .tr>button{width:46px;height:46px;padding:0}
 .touch .tr>#online{width:auto;padding:0 12px}
-.touch #challenge{padding:10px 14px 12px}.touch #challengeTitle{font-size:21px;margin:2px 0}.touch #challengeAccept{margin-top:8px}
-.touch #trialTime{font-size:30px}.touch .clock>div{min-width:124px}
 @media(max-width:760px){.touch #online,.touch .where #course,.touch .where #mode:before{display:none}}
 @media(orientation:portrait) and (max-width:700px){
  .touch{--b:max(26px,env(safe-area-inset-bottom))}
@@ -257,9 +231,9 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
  .touch.winged #lean,.touch #lean.warn{top:auto;bottom:-46px}
  .touch.winged :is(.tl,#trial,#challenge){top:calc(var(--t) + 114px)}
  .touch:not(.winged):is(.ontrial,.challenged) #lean{display:none}
- .touch #cableStatus{top:calc(var(--t) + 150px)}.touch.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 196px)}
- .touch.winged #cableStatus{top:calc(var(--t) + 178px)}.touch.winged.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 226px)}
- .touch.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 218px)}.touch.winged.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 248px)}
+ .touch #cableStatus{top:calc(var(--t) + 150px)}.touch.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 216px)}
+ .touch.winged #cableStatus{top:calc(var(--t) + 178px)}.touch.winged.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 246px)}
+ .touch.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 222px)}.touch.winged.controller.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 252px)}
  .touch.ontrial:not(#_) #joinLocal{display:none}
  .touch #rail{right:var(--r);bottom:calc(var(--b) + 150px);flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:210px}
  .touch #itemName{right:0;bottom:calc(100% + 9px)}
@@ -294,16 +268,16 @@ body.home>:is(header,#dash,#mapCorner,#hints,#touch),body.editing>:is(header,#da
 #needPad{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;box-sizing:border-box;width:max-content;max-width:calc(88*var(--vw));padding:.75rem 1.125rem;border-radius:.75rem;background:#0c1218eb;border:1px solid #76deff;font:700 1rem/1.35 A;text-align:center;pointer-events:none}
 .guest.unmanned:not(.loading) #needPad{display:block}
 .duo :is(.wide,.tr kbd,#hints,.tl .mark){display:none}
-.duo #region{font-size:20px}.duo #map{width:92px}.duo #speed{font-size:46px}
+.duo #region{font-size:20px}.duo #speed{font-size:46px}
 /* Touch keeps its smaller map, and the left half has no room for a title between the buttons. */
-.touch.duo #map{width:72px}.touch.duo:not(.guest) .tl{top:calc(var(--t) + 88px)}
+.touch.duo:not(.guest) .tl{top:calc(var(--t) + 88px)}
 .duo #joinLocal{color:var(--seat)}
 /* Everybody's color: on the chip beside the place name, the way out and the loading cover. */
 :root{--seat:#ff9d5c}[data-seat="2"]{--seat:#76deff}[data-seat="3"]{--seat:#8ff0a4}[data-seat="4"]{--seat:#ffd84d}
 #seatChip{display:none;place-items:center;min-width:34px;height:26px;padding:0 7px;border-radius:8px;font:19px/1 B;text-shadow:none;background:var(--seat);color:var(--ink)}.duo #seatChip{display:grid}
 /* Leaving is also in the menu. While driving this button steps back, but not where a finger could hit it unseen. */
 .duo.settled:not(.touch) #joinLocal:not(:hover):not(:focus-visible){opacity:0}
-.duo :is(#trial,#challenge){top:calc(var(--t) + 58px)}.duo #challengeTitle{font-size:22px}.duo #trialTime{font-size:30px}.duo .clock>div{min-width:128px}.duo #trialNote{font-size:13px}
+.duo :is(#trial,#challenge){top:calc(var(--t) + 58px)}
 @media(max-width:1100px){.duo:not(.guest) #online,.duo:not(.guest) .where{display:none}}
 @media(max-width:560px){.guest #online,.guest .where{display:none}}
 /* ---- Menus ------------------------------------------------------------ */
@@ -598,17 +572,17 @@ for(const name of ['localStorage','sessionStorage'])try{window[name].length}catc
 <button id="menu" title="Menu (Esc)" aria-label="Game menu"><svg class="ic"><use href="#i-menu"/></svg><i class="gl" data-gl="menu"></i><span class="wide">Menu</span></button>
 </div></header>
 <style>#reel{display:flex;gap:8px}</style>
- <div id="soundHint" role="status" hidden></div>
-<div id="cableStatus" role="status"></div><div id="marks" aria-hidden="true" hidden></div><div id="photoLook" aria-hidden="true" hidden><i></i><i></i></div><section id="photo" aria-label="Photo mode" hidden><div id="photoArea"></div><div id="photoGrid" aria-hidden="true"></div><div id="photoBar"><button id="photoClose" aria-label="Leave photo mode"><svg class="ic"><use href="#i-back"/></svg></button><button id="photoStyle"><i data-by="-1" aria-hidden="true">‹</i><span><small>Look</small><b></b></span><i data-by="1" aria-hidden="true">›</i></button><button id="photoBlur"><i data-by="-1" aria-hidden="true">‹</i><span><small>Blur</small><b></b></span><i data-by="1" aria-hidden="true">›</i></button><button id="photoTake" aria-label="Take photo"><i></i></button></div></section><div id="photoDone" role="dialog" aria-label="Your photo" hidden><img alt="Your photo"><p>Hold the photo to save it</p><button>Done</button></div><div id="talk" role="group" aria-label="Greetings" hidden></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><div id="checkpoint" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><b></b></div>
+ <div id="soundHint" class="news pc" role="status" hidden></div>
+<div id="cableStatus" class="news pc" role="status"></div><div id="marks" aria-hidden="true" hidden></div><div id="photoLook" aria-hidden="true" hidden><i></i><i></i></div><section id="photo" aria-label="Photo mode" hidden><div id="photoArea"></div><div id="photoGrid" aria-hidden="true"></div><div id="photoBar"><button id="photoClose" aria-label="Leave photo mode"><svg class="ic"><use href="#i-back"/></svg></button><button id="photoStyle"><i data-by="-1" aria-hidden="true">‹</i><span><small>Look</small><b></b></span><i data-by="1" aria-hidden="true">›</i></button><button id="photoBlur"><i data-by="-1" aria-hidden="true">‹</i><span><small>Blur</small><b></b></span><i data-by="1" aria-hidden="true">›</i></button><button id="photoTake" aria-label="Take photo"><i></i></button></div></section><div id="photoDone" role="dialog" aria-label="Your photo" hidden><img alt="Your photo"><p>Hold the photo to save it</p><button>Done</button></div><div id="talk" role="group" aria-label="Greetings" hidden></div><div id="driverPlates" aria-hidden="true" hidden></div><div id="pins" aria-hidden="true" hidden></div><div id="checkpoint" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg><b></b></div>
 <div id="needPad" role="status">Connect or pick up a controller and press a button</div>
 <button id="joinLocal" title="Local split screen · Press X on a spare controller or keyboard">Press <b>X</b> on another controller to join</button>
-<div id="challenge" hidden><small>CHALLENGE</small><strong id="challengeTitle"></strong><small id="challengeDetail"></small><ol id="challengeBoard" class="board" hidden></ol><button id="challengeAccept"><span class="press">Press <kbd id="challengeKey">X</kbd> to accept</span><span class="tap">Tap to accept</span></button></div>
+<div id="challenge" hidden><div class="pc lab"><span class="stub" id="challengeStub"></span><div class="words"><strong id="challengeTitle"></strong><small id="challengeDetail" class="facts"></small><button id="challengeAccept" class="tab"><span class="press"><kbd id="challengeKey">X</kbd></span>Accept</button></div></div></div>
 <div id="arrival" class="cover" hidden><img alt="" decoding="async">
 <div class="logo"><svg viewBox="0 0 54 42" aria-hidden="true"><path fill="#ff702b" d="M0 37 24 2 34 17 39 10 54 37H43L38 25 29 37H18L28 24 24 17 11 37Z"/></svg><b>RIDGELINE <em>RC</em></b></div>
 <section class="fresh" hidden><h3></h3><ul></ul></section>
 <div class="into"><h2></h2><div class="status"><span role="status">Loading</span><b>0%</b><i></i><i></i><i></i></div><progress aria-label="Loading" max="100" value="0"></progress><p></p><button hidden>Reload</button></div>
 </div>
-<div id="trial" hidden><div class="clock"><span class="key"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><svg class="dpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span><div><strong id="trialTime">0:00.000</strong><small id="trialBest"></small><span id="trialPace" hidden><span class="lane"><i></i></span><span id="paceText"></span></span></div><span class="key"><button id="trialExit" title="Exit (D-pad right)" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button><svg class="dpad right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span></div><div id="trialNote" role="status"></div><div id="trialMedal" hidden><svg viewBox="0 0 48 56" aria-hidden="true"><path class="band" d="M11 0h10l6 20-8 4zM37 0H27l-6 20 8 4z"/><circle cx="24" cy="36" r="18"/><circle class="rim" cx="24" cy="36" r="13.5"/><path class="star" d="m24 26 3 6.500 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/></svg><div><strong id="medalName"></strong><small id="medalGoal"></small><small id="medalSaved"></small></div><button id="trialNext"><span class="press"><kbd id="trialNextKey">X</kbd></span><span>Next: <b id="trialNextName"></b></span></button></div><ol id="trialBoard" class="board" hidden></ol></div>
+<div id="trial" hidden><div class="clock pc"><span class="key"><button id="trialRetry" title="Retry (B or D-pad left)" aria-label="Retry time trial"><svg class="ic"><use href="#i-retry"/></svg></button><svg class="dpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span><div><strong id="trialTime">0:00.000</strong><small id="trialBest" class="facts"></small><span id="trialPace" hidden><span class="lane"><i></i></span><span id="paceText"></span></span></div><span class="key"><button id="trialExit" title="Exit (D-pad right)" aria-label="Exit time trial"><svg class="ic"><use href="#i-close"/></svg></button><svg class="dpad right" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/><path d="M9 9v6H2V9z"/></svg></span></div><div id="trialNote" class="news pc" role="status"></div><div id="trialMedal" class="pc lab" hidden><span class="stub" id="medalStub"></span><div class="words"><strong id="medalName"></strong><small id="medalGoal"></small><small id="medalSaved"></small><button id="trialNext" class="tab"><span class="press"><kbd id="trialNextKey">X</kbd></span><span>Next: <b id="trialNextName"></b></span></button></div></div></div>
 <div id="dash"><span id="speed">0.0</span><div class="unit"><small id="speedUnit">MPH</small><button id="gear" title="Shift range (G)">4H</button></div><div id="lean"><small id="leanLabel">TILT</small><span id="tilt">0°</span></div></div>
 <div id="hints"></div>
 <div id="touch"><div class="steerZone" id="steerZone"><div id="steeringWheel" role="slider" aria-label="RC steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="wheelHelp"><svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#647482"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><circle cx="90" cy="90" r="76" fill="#111820b0" stroke="url(#rim)" stroke-width="18"/><circle cx="90" cy="90" r="66" fill="none" stroke="#ffffff28" stroke-width="2"/><path d="M90 6V24" stroke="#ff8a3d" stroke-width="9"/><path d="M32 75L78 85 85 145H95L102 85 148 75V92L105 103 101 153H79L75 103 32 92Z" fill="#8895a0" stroke="#151c24" stroke-width="3"/><circle cx="90" cy="90" r="24" fill="#202a35" stroke="#ff8a3d" stroke-width="2"/><text x="90" y="96" text-anchor="middle" fill="#ffad73" font-size="19" font-weight="bold">RC</text><g class="hoot" fill="none" stroke="#ffad73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M79 86v8h5l10 7V79l-10 7z"/><path d="M99 85q4 5 0 10M103 81q7 9 0 18"/></g></svg></div><div id="wheelHelp">Slide here to steer. In the air, slide to tilt.</div></div>
@@ -786,10 +760,10 @@ body.testing :is(header,#joinLocal,#touch,#hints){display:none!important}
    least goes: names of places, how many are online, best times, a level car's
    tilt. Window media queries differ between player one's page and the frames, so
    what they set is set again here for everybody. */
-.quad :is(.tl,.tr,#joinLocal,#dash,#mapCorner,#trial,#challenge,#race,#itemSlot,#cableStatus,#perfHud){zoom:var(--hud,1)}
+.quad :is(.tl,.tr,#joinLocal,#dash,#trial,#challenge,#race,#itemSlot,#cableStatus,#perfHud){zoom:var(--hud,1)}
 .quad:is(.controller,:not(.touch)){--t:14px;--b:14px;--l:18px;--r:18px}
 .quad.tv:is(.controller,:not(.touch)){--t:calc(4*var(--vh)/var(--hud,1));--b:calc(4*var(--vh)/var(--hud,1));--l:calc(4*var(--vw)/var(--hud,1));--r:calc(4*var(--vw)/var(--hud,1))}
-.quad:is(.controller,:not(.touch)) :is(.where,#online,#challengeBoard,#trialBoard,#challenge>small:first-child){display:none}
+.quad:is(.controller,:not(.touch)) :is(.where,#online){display:none}
 .quad:is(.controller,:not(.touch)) .tl{gap:9px;min-height:36px;left:var(--l);top:var(--t);transform:none}.quad #region{font-size:17px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quad:is(.race,.ontrial,.challenged) #region{display:none}
 .quad:is(.controller,:not(.touch)) :is(.tr,#rail){gap:6px}.quad:is(.controller,:not(.touch)) :is(.tr,#rail) button{min-width:36px;width:auto;height:36px;padding:0 9px;gap:6px;border-radius:10px;font-size:12px}
@@ -798,19 +772,15 @@ body.testing :is(header,#joinLocal,#touch,#hints){display:none!important}
 .quad:is(.controller,:not(.touch)) #dash{left:var(--l);top:auto;bottom:var(--b);padding:9px 13px 9px 11px;column-gap:9px;background:linear-gradient(90deg,#0c1218c7,#0c12187a);border-left:3px solid var(--seat)}
 .quad:is(.controller,:not(.touch)) #speed{font-size:42px}.quad .unit{gap:4px}.quad #gear{min-width:36px;padding:3px 7px;font-size:17px}
 .quad:is(.controller,:not(.touch)) #lean{position:static;display:none;margin-top:8px;padding:0;background:none}.quad:is(.controller,:not(.touch)):is(.winged,.flying) #lean,.quad:is(.controller,:not(.touch)) #lean.warn{display:flex}
-.quad:is(.controller,:not(.touch)) #map{inset:auto var(--r) var(--b) auto;width:88px}
-.quad:is(.controller,:not(.touch)) #mapCorner>.gl{left:auto;top:auto;right:calc(var(--r) + 64px);bottom:calc(var(--b) + 64px);min-width:22px;height:22px;font-size:13px}
+
 .quad:is(.controller,:not(.touch)) :is(#trial,#challenge,#race){top:var(--t)}
-.quad:is(.controller,:not(.touch)) #challenge{padding:9px 14px 11px;border-radius:13px}.quad #challengeTitle{font-size:20px;margin:0}.quad #challenge>#challengeDetail{font-size:12px}.quad #challengeAccept{min-height:36px;margin-top:8px;padding:5px 14px;font-size:13px}.quad #challenge #challengeKey{width:21px;height:21px;font-size:12px}
-.quad .clock{padding:6px;gap:6px}.quad .clock>div{min-width:118px}.quad:is(.controller,:not(.touch)) #trialTime{font-size:27px}.quad #trialBest{margin-top:2px;font-size:10px}.quad #trialPace{margin-top:4px;font-size:11px}
-.quad #trial button{width:34px;height:34px}.quad #trial button .ic{width:18px;height:18px}.quad #trial .dpad{width:18px;height:18px}.quad #trialNote{margin-top:6px}.quad #trialNote:not(:empty){padding:4px 10px}
-.quad #trial #trialMedal{flex-wrap:nowrap;gap:9px;padding:6px 9px}.quad #medalGoal{white-space:normal;max-width:150px;font-size:12px}.quad #trial #trialNext{width:auto;height:auto;min-height:36px;max-width:150px;padding:5px 11px;font-size:13px;white-space:normal;text-align:left}
+.quad{--cz:.74}
 .quad .rplate{gap:10px;padding:6px 12px 6px 9px}.quad .rpos{gap:3px;padding-right:10px}.quad:is(.controller,:not(.touch)) #racePlace{font-size:42px}.quad:is(.controller,:not(.touch)) #raceNth{font-size:17px}.quad .rpos small{font-size:11px}.quad:is(.controller,:not(.touch)) #raceLap{min-width:80px;font-size:20px}.quad:is(.controller,:not(.touch)) #raceTime{font-size:13px}.quad:is(.controller,:not(.touch)) #raceCogs{gap:4px;padding-left:9px;font-size:19px}.quad #raceCogs i{width:16px;height:16px}
 .quad :is(#raceNote,#raceNews){box-sizing:border-box;width:max-content;max-width:calc(88*var(--vw)/var(--hud,1));white-space:normal;text-align:center;font-size:13px}.quad :is(#raceNews,#raceNote:not(:empty)){margin-top:5px;padding:5px 11px}.quad #raceCall{top:44%}.quad #raceTow{margin-top:5px;padding:4px 10px;font-size:12px}.quad #raceTow i{width:76px;height:6px}
 .quad:is(.controller,:not(.touch)) #itemSlot{right:var(--r);bottom:calc(var(--b) + 100px);width:70px}.quad:is(.controller,:not(.touch)) #raceItem{width:70px;height:70px;border-radius:14px}.quad #itemNext{width:36px;height:36px;border-radius:10px}.quad #itemKey{left:-7px;bottom:-5px;min-width:22px;height:22px;font-size:12px}
 .quad:is(.controller,:not(.touch)) #itemName{right:0;bottom:calc(100% + 7px);padding:5px 9px;font-size:11px}.quad #itemName b{font-size:16px}
 /* The middle of the lower edge is free in a quarter, so the winch and the notices stand there. */
-.quad:is(.controller,:not(.touch)):not(#_) #cableStatus{top:auto;bottom:var(--b);width:max-content;max-width:calc(100*var(--vw)/var(--hud,1) - 330px);white-space:normal;text-align:center}.quad #cableStatus:not(:empty){padding:6px 11px;font-size:12px}
+.quad:is(.controller,:not(.touch)):not(#_) #cableStatus{top:auto;bottom:var(--b);width:max-content;max-width:calc(100*var(--vw)/var(--hud,1) - 330px);white-space:normal;text-align:center}
 .quad:is(.controller,:not(.touch)) #perfHud{left:var(--l);right:auto;top:calc(var(--t) + 42px);bottom:auto;width:auto;padding:4px 9px;border-radius:8px;font-size:11px}.quad #perfHud>div{gap:5px;margin:0}.quad #perfHud>div b{font-size:19px}.quad #perfHud dl{display:none}
 /* Race screens: the cars and the standings get the height. The code of the room is on player one's screen. */
 .quad .rfoot{padding:.35rem var(--r) .35rem var(--l)}.quad .rfoot p{margin-top:0}.quad .rtools button,.quad .rfoot button{min-height:2.6rem;padding-block:.2rem}.quad .rfoot .rgo{min-width:9rem;padding-block:.2rem;min-height:2.6rem;font-size:1.3rem}
