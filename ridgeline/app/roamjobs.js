@@ -91,7 +91,7 @@ export function createJobs(o){
      if(!ids.includes(o.me())||o.course()!==1)continue
      if(what==='recipe'){told.weigh=false;o.sound('done',.8)}
      else if(what==='latch')o.sound('cog',.7)
-     else if(what==='hot'){if(o.idle())o.say('Toast in 6 seconds! Wait in the ring on the cloth','',5)}
+     else if(what==='hot'){if(o.idle()&&o.done('toast'))o.say('Toast in 6 seconds! Wait in the ring on the cloth','',5)}
      else if(what==='pop')o.sound('spring',.8)
      else if(what==='land')o.sound('cushion',.6)
      else if(what==='goal'||what==='win')football.news(what==='win',o.idle())
@@ -99,7 +99,7 @@ export function createJobs(o){
    }
  }
  function done(id){
-   const first=o.finish(id)
+   const first=o.finish(id);if(first)o.tell?.(id)
    o.say(first?{toast:'Caught! Job done.',reveal:'A golden cupcake! Job done.',grater:'A golden cheese! Job done.',hop:'Stopped on the gold! Job done.'}[id]??'A golden thimble! Job done.':'Done again!','good',5)
    o.sound('win',.8);o.cheer()
  }
@@ -165,7 +165,7 @@ export function createJobs(o){
    const up=domeHigh(...to.pull),low=min(...to.pull),high=max(...to.pull),by=near(areas.reveal,40)
    if(wasUp?up<.02:up>.25){wasUp=!wasUp;if(by)o.sound(wasUp?'cog':'magnet',.6)}
    quiet=max(0,quiet-dt);tipped=!to.alone&&!to.taken&&high>DOME.tips*.85&&low<.1?tipped+dt:0
-   if(tipped>1.5&&!quiet&&by){quiet=20;o.say('It only tips. Somebody has to pull the other cord too','',5)}
+   if(tipped>1.5&&!quiet&&by){quiet=20;if(o.done('reveal'))o.say('It only tips. Somebody has to pull the other cord too','',5)}
  }
  return {
    JOBS,receive,goods,complete:done,get plate(){return to.on},
