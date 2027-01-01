@@ -106,7 +106,7 @@ async function run({trial,car,limit=900},given){
  return out
 }
 // ---- Jobs, ways and small games, in real time because the room's server moves them ---------------------
-const GAMES={butterfingers:'butter',spill:'spill',jam:'jam','top-crumb':'top',scrambled:'bowl','order-up':'order',party:'party'}
+const GAMES={butterfingers:'butter',spill:'spill',jam:'jam','top-crumb':'top',scrambled:'bowl','order-up':'order',raid:'raid',hide:'hide',party:'party'}
 async function task({trial,car},{steps,line}){
  const out={trial,car,faults:[],notes:[]},where=()=>[sim.p.x,sim.p.y,sim.p.z].map(round1),t0=realNow()
  const live=async(each,limit)=>{
@@ -150,6 +150,7 @@ async function task({trial,car},{steps,line}){
    else if(what==='hook'){
      window.drive=()=>({});const r=await live(t=>{if(rescue.attached)return '';if(t>.8&&Math.round(t*FPS)%40===0)tow.press();return t>5?'nothing to hook onto':undefined},6);if(r)bad(i,r);else out.notes.push('hooked '+(rescue.attached?.target??''))
    }else if(what==='loose'){if(rescue.attached)rescue.release();else out.notes.push('line off already');await live(t=>t>.5?0:undefined,2)}
+   else if(what==='wind'){window.drive=()=>({brake:true,reel:-1});await live(t=>t>n[0]?0:undefined,n[0]+1)}
    else if(what==='check'){const [name,X,Y,Z,r=3,h=1.5]=n;if(!(hypot(sim.p.x-X,sim.p.z-Z)<r&&abs(sim.p.y-Y)<h+.6))bad(i,'not there')}
    else if(what==='held'){const [name,X,Z,r=3]=n,near=chores.goods.some(g=>hypot(g.p.x-X,g.p.z-Z)<r);if(!near)bad(i,'the loads are at '+chores.goods.map(g=>round1(g.p.x)+'/'+round1(g.p.z)).join(' '))}
    else if(what==='game'){

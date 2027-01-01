@@ -53,6 +53,9 @@ test('smaller offroad vehicles climb the food in The Big Chill',()=>{
   const pile=[3,4.5].map(pace=>drive(car(id),227.8,-178,0,9,q=>[q.p.z<-186?0:max(0,min(1,(pace+q.v.z)*1.4+.3)),[227.8,q.p.z-4]],-20).q.p.z);assert(min(...pile)<-184.5,id+' stops at the asparagus: '+pile)
   const r=drive(car(id),a.at[0]+2.6,z,PI/2,7,q=>[q.p.x<212?0:max(0,min(1,(3+q.v.x)*1.4+.3)),[q.p.x-5,z]],a.at[1]+1);assert(r.q.p.x<214,id+' stops at the sausages: '+r.q.p.x)}
 })
+test('a steep slope of pasta does not stop a long nose',()=>{
+ for(const id of ['dust-baron','tall-order'])for(const pace of [2,4]){const {q}=drive(car(id),-84.7,-70.5,PI,8,q=>[max(-.4,min(1,(q.p.z>-58?0:pace-q.v.z)*1.2+.3)),[-84.7,q.p.z+5]],-22);assert(q.p.z>-60,id+' stops in Noodle Canyon at '+q.p.z)}
+})
 test('big tires do not climb a wall or a jar and turn the truck over',()=>{
  for(const id of ['tall-order','cragjack']){for(const [x,z,yaw] of [[76,105,PI/2],[60,104,-PI/2]]){const {q}=drive(car(id),x,z,yaw,3,q=>[max(0,min(1,(8-hypot(q.v.x,q.v.z))*.8))],-27);assert(up(q)>.7,id+' at '+[x,z])}
   const o=of('susan');for(const pace of [4,7]){let low=1;drive(car(id),o.at[0],o.at[2]+16,0,6,q=>{low=min(low,up(q));return [max(0,min(1,(pace-hypot(q.v.x,q.v.z))*.8+.1)),[o.at[0],o.at[2]]]},-27);assert(low>.3,id+' at the jars')}}

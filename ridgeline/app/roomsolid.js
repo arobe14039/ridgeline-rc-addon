@@ -75,7 +75,7 @@ export function holdInRoom(rig,box){
      let d=.1;while(d<1.6&&roomBlocks(x+nx*d,z+nz*d,low,high))d+=.1
      if(d>=1.6)continue
      // Ground that only rises, met by a nose that dips in a hollow or leans in a bend, is for the wheels as well.
-     const r=d+.25;if(roomTop(x,z,y)-roomTop(x+nx*r,z+nz*r,y)<min(.5,r*.9))continue
+     const r=d+.25;if(roomTop(x,z,y)-roomTop(x+nx*r,z+nz*r,y)<min(.5,r*1.3))continue
      if(d>worst){worst=d;px=nx;pz=nz}
    }
    if(!worst)break
