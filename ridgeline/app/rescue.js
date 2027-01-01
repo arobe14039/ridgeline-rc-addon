@@ -3,7 +3,6 @@ import {sling} from './flight.js'
 import {liftMagnet,REACH} from './helicopter.js'
 import {createHoist,swing,carry} from './hoist.js'
 import * as T from './node_modules/three/build/three.module.js'
-import {anchors} from './shared.js'
 import {bubbleSheets} from './tabletop.js'
 import {overlap,strike} from './props.js'
 import {lengthText} from './units.js'
@@ -63,26 +62,14 @@ export function createRescue(stages,send,nameOf,solids){
  }):[]
  const cube=s=>s.kind==='book'&&s.h>.5
  let stage=null,loose=[]
- const post=new T.LatheGeometry([[0,-.35],[.2,-.35],[.212,-.335],[.205,-.315],[.15,-.3],[.125,-.27],[.095,-.25],...Array.from({length:isLean()?13:49},(_,i,k=isLean()?4:1)=>[.092+.014*Math.cos(i*k*Math.PI/4),-.24+i*k*.0095]),[.095,.23],[.135,.245],[.14,.27],[.135,.3],[.07,.33],[0,.34]].map(p=>new T.Vector2(...p)),isLean()?14:28),eye=new T.TorusGeometry(.19,.056,isLean()?7:16,isLean()?20:48)
- const steel=new T.MeshStandardMaterial({color:0x333943,metalness:.48})
- const orange=new T.MeshStandardMaterial({color:0xff740e,emissive:0x8e3003})
  const vertical=new V(0,1,0),twines=createTwines({height:(x,z,y,head)=>height(x,z,y,head)+(stage===stages[1]&&y>-2&&wrapped(x,z)?.2:0),top:topAt,posts:(x,z)=>solids?.(x,z)})
  const hoists=new Map(),wire=new T.CylinderGeometry(.021,.021,1,6)
  const braid=new T.MeshStandardMaterial({color:0xaeb4b8,metalness:.6,roughness:.4})
- const posts=new T.Group(),weight=[['cylinder',[.16,.33],[0,0,0]]]
+ const weight=[['cylinder',[.16,.33],[0,0,0]]]
  const f=new V(),arm=new V(),torque=new V()
  function course(scene,index,height){
    clear()
    stage=stages[index]||null;loose=sets[index]??=prepare(stage)
-   for(const o of posts.children)o.dispose()
-   posts.clear();scene.add(posts)
-   // Two draws, however many anchors there are.
-   const list=anchors[index],pins=new T.InstancedMesh(post,steel,list.length),rings=new T.InstancedMesh(eye,orange,list.length),at=new T.Matrix4()
-   list.forEach(([x,z],i)=>{
-     const y=height(x,z)
-     pins.setMatrixAt(i,at.makeTranslation(x,y+.35,z));rings.setMatrixAt(i,at.makeTranslation(x,y+.8,z))
-   })
-   if(list.length)posts.add(pins,rings)
  }
  const tidy=()=>{for(const o of loose){o.mesh.position.copy(o.initial);o.mesh.quaternion.copy(o.rotation);o.vx=o.vz=o.touch=0}}
  function seclude(on){
@@ -120,39 +107,6 @@ export function createRescue(stages,send,nameOf,solids){
    const incoming=requests.some(r=>r[1]===me)
    $('reel').hidden=own?.[0]!==me
    if(!own)held=rate=0
- }
- function menu(container,sim,states,index){
-   const group=document.createElement('div')
-   group.id='tools'
-   group.innerHTML='<small>Winch and tow</small>'
-   function option(text,action,target){
-     const b=document.createElement('button')
-     b.textContent=text
-     b.onclick=()=>{send({action,target});$('panel').close()}
-     group.append(b)
-   }
-   if(sim.model.body==='heli'){
-     group.innerHTML='<small>Magnetic hoist</small>'
-     option(own?.[14]?'Switch magnet off':'Switch magnet on','magnet')
-     container.append(group)
-     return
-   }
-   const pending=requests.find(r=>r.includes(me))
-   if(own)option('Detach line','release')
-   else if(pending){
-     if(pending[1]===me)option('Accept tow from '+nameOf(pending[0]),'accept',pending[0])
-     option(pending[1]===me?'Decline tow':'Cancel request','release')
-   }else{
-     const list=anchors[index].map(([x,z],i)=>({i,x,z,d:hypot(x-sim.p.x,z-sim.p.z)}))
-     for(const {x,z,d,i} of list.filter(o=>o.d<32).sort((a,b)=>a.d-b.d).slice(0,3)){
-       const dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(x-sim.p.x,sim.p.z-z)*4/Math.PI)+8)%8]
-       option('Anchor '+dir+' · '+lengthText(d),'anchor',i)
-     }
-     for(const state of states){const [id,x,z]=state;if(state[18]!==2&&state[18]!==5&&state[18]!==10&&state[18]!==12&&id!==me&&hypot(x-sim.p.x,z-sim.p.z)<32)option('Tow '+nameOf(id),'ask',id)}
-     if(!group.querySelector('button'))group.append('Move closer to an orange anchor or another driver.')
-   }
-   option('Right truck','right')
-   container.append(group)
  }
  function release(){
    if(own||requests.some(r=>r.includes(me)))send({action:'release'})
@@ -369,7 +323,7 @@ export function createRescue(stages,send,nameOf,solids){
    // For the tow line: what lies loose on this course, as [its number, where].
    // Whose line hangs on thing `k` of the Kitchen's jobs: 'me', 'other' or nothing.
    holds(k){const l=links.find(l=>l[2]===-10-k);return l?l[0]===me?'me':'other':''},
-   get loose(){return live?loose.map((o,i)=>[i,o.mesh.position]):[]},forget(index){sets[index]=undefined},clear,receive,menu,notify,release,update,draw,pull,shove,near,height,
+   get loose(){return live?loose.map((o,i)=>[i,o.mesh.position]):[]},forget(index){sets[index]=undefined},clear,receive,notify,release,update,draw,pull,shove,near,height,
    // What loose objects can be hit by: server toys and swinging magnets.
    get toys(){return alone?[]:[...live?loose.map(o=>o.solid).filter(Boolean):[],...[...hoists].map(([id,{magnet:{p}}])=>({id:'magnet'+id,shape:weight,p:p.position,q:p.quaternion}))]},
    get hoists(){return hoists},

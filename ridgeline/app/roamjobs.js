@@ -21,7 +21,7 @@ export function createJobs(o){
  root.name='roam jobs'
  const groups=Object.fromEntries(Object.keys(areas).map(k=>{const g=new T.Group();root.add(g);return [k,g]}))
  function build(){
-   const put=(area,name,x=0,y=0,z=0)=>{const mesh=roamModel(name);if(!mesh)throw Error('No model '+name);mesh.position.set(x,y,z);mesh.userData.steps=[0,1].map(k=>roamShape(name,k)??roamShape(name));groups[area].add(mesh);return mesh}
+   const put=(area,name,x=0,y=0,z=0)=>{const mesh=roamModel(name);if(!mesh)throw Error('No model '+name);mesh.position.set(x,y,z);mesh.userData.forms=[0,1].map(k=>roamShape(name,k)??roamShape(name));groups[area].add(mesh);return mesh}
    const b={chest:put('chest','SpiceChest',-107,-28,-171.5),leaf:put('chest','SpiceLeaf',LEAF.x,LEAF.y,LEAF.z),thimble:put('chest','Thimble'),
      scale:put('weigh','Scale',SCALE.x,SCALE.y,SCALE.z)}
    b.chest.quaternion.copy(half)
@@ -193,7 +193,7 @@ export function createJobs(o){
      for(let left=min(dt,.1);left>0;left-=.01){const h=min(left,.01);handV+=((end-hand)*60-handV*7)*h;hand+=handV*h}
      goal+=(red-goal)*min(1,dt*4)
      const e=o.cam.position
-     for(const [id,g] of Object.entries(groups)){const [x,y,z]=areas[id],far=hypot(e.x-x,e.y-y,e.z-z);g.visible=far<DRAWN;const s=+(far>CLOSE);if(g.userData.step!==s){g.userData.step=s;g.traverse(c=>{if(c.userData.steps)c.geometry=c.userData.steps[s]})}}
+     for(const [id,g] of Object.entries(groups)){const [x,y,z]=areas[id],far=hypot(e.x-x,e.y-y,e.z-z);g.visible=far<DRAWN;const s=+(far>CLOSE);if(g.userData.step!==s){g.userData.step=s;g.traverse(c=>{if(c.userData.forms)c.geometry=c.userData.forms[s]})}}
      pose(dt);football.update(dt);if(playing&&heard){guide(dt);speak(dt)}else task=null
    },
    clear(){football.clear();to={leaf:LEAF.up,drop:0,pull:[0,0],stage:0,recipe:0,on:0,taken:false,alone:true,gates:SHUT};at={leaf:LEAF.up,drop:0,pull:[0,0],high:[0,0,0],sunk:[0,0,0]};wasOpen.fill(false);box.p.set(sugar.x,sugar.y,sugar.z);box.q.identity();box.mesh.position.copy(box.p);box.mesh.quaternion.identity();heard=false;told={};task=null;wasUp=false;stageAt=-1e6;goods.forEach((g,i)=>{g.p.fromArray(fresh[i]);g.q.identity();g.mesh.position.copy(g.p);g.mesh.quaternion.identity()});root.removeFromParent()},
