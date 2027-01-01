@@ -127,7 +127,7 @@ body:not(.together):not(.duo) #joinLocal,.duo #joinLocal,.ontrial #joinLocal{dis
 #challenge .tap,.touch:not(.controller) #challenge .press{display:none}.touch:not(.controller) #challenge .tap{display:inline}
 .challenged:not(.duo) #joinLocal,body:not(.duo):has(#trialMedal:not([hidden]) #trialNext:not([hidden])) #joinLocal,.touch.challenged .tl{display:none}
 @keyframes challenge{from{opacity:0;transform:translate(-50%,-12px)}}
-body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}body.controller.ontrial:not(.quad):not(#_) #cableStatus{top:calc(var(--t) + 150px)}
+body.ontrial:not(#_) #cableStatus{top:calc(var(--t) + 118px)}body.controller.ontrial:where(:not(.quad)):not(#_) #cableStatus{top:calc(var(--t) + 150px)}
 /* ---- Challenge pins --------------------------------------------------- */
 /* Behind every button and gauge. The tip of each pin marks the start. */
 #driverPlates,#pins{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
