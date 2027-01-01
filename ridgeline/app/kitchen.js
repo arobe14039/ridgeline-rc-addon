@@ -8,7 +8,7 @@ import {dressOffroad} from './offroadscape.js'
 import {basin,south,north} from './offroad.js'
 import {dressTrials} from './stagescape.js'
 import {byCourse} from './stages.js'
-import {grain,planks,pools} from './surface.js'
+import {grain,planks,pools,nearBoards} from './surface.js'
 import {trafficCone} from './pantry.js'
 import {openLarder} from './larder.js'
 import {bakery} from './bakes.js'
@@ -24,6 +24,7 @@ import {toast} from './toaster.js'
 import {pendants} from './kitchenroom.js'
 import {kitchenPack} from './kitchenpack.js'
 import {createDusk} from './dusk.js'
+import {lampLight} from './lamplight.js'
 import {setTable,glazed,morsels,dinnerLamps} from './pizzascape.js'
 import {table} from './pizzeria.js'
 import {mote} from './weather.js'
@@ -136,7 +137,7 @@ export function buildKitchen(){
  const wood=image('oak.jpg')
  wood.wrapS=wood.wrapT=T.RepeatWrapping;wood.repeat.set(2,2.38);wood.anisotropy=8
  const counter={x0:-tableWidth/2,x1:tableWidth/2,z0:north,z1:99},lamplit=m=>pools(m,pendants(counter))
- const oak=lamplit(planks(grain(mat(0xffe0b4,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2})))
+ const oak=lamplit(nearBoards(planks(grain(mat(0xffe0b4,{map:wood,roughness:.42}),{scale:1.1,tone:.04,bump:.002,gloss:.2}))))
  // Join the old worktop to the rest of the counter without stretching its grain.
  for(const x of [-tableWidth/3,0,tableWidth/3])for(const z of [-29.33,22,73.33])box(oak,x,-.63,z,tableWidth/3,1.26,51.34,.055)
  // The offroad end, with a hole cut for the sink. Same grain, same size.
@@ -390,13 +391,13 @@ export function buildKitchen(){
      pos.needsUpdate=true
    }
  }
- const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms})
+ const dusk=room.rooms&&createDusk(scene,{sun,sky,bounce,rooms:room.rooms}),lamplight=room.rooms&&lampLight(scene,room.rooms)
  return {scene,dusk,height,solid,loose,props,spots:games.spots,touch:games.touch,play:games.play,train:life.train,movers:life.movers,bridge,deflect,stir(dt,rigs,scale){powder(dt,rigs,scale,solid);return {pops:burst(dt,rigs),crunch:oats(dt,rigs)}},update(dt,x=0,z=0,y=0){
    // Keep shadow resolution local even at the far corners, and up and down the mega ramp, which begins beside
    // the counter. On the counter and the table it stays at their height.
    const out=RAMP?max(counter.x0-x,x-table.x1,counter.z0-z,z-counter.z1,0):0
    follow(sun,x,z,-19,22,-20,y*min(1,out/10));dipper?.update(dt,x,z,y)
-   time+=dt;whirl(dt);dusk?.update(dt);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
+   time+=dt;whirl(dt);dusk?.update(dt);lamplight?.(dusk.value);trialScene.update();settle(solid);larder.settle(solid);life.update(dt,x,z);cook(airClock());turn(airClock());pop(airClock());dinner(airClock());room(time,x,y,z)
    flecks.position.set(.55*sin(time*.43),.28*sin(time*.65),.24*cos(time*.61))
  }}
 }

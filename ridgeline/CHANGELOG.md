@@ -11,6 +11,26 @@
 - With a friend it runs between the two ends that are closest.
 - Hide and Seek on the floor: whoever seeks finds others by looking at them again. Before, only a bump counted there.
 
+## 1.293.1
+
+**Noodle Canyon**
+
+- Dust Baron and Tall Order no longer get stuck on the steep pasta when they drive slowly.
+
+## 1.293.0
+
+**Table and road up close, as in Unreal**
+
+- On High and Ultra the road on the dinner table is made of small stones with worn paint and fine cracks, and the boards of table and worktop have rounded edges, wooden plugs, rings of glasses and knife cuts.
+
+## 1.292.0
+
+**The Kitchen's surfaces and evening lamps, as in Unreal**
+
+- The floor is laid with clay tiles and small painted flower tiles. The walls under The Big Dipper are striped boards with flowers, a red rail and scallops. Wood, cloth, cupboards, wall tiles and the ceiling have the Unreal version's paint and wear.
+- In the evening the small lamps are lit: over the dinner table, along the worktops and The High Line, round the Helter-Skelter, at Noodle Canyon and at the Crumb Bowl.
+- The turning table shows its star properly, and labels at Top Crumb stay readable from further away.
+
 ## 1.291.0
 
 **Party and small games look like the Unreal version**

@@ -4,7 +4,7 @@
 import {lighter as T} from './lighter.js'
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices,toCreasedNormals} from './node_modules/three/examples/jsm/utils/BufferGeometryUtils.js'
-import {grain,planks} from './surface.js'
+import {grain,planks,nearBoards,nearRoad} from './surface.js'
 import {wedge} from './cheesewedge.js'
 import {isLean} from './pictures.js'
 import {dress} from './cheesecolor.js'
@@ -56,7 +56,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    for(let i=0;i<34;i++){c.globalAlpha=.16+rand()*.3;c.fillStyle='#d79a5c';const x=rand()*w,y=rand()*h,l=20+rand()*120;c.beginPath();c.ellipse(x,y,1+rand()*3,l,0,0,7);c.fill()}
    c.globalAlpha=1
  })
- const blue=lamplit(planks(grain(mat(0x3f7f8c,{map:strokes,roughness:.5}),{scale:1.1,tone:.05,bump:.003,gloss:.2}),{width:7.15,long:200,tone:.13}))
+ const blue=lamplit(nearBoards(planks(grain(mat(0x3f7f8c,{map:strokes,roughness:.5}),{scale:1.1,tone:.05,bump:.003,gloss:.2}),{width:7.15,long:200,tone:.13}),7.15,200))
  // The mega ramp rolls out of this table top, in the same boards.
  scene.userData.tabletop=blue
  const W=table.x1-table.x0,D=table.z1-table.z0,mx=(table.x0+table.x1)/2,mz=(table.z0+table.z1)/2
@@ -126,7 +126,7 @@ export function setTable({scene,mat,paint,rand,add,shade,lamplit,clay}){
    chalk('#f0a58a',4,()=>{const x=U(3.7),y=h*.32;for(let k=0;k<=5;k++){const a=k*4*PI/5-PI/2;c[k?'lineTo':'moveTo'](x+22*cos(a),y+22*sin(a))}})
    c.restore()
  },4])
- const board=lamplit(grain(mat(0xffffff,{map:slate,roughness:.74}),{scale:2.6,tone:.09,bump:.008,gloss:.18,vary:true}))
+ const board=lamplit(nearRoad(grain(mat(0xffffff,{map:slate,roughness:.74}),{scale:2.6,tone:.09,bump:.008,gloss:.18,vary:true})))
  {
    const across=[-7.8,-7.45,-7,-6.5,-6,-5.3,-4.4,-3.5,-2.6,-1.6,-.6,.6,1.6,2.6,3.5,4.4,5.3,6,6.5,7,7.45,7.8].flatMap((v,i,l)=>i?[(v+l[i-1])/2,v]:[v]),C=across.length,pos=[],uv=[],index=[],N=tourPath.length
    const rows=tourPath.map(p=>p.i);rows.push(N)
