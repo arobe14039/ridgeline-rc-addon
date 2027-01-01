@@ -2,6 +2,7 @@
 // the size of a tire block, which printed canvas textures can't resolve.
 import * as T from './node_modules/three/build/three.module.js'
 import {noise,rich} from './weather.js'
+import {boards,road} from './roomsurface.js'
 // scale: features per unit, tone: color variation, bump: relief, gloss: roughness variation.
 // vary: no two places alike, for wide open surfaces. Without it the noise
 // repeats every few units, which shows as rows of the same blotch.
@@ -75,6 +76,25 @@ export function planks(material,{width=5,long=46,tone=.2}={}){
  material.customProgramCacheKey=()=>'planks'+[width,long,tone]+key
  return material
 }
+// What the Unreal version adds for a car's height, in its own words (roomsurface.js): `boards` on planks, `road` on the
+// printed road. Only where fine relief is on. Unreal counts in centimetres with z up; grained materials only.
+const closer=(material,name,top,ask,color)=>{
+ const before=material.onBeforeCompile,key=material.customProgramCacheKey()
+ material.onBeforeCompile=(s,gl)=>{
+   before.call(material,s,gl)
+   s.fragmentShader=s.fragmentShader.replace('void main() {',()=>top+'void main() {').replace('#include <color_fragment>',()=>`#include <color_fragment>
+    vec4 close=vec4(0.);{vec3 P=grainPos.xzy*100.,Px=dFdx(P),Py=dFdy(P);if(rich>.5&&vViewPosition.z<60.){close=${ask};${color}}}`)
+    .replace('#include <roughnessmap_fragment>',()=>`#include <roughnessmap_fragment>
+    roughnessFactor=clamp(roughnessFactor+${name==='road'?'.10-close.z*.30':'close.w'},.05,1.);`)
+    .replace('#include <normal_fragment_maps>',()=>`#include <normal_fragment_maps>
+    {vec3 slope=(viewMatrix*vec4(close.x,0.,close.y,0.)).xyz;slope-=dot(slope,normal)*normal;normal=normalize(normal-slope*min(1.,1.5/max(length(slope),.001)));}`)
+ }
+ material.customProgramCacheKey=()=>name+key
+ return material
+}
+export const nearBoards=(material,width=5,long=46,wear=1)=>closer(material,'boards'+[width,long,wear],boards,`boards(P,Px,Py,grainNormal.xzy,${width.toFixed(2)},${long.toFixed(2)},${wear.toFixed(2)})`,
+ 'diffuseColor.rgb*=1.+close.z*(close.z<0.?vec3(.85,1.,1.2):vec3(.9,1.,1.05));')
+export const nearRoad=material=>closer(material,'road',road,'road(P,Px,Py,grainNormal.xzy,vMapUv)','diffuseColor.rgb=roadColor(diffuseColor.rgb,close);')
 // Warm circles of lamp light on a grained surface, for lamps that hang too high
 // to be worth a light source. spots: [x, z, radius].
 export function pools(material,spots,{color=[1.,.56,.2],strength=.9}={}){

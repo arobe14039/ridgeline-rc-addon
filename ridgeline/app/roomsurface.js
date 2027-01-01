@@ -266,3 +266,55 @@ vec3 c=Tint;if(distance(Tint,vec3(.095,.262,.070))<.03&&abs(N.z)<.3){vec2 n=N.xy
 \n\
 return c;}\n\
 "
+// Boards seen from a car's height: round edges, plugs, rings of glasses, cuts.
+export const boards="#define SATU(v) clamp(v,0.,1.)\n\
+vec4 boards(vec3 P,vec3 Px,vec3 Py,vec3 N,float Width,float Long,float Wear){\n\
+float up=smoothstep(.6,.9,normalize(N).z);vec4 o=vec4(0,0,0,0);if(up<=0.)return o;\n\
+vec2 p=P.xy*.01,w=vec2(Width,Long),dx=Px.xy*.01,dy=Py.xy*.01;vec2 wide=max(abs(dx),abs(dy))+.0001;\n\
+vec2 at=p/w;float row=floor(at.x);at.y+=fract(sin(row*12.9898)*43758.5453);\n\
+vec2 id=vec2(row,floor(at.y)),q=(fract(at)-.5)*w,e=w*.5-abs(q);vec2 s=vec2(1.,1.);if(q.x<0.)s.x=-1.;if(q.y<0.)s.y=-1.;\n\
+float dice=fract(sin(dot(id,vec2(39.346,11.135)))*43758.5453);\n\
+vec2 b=SATU(1.-(e-.03)/.17);b*=b*min(vec2(1.,1.),.1/wide);\n\
+o.xy=-s*b*.9;o.x-=q.x/w.x*.05*dice;o.z=.16*max(b.x,b.y);o.w=(dice-.5)*.09+.1*max(b.x,b.y);\n\
+vec2 k=vec2(abs(abs(q.x)-w.x*.27),e.y-.75);float l=length(k)+.0001,px=dot(wide,abs(k)/l),rim=(1.-smoothstep(.015,.03+px,abs(l-.26)))*min(1.,.045/px),plug=1.-smoothstep(.26-px,.26+px,l);\n\
+float turn=1.;if((abs(q.x)-w.x*.27)*q.x<0.)turn=-1.;\n\
+o.z-=.42*rim+(.24+.05*sin(k.x*46.))*plug*(1.-rim);o.w+=.08*plug;o.xy-=vec2(k.x*turn,-k.y*s.y)*plug*.55*smoothstep(.1,.26,l);\n\
+if(Wear>0.){\n\
+ float n=textureGrad(grainNoise,p*.043,dx*.043,dy*.043).r;\n\
+ vec2 c=p/21.,i=floor(c);vec3 d=fract(sin(vec3(dot(i,vec2(12.9898,78.233)),dot(i,vec2(39.346,11.135)),dot(i,vec2(73.156,52.235))))*43758.5453);\n\
+ vec2 v=(c-i-.25-.5*d.xy)*21.;float big=2.+1.1*fract(d.z*9.7),m=length(v)+.0001,pr=dot(wide,abs(v)/m),a=atan(v.y,v.x);\n\
+ float open=smoothstep(-.35,.5,sin(a+d.x*6.283)+.45*sin(a*3.+d.y*6.283)),on=step(.5,d.z)*Wear;\n\
+ float ring=(1.-smoothstep(.05,.13+pr,abs(m-big-.05*sin(a*2.+d.x*9.))))*open*min(1.,.2/pr),wet=(1.-smoothstep(big-.4,big,m));\n\
+ o.z-=on*(.24*ring+.035*wet);o.w+=on*(.16*ring+.05*wet);\n\
+ for(int j=0;j<2;j++){\n\
+  vec2 g=(p+vec2(float(j))*vec2(5.3,2.1))/vec2(2.6,2.6),t=floor(g);vec3 h=fract(sin(vec3(dot(t,vec2(12.9898,78.233)),dot(t,vec2(39.346,11.135)),dot(t,vec2(73.156,52.235))))*43758.5453);\n\
+  vec2 z=(g-t-.5)*2.6;z-=(h.xy-.5)*.7;vec2 f=floor(p/17.);float ang=fract(sin(dot(f,vec2(12.9898,78.233)))*43758.5453)*3.1416+(h.z-.5)*.7,ca=cos(ang),sa=sin(ang);\n\
+  vec2 y=vec2(ca*z.x+sa*z.y,ca*z.y-sa*z.x);float halfway=.3+.55*h.x,pc=dot(wide,vec2(abs(sa),abs(ca)));\n\
+  float cut=(1.-smoothstep(.009,.018+pc,abs(y.y)))*(1.-smoothstep(halfway*.6,halfway,abs(y.x)))*min(1.,.022/pc)*smoothstep(.52,.62,n)*step(.3,h.y)*Wear;\n\
+  o.z+=.2*cut;o.w+=.12*cut;o.xy+=vec2(-sa,ca)*((y.y<0.)?-1.:1.)*cut*.25;}\n\
+}\n\
+return o*up;\n\
+}\n\
+"
+// The road of the dinner table: small stones, worn paint, hairline cracks.
+export const road="#define SATU(v) clamp(v,0.,1.)\n\
+vec4 road(vec3 P,vec3 Px,vec3 Py,vec3 N,vec2 UV){\n\
+vec2 p=P.xy*.01,dx=Px.xy*.01,dy=Py.xy*.01,wide=max(abs(dx),abs(dy));float px=max(wide.x,wide.y)+.0001,side=abs(UV.x-.5);vec4 o=vec4(0,0,0,0);\n\
+float on=(1.-smoothstep(.382,.386,side))*smoothstep(.5,.8,normalize(N).z);if(on<=0.)return o;\n\
+float n=textureGrad(grainNoise,p*.083,dx*.083,dy*.083).r,m=textureGrad(grainNoise,p*.61+.3,dx*.61,dy*.61).r;\n\
+float fine=1.-smoothstep(.012,.04,px),high=.45;\n\
+if(fine>0.){\n\
+ vec2 g=p/.072,i=floor(g),f=g-i,to=vec2(0,0);float near=9.,dice=0.;\n\
+ for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 c=i+vec2(float(a),float(b)),h=fract(sin(vec2(dot(c,vec2(12.9898,78.233)),dot(c,vec2(39.346,11.135))))*43758.5453);\n\
+  vec2 v=vec2(float(a),float(b))+.05+.9*h-f;float s=fract(h.x*7.3+h.y*3.1),d=dot(v,v)/(.10+.34*s*s);if(d<near){near=d;to=v;dice=s;}}\n\
+ float rise=(1.-smoothstep(.45,1.,near))*(.35+.65*dice),tone=fract(dice*17.3),hill=smoothstep(.30,.65,near)*(1.-smoothstep(.75,1.05,near));high=mix(.45,rise,fine);\n\
+ o.xy=to*1.15*hill*(.35+.65*dice)*fine;o.z=(rise*(.10+.42*(tone-.35))-.13+.45*step(.96,tone)*rise)*fine;\n\
+}\n\
+float crack=(1.-smoothstep(.004,.010+px*.09,abs(n-.52+(m-.5)*.05)))*smoothstep(.55,.64,textureGrad(grainNoise,p*.017+.6,dx*.017,dy*.017).r)*min(1.,.05/px);\n\
+o.z-=.6*crack;o.z+=(m-.5)*.16;o.w=SATU(smoothstep(.56,.74,n*.62+m*.38+(high-.40)*.22)*.8+crack);\n\
+o*=on;if(side>.343){o.xy*=.35;o.z*=.35;}return o;\n\
+}\n\
+vec3 roadColor(vec3 Base,vec4 Road){\n\
+float light=smoothstep(.12,.30,max(Base.r,max(Base.g,Base.b)));vec3 c=Base*(1.+Road.z*mix(1.,.3,light));return mix(c,vec3(.050,.068,.085)*(1.+Road.z),Road.w*light);\n\
+}\n\
+"

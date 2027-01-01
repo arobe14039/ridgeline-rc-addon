@@ -1,10 +1,16 @@
 # Changelog
 
-## 9.9.9
+## 1.293.1
 
 **Noodle Canyon**
 
 - Dust Baron and Tall Order no longer get stuck on the steep pasta when they drive slowly.
+
+## 1.293.0
+
+**Table and road up close, as in Unreal**
+
+- On High and Ultra the road on the dinner table is made of small stones with worn paint and fine cracks, and the boards of table and worktop have rounded edges, wooden plugs, rings of glasses and knife cuts.
 
 ## 1.292.0
 
