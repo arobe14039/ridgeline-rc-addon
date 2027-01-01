@@ -55,17 +55,19 @@ export function roomBlocks(x,z,low,high){
 }
 // Holds a vehicle out of what it drives into. `box`: its outline (props.js). Points round the outline that are inside
 // something push it back the way that is free. Returns the hardest hit. What is lower than STEP is for the wheels.
+// The food across the shelves of The Big Chill is there to be climbed by large wheels, up to a salami on its side.
+export const stepOf=({p},box)=>box.climbs&&p.x>198&&p.z<-170&&p.y<22?1.5:STEP
 const STEP=.55,ROUND=Array.from({length:12},(_,i)=>[cos(i*Math.PI/6),sin(i*Math.PI/6)])
 export function holdInRoom(rig,box){
  const {p,v,q}=rig;if(!inside(p.x,p.z))return 0
  const up=1-2*(q.x*q.x+q.z*q.z);if(up<.3)return 0
- let hard=0
+ let hard=0;const step=stepOf(rig,box)
  // The axes of the chassis in the world.
  const rx=1-2*(q.y*q.y+q.z*q.z),ry=2*(q.x*q.y+q.w*q.z),rz=2*(q.x*q.z-q.w*q.y),fx=2*(q.x*q.z+q.w*q.y),fy=2*(q.y*q.z-q.w*q.x),fz=1-2*(q.x*q.x+q.y*q.y)
  for(let round=0;round<2;round++){
    let px=0,pz=0,worst=0
    for(const [a,b] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){
-     const u=a*box.w,w=b<0?b*box.front:b*box.rear,x=p.x+rx*u+fx*w,y=p.y+ry*u+fy*w,z=p.z+rz*u+fz*w,low=y+box.low+STEP,high=max(low+.1,y+box.high*.8)
+     const u=a*box.w,w=b<0?b*(box.ahead??box.front):b*(box.behind??box.rear),x=p.x+rx*u+fx*w,y=p.y+ry*u+fy*w,z=p.z+rz*u+fz*w,low=y+box.low+step,high=max(low+.1,y+box.high*.8)
      if(!roomBlocks(x,z,low,high))continue
      // Which way is out: away from the solid points around, and how far.
      let nx=0,nz=0;for(const [c,s] of ROUND)if(roomBlocks(x+c*.5,z+s*.5,low,high)){nx-=c;nz-=s}

@@ -2,6 +2,7 @@
 // gives way, the lazy Susan, the paddles in the mixing bowl, the Cutlery Tray and the Lemon Seesaw. moverdata.js has their
 // numbers; the shape that a car meets comes with each model in kitchen-room-movers.bin, as the highest and lowest point of
 // every cell seen from above. Picture and solid follow one clock, the one all players share. No renderer: tests read it in Node.
+import {stepOf} from './roomsolid.js'
 import {pieces,rings} from './moverdata.js'
 import {addPart} from './roomparts.js'
 import {overlap,strike,outline as outlineOf} from './props.js'
@@ -60,15 +61,15 @@ function topOf(o,x,z,high){
 const lowOf=(o,x,z)=>{const k=find(o,x,z);return k<0?Infinity:world(o,o.map.low[k]/100)}
 const mapInWay=(o,x,z,low,high)=>{const k=find(o,x,z);return k>=0&&world(o,o.map.top[k]/100)>low&&world(o,o.map.low[k]/100)<high}
 // ---- Pushing a vehicle out, as holdInRoom does, but by something that may be on its way --------
-const STEP=.55,ROUND=Array.from({length:12},(_,i)=>[cos(i*PI/6),sin(i*PI/6)]),EDGE=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]
+const ROUND=Array.from({length:12},(_,i)=>[cos(i*PI/6),sin(i*PI/6)]),EDGE=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]
 export function holdOut(rig,box,o,inWay=mapInWay){
  const {p,v,q}=rig,up=1-2*(q.x*q.x+q.z*q.z);if(up<.3)return 0
  const rx=1-2*(q.y*q.y+q.z*q.z),ry=2*(q.x*q.y+q.w*q.z),rz=2*(q.x*q.z-q.w*q.y),fx=2*(q.x*q.z+q.w*q.y),fy=2*(q.y*q.z-q.w*q.x),fz=1-2*(q.x*q.x+q.y*q.y)
- let hard=0
+ let hard=0;const step=stepOf(rig,box)
  for(let round=0;round<2;round++){
   let px=0,pz=0,at=0,az=0,worst=0
   for(const [a,b] of EDGE){
-   const u=a*box.w,w=b<0?b*box.front:b*box.rear,x=p.x+rx*u+fx*w,y=p.y+ry*u+fy*w,z=p.z+rz*u+fz*w,low=y+box.low+STEP,high=max(low+.1,y+box.high*.8)
+   const u=a*box.w,w=b<0?b*(box.ahead??box.front):b*(box.behind??box.rear),x=p.x+rx*u+fx*w,y=p.y+ry*u+fy*w,z=p.z+rz*u+fz*w,low=y+box.low+step,high=max(low+.1,y+box.high*.8)
    if(!inWay(o,x,z,low,high))continue
    let nx=0,nz=0;for(const [c,s] of ROUND)if(inWay(o,x+c*.5,z+s*.5,low,high)){nx-=c;nz-=s}
    let l=hypot(nx,nz);if(l<.5){nx=p.x-x;nz=p.z-z;l=hypot(nx,nz)||1}nx/=l;nz/=l
@@ -145,7 +146,13 @@ export function openParts(pack){
     for(const {ball:b,r} of balls){const h=overlap(rig,b.x,b.z,r,b.y-r*.85,b.y+r*.85);if(!h)continue;rig.p.x+=h.nx*h.depth;rig.p.z+=h.nz*h.depth;hard=max(hard,strike(rig,h,Infinity,.18,b.vx,b.vz))}
     return hard}}
   if(shapes.length){
-   part.top=(x,z,y,head=1.2)=>{let t=-Infinity;for(const o of shapes)if(near(o,x,z))t=max(t,topOf(o,x,z,y+head));return t}
+   // What stands out higher than the vehicle on something that turns, like the jars on the lazy Susan, is a wall for `hold`. Tires
+   // that reach past the bumper would climb its edge and turn the vehicle over, so they stand on what is beside it.
+   const beside=(o,x,z,high,h)=>{
+    for(let r=.5;r<1.8;r+=.4){let low=Infinity,wall=h>high;for(const [c,s] of ROUND){const g=topOf(o,x+c*r,z+s*r,high);if(g>high)wall=true;else if(g>-Infinity)low=min(low,g)}
+     if(!wall)return h;if(low<Infinity)return min(h,low)}
+    return h}
+   part.top=(x,z,y,head=1.2)=>{let t=-Infinity;for(const o of shapes)if(near(o,x,z)){let h=topOf(o,x,z,y+head);if(o.move==='spin'&&o.axis[1]&&y<1e6&&h>-Infinity)h=beside(o,x,z,y+head,h);t=max(t,h)}return t}
    // Not asked for what comes down ahead (y is -Infinity then, see keepUnder in covers.js): it would shove off whoever drives up a board.
    part.roof=(x,z,y,head=1.2)=>{let t=Infinity;if(y===-Infinity)return t;for(const o of shapes)if(near(o,x,z)){const l=lowOf(o,x,z);if(l>y+head)t=min(t,l)}return t}
   }
