@@ -197,8 +197,11 @@ function hold(rig){
    const [a,b,top]=long[i],n=5;moving.y1=RAIL+top;for(let k=0;k<n;k++){const u=a+1.46+(b-a-2.92)*k/(n-1);moving.x=m[12]+m[0]*u;moving.z=m[14]+m[2]*u;hit(moving)}}}
  // The animals on the carousel: two posts each, along their way.
  const fair=rides[0];if(fair&&abs(rig.p.y-fair.y)<7&&hypot(rig.p.x-fair.x,rig.p.z-fair.z)<11){const t=airClock();for(const o of rides){MOVES.gallop(Q,o,t);for(const k of [-1,1]){const m=animal;m.x=Q[12]+Q[8]*k*1.5*o.size;m.z=Q[14]+Q[10]*k*1.5*o.size;m.y0=Q[13]-1;m.y1=Q[13]+2.6;hit(m)}}}
+ // The couples that dance round the cake, its band and the bride on top.
+ if(hypot(rig.p.x-299,rig.p.z+125)<12)for(const o of dancers){MOVES[o.move](Q,o,airClock());const m=animal;m.x=Q[12];m.z=Q[14];m.y0=Q[13];m.y1=Q[13]+3.3*o.size;m.r=1.15*o.size;hit(m);m.r=1.15}
  return hard
 }
+const dancers=single.filter(o=>/^(waltz|band|bride)/.test(o.s.n))
 const rides=single.filter(o=>o.move==='gallop'),animal={x:0,z:0,r:1.15,y0:0,y1:0}
 let added=false
 // Puts everything solid into the room. Once is enough: it stays with the course.
