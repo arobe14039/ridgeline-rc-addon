@@ -43,7 +43,7 @@ export function bubbleWrap({scene,mat,shade}){
    m.customProgramCacheKey=()=>'film'+clear+edge
    return m
  }
- const sheet=film(0xbfe0ee,.3,.5),bubble=film(0xe4f6ff,.2,.85)
+ const sheet=film(0x5f9fb4,.8,.92),bubble=film(0x9fd0dc,.72,.96)
  for(const {x,z,w,d,a} of bubbleSheets){
    const g=new T.PlaneGeometry(w,d,24,16).rotateX(-Math.PI/2),p=g.attributes.position
    // It was rolled up: the short ends still lift a little.
@@ -55,7 +55,7 @@ export function bubbleWrap({scene,mat,shade}){
  const drawn=new T.InstancedMesh(dome,bubble,life.spots.length),e=drawn.instanceMatrix.array
  // How full a bubble is: a burst one lies flat and crooked.
  const fill=(i,k)=>{const [x,z]=life.spots[i],c=.86+.14*k;e.set([c,.10*(1-k)*sin(i*7),0,0, 0,.14+.86*k,0,0, 0,.10*(1-k)*cos(i*5),c,0, x,.04,z,1],i*16)}
- life.spots.forEach((_,i)=>fill(i,1));drawn.computeBoundingSphere();drawn.renderOrder=2;scene.add(drawn)
+ life.spots.forEach((_,i)=>fill(i,1));drawn.computeBoundingSphere();drawn.renderOrder=2;drawn.userData.loose=true;scene.add(drawn)
  const hub=new T.Vector3()
  // Returns how many the driver's own vehicle burst.
  return (dt,rigs)=>{

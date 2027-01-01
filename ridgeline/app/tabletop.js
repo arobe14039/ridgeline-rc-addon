@@ -281,7 +281,7 @@ export function terrainPatches(){
  terrainGrid(cupBounds.x,cupBounds.z,cupBounds.w,cupBounds.d,.25,(u,v)=>cupHeight(u+cupBounds.x,v+cupBounds.z)),
  terrainGrid(49,-23,12,36,.15,(u,v)=>{
    const edge=smooth(min(6-abs(u),18-abs(v))*.6)
-   return edge*(.29+.22*sin(v*1.16+.4*cos(u))+.043*cos(v*2.32+.44*cos(u))+.018*cos(6*u)*sin(6*v))
+   const k=smooth((v+10)/3);return edge*(k*(.29+.22*sin(v*1.16+.4*cos(u))+.043*cos(v*2.32+.44*cos(u))+.018*cos(6*u)*sin(6*v))+(1-k)*(.035+.012*sin(v*1.1+.3*u)))
  })]
 }
 export const highRoad=x=>max(0,min(6.6,(26-abs(x))*.5))

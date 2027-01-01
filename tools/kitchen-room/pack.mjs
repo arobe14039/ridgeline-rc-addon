@@ -27,8 +27,8 @@ const THIN=[[/^moss/,.03,.7],[/^grass/,.02,.8],[/^crumb/,.03,.6],[/^grains_3/,.0
 const KINDS={Uint32Array,Uint16Array,Float32Array,Uint8Array}
 // Walls, beams and floors, triangles over 60 metres, are a square of their own (0), so that the steps of the others stay small.
 // Families: what is drawn with one material. 11 numbers a corner: place 3, normal 3, color 3 (or picture place 2), two more.
-export const family=o=>o.name==='train'||o.kind.startsWith('mover')?null:o.kind==='room'?'room':o.kind==='Food'||o.kind==='Craft'?'food':o.kind==='FoodGlass'?'glass':/^(food labels|prints [ABC])$/.test(o.name)?'print':null
-const SHEET={'food labels':[0,0,.5,.5],'prints A':[.5,0,.5,.5],'prints B':[0,.5,.5,.5],'prints C':[.5,.5,.5,.25]}
+export const family=o=>o.name==='train'||o.kind.startsWith('mover')?null:o.kind==='room'?'room':o.kind==='Food'||o.kind==='Craft'?'food':o.kind==='FoodGlass'?'glass':/^(food labels|prints [ABCE])$/.test(o.name)?'print':null
+const SHEET={'food labels':[0,0,.5,.5],'prints A':[.5,0,.5,.5],'prints B':[0,.5,.5,.5],'prints C':[.5,.5,.5,.25],'prints E':[.5,.75,.5,.25]}
 // The ways of ways.cjs: their pictures, and which of them repeat.
 const PICTURES={signs:0,paper:0,cloth:1,'pic-mouseseventies':1,'pic-mousearcade':1,'pic-mousepaper':1,'pic-mouseart':0,'pic-pantryart':0}
 const pictured=f=>f==='print'||f in PICTURES
@@ -79,7 +79,7 @@ if(isMainThread&&process.argv[1]===fileURLToPath(import.meta.url)){
  const T=f=>fs.readFileSync((process.env.PICS??RAW)+'/'+f,'utf8'),frag=T('room.frag').replace('#define Dusk 0.\n','uniform float Dusk;')
  fs.writeFileSync(path.join(APP,'roomshade.js'),`// The light in the Kitchen's room, worked out in the shader. Made by tools/kitchen-room/pack.mjs, do not edit.\nexport default ${JSON.stringify(frag).replaceAll('\\n','\\n\\\n')}\n`)
  if(!process.env.NOPICS){const sharp=find('sharp'),pic=n=>path.join(process.env.PICS??RAW,n+'.png')
-  await sharp({create:{width:4096,height:4096,channels:3,background:'#efe3c8'}}).composite([{input:await sharp(pic('FoodLabels-map')).resize(2048,2048).toBuffer(),left:0,top:0},{input:pic('printsA-map'),left:2048,top:0},{input:pic('printsB-map'),left:0,top:2048},{input:await sharp(pic('printsC-map')).resize(2048,1024).toBuffer(),left:2048,top:2048}]).webp({quality:84}).toFile(path.join(APP,'scan-room-color.webp'))
+  await sharp({create:{width:4096,height:4096,channels:3,background:'#efe3c8'}}).composite([{input:await sharp(pic('FoodLabels-map')).resize(2048,2048).toBuffer(),left:0,top:0},{input:pic('printsA-map'),left:2048,top:0},{input:pic('printsB-map'),left:0,top:2048},{input:await sharp(pic('printsC-map')).resize(2048,1024).toBuffer(),left:2048,top:2048},{input:await sharp(pic('printsE-map')).resize(2048,1024).toBuffer(),left:2048,top:3072}]).webp({quality:84}).toFile(path.join(APP,'scan-room-color.webp'))
   const tiles=[];for(const [k,kind] of ['map','bump'].entries())for(const [w,set] of ['Food','Craft'].entries())for(let t=0;t<16;t++)tiles.push({input:await sharp(pic(set+'-'+kind)).extract({left:t%4*512+16,top:(t>>2)*512+16,width:480,height:480}).resize(256,256,{kernel:'mitchell'}).removeAlpha().toBuffer(),left:(w*16+t)%8*256,top:k*1024+((w*16+t)>>3)*256})
   await sharp({create:{width:2048,height:2048,channels:3,background:'#808080'}}).composite(tiles).webp({quality:90,smartSubsample:true}).toFile(path.join(APP,'room-tiles.webp'))}
 }else if(!isMainThread){

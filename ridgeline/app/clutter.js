@@ -40,8 +40,8 @@ export const blockScale=D/.88
 // [id, x, z, turn, height above the counter, how far it is tipped over]
 const letters=(x,z,turn,rows)=>rows.flatMap((row,y)=>row.map(([u,k],i)=>['block'+k,x+cos(turn)*u*D,z-sin(turn)*u*D,turn+.09*sin(i*5+y*3+x),y*D]))
 const picnic=[
- ['plate',49.4,-27,.3,.04],['carrotcake',49.4,-27,1,.4],['cup',46,-20.4,2.2,.05],['cup',53,-33.4,-.4,.11],['ramekin',53.2,-19.4,0,.33],['greencloth',46.6,-35.2,.35,.42],
- ['blueplate',49.2,-14,0,0.42],['kiwi',47.7,-14.3,0.6,0.82],['kiwi',49.4,-12.2,2.2,0.57],['pomegranate',50.2,-14.9,0,0.66],['sauce',52.8,-9.4,.6,.1],['donutsticks',51.6,-39.8,.2,.3]
+ ['plate',49.4,-27,.3,.04],['carrotcake',49.4,-27,1,.4],['cup',46,-20.4,2.2,.05],['cup',58.6,-16.4,-.4],['ramekin',53.2,-19.4,0,.33],['greencloth',45.65,-7.3,0,.42],
+ ['blueplate',49.2,-14,0,0.42],['kiwi',47.7,-14.3,0.6,0.82],['kiwi',49.4,-12.2,2.2,0.57],['pomegranate',50.2,-14.9,0,0.66],['sauce',52.8,-9.4,.6,.1],['donutsticks',57.4,-24.6,1.45]
 ]
 export const clutter=[
  // Behind Pantry Pass, along the back of the old counter.

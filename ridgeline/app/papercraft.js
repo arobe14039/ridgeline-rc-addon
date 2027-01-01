@@ -1,7 +1,8 @@
 // What somebody made for the Kitchen with a knife, a roll of painter's tape and
 // an afternoon: cardboard jumps, paper windmills and lanes of tape. Where they
 // stand is in tabletop.js; this file only draws.
-import * as T from './node_modules/three/build/three.module.js'
+import {isLean} from './pictures.js'
+import {lighter as T} from './lighter.js'
 import {jumps,windmills,scoop,fruit} from './tabletop.js'
 const {sin,cos,PI,atan2,hypot}=Math
 const TOPS=.5   // the lower half of the picture is the top of a sheet
@@ -104,8 +105,8 @@ export function papercraft(kit){
  windmills.forEach(([x,z],i)=>{
    const y=ground(x,z),a=atan2(-x,20-z)+.5*sin(i*2.3)
    shade(x,z,2,2,y+.013)
-   add(new T.LatheGeometry([[0,0],[.52,0],[.55,.04],[.5,.9],[.46,.95],[0,.95]].map(p=>new T.Vector2(...p)),18),cork,x,y,z)
-   add(new T.CylinderGeometry(.06,.06,2.6,8),stick,x,y+2.1,z)
+   add(new T.LatheGeometry([[0,0],[.52,0],[.55,.04],[.5,.9],[.46,.95],[0,.95]].map(p=>new T.Vector2(...p)),40),cork,x,y,z)
+   add(new T.CapsuleGeometry(.06,2.5,6,16),stick,x,y+2.1,z)
    add(new T.SphereGeometry(.12,10,8),pin,x+sin(a)*.42,y+3.2,z+cos(a)*.42)
    face.push([x+sin(a)*.12,y+3.2,z+cos(a)*.12,a])
  })
@@ -116,21 +117,21 @@ export function papercraft(kit){
  // ---- The flour scoop --------------------------------------------------------------------------------------
  {
    const [x,z]=scoop.nose,[X,Z]=scoop.end,l=hypot(X-x,Z-z),turn=atan2(X-x,Z-z),y=ground(x+(X-x)*.25,z+(Z-z)*.25),end=ground(X,Z)+.62
-   const enamel=mat(0x2f8583,{roughness:.32,side:T.DoubleSide}),beech=mat(0xd99a5a,{roughness:.6}),rim=mat(0xf6ead0,{roughness:.35})
+   const enamel=mat(0x2f8583,{roughness:.32}),beech=mat(0xd99a5a,{roughness:.6}),rim=mat(0xf6ead0,{roughness:.35})
    const pitch=atan2(y+1-end,l),place=(g,m)=>add(g,m,x,y+1,z,pitch,turn)
    // Open at the top, rounded at the back, its lip cut at a slant.
-   const N=22,M=12,pos=[],index=[],lip=[]
-   for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+   const N=isLean()?28:56,M=isLean()?15:30,pos=[],index=[],lip=[]
+   for(const wall of [1,.945])for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
      const t=j/M,b=(i/N-.5)*PI*1.24,r=1.35*(t<.8?1:Math.sqrt(1-((t-.8)/.2)**2*.97)),v=(1-cos(b))*.62*(1-t)
-     pos.push(sin(b)*r,-cos(b)*r,v+t*4.8)
+     pos.push(sin(b)*r*wall,-cos(b)*r*wall,v+t*4.8-(wall<1&&t>.8?.07*(t-.8)*5:0))
    }
-   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;index.push(k,k+1,k+N+2,k,k+N+2,k+N+1)}
-   for(let i=0;i<=N;i++)lip.push(new T.Vector3(...pos.slice(i*3,i*3+3)))
+   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i;const q=k+(N+1)*(M+1);index.push(k,k+1,k+N+2,k,k+N+2,k+N+1,q,q+N+2,q+1,q,q+N+1,q+N+2)}
+   const at=(j,i)=>{const k=(j*(N+1)+i)*3;return new T.Vector3(...[0,1,2].map(n=>(pos[k+n]+pos[k+n+(N+1)*(M+1)*3])/2))};for(let j=M-1;j>0;j-=3)lip.push(at(j,0));for(let i=0;i<=N;i+=4)lip.push(at(0,i));for(let j=2;j<M;j+=3)lip.push(at(j,N))
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setIndex(index);g.computeVertexNormals()
-   place(g,enamel);place(new T.TubeGeometry(new T.CatmullRomCurve3(lip),32,.07,6),rim)
-   place(new T.LatheGeometry([[0,0],[.3,0],[.34,.15],[.24,.4],[.3,1.4],[.42,3],[.44,4.4],[.3,5],[0,5.1]].map(p=>new T.Vector2(...p)),20).rotateX(PI/2).translate(0,0,4.7),beech)
+   place(g,enamel);place(new T.TubeGeometry(new T.CatmullRomCurve3(lip),110,.075,10),rim)
+   place(new T.LatheGeometry(new T.SplineCurve([[.02,0],[.3,.02],[.34,.15],[.24,.4],[.3,1.4],[.42,3],[.44,4.4],[.36,4.85],[.2,5.06],[.01,5.1]].map(p=>new T.Vector2(...p))).getPoints(60),30).rotateX(PI/2).translate(0,0,4.7),beech)
    // What it was carrying.
-   place(new T.SphereGeometry(1.2,20,12).scale(.98,.62,1.5).translate(0,-.45,2.6),mat(0xfff5e5,{roughness:.97}))
+   place(new T.SphereGeometry(1.2,40,24).scale(.98,.62,1.5).translate(0,-.45,2.6),mat(0xfff5e5,{roughness:.97}))
  }
  return time=>{
    face.forEach(([x,y,z,a],i)=>{
@@ -143,11 +144,15 @@ export function papercraft(kit){
 // Four sails cut from one square, each with a corner folded to the middle.
 // Every other one is pale, tinted per windmill.
 function sails(){
- const pos=[],color=[],R=1.3
- for(let i=0;i<4;i++){
-   const a=i*PI/2,P=(r,b,z)=>[cos(a+b)*r*R,sin(a+b)*r*R,z]
-   const mid=P(0,0,.3),near=P(1,0,.02),tip=P(1.08,PI/4,.05),fold=P(.52,PI/3,.34),base=P(.12,PI/6,.02)
-   for(const [t,c] of [[[base,near,tip],1],[[base,tip,fold],.86],[[mid,near,fold],1.5]]){pos.push(...t.flat());for(let k=0;k<3;k++)color.push(c,c,c)}
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals();return g
+ const pos=[],color=[],R=1.42,N=isLean()?8:22,H=.34,on=(i,s,q,k)=>{ // q: toward the corner that stays, s: along the sheet that bends over; k: side of the sheet
+   const a=i*PI/2,g=s=>[.47*sin(PI*Math.min(1,s))**.8+.0*s,H*(s-sin(2*PI*s)/(2*PI))],[x,z]=g(s),[x1,z1]=g(s+.01),[x0,z0]=g(Math.max(0,s-.01)),l=Math.hypot(x1-x0,z1-z0)||1,u=(x-k*.008*(z1-z0)/l)*R,v=q*R,w=z+.02+k*.008*(x1-x0)/l
+   return [cos(a)*u-sin(a)*v,sin(a)*u+cos(a)*v,w]}
+ const tone=(s,q,k)=>{const e=1-s-q;let c=k>0?.92:1.12;if(e<.085)c=k>0?1.5:.8;else if(k<0){const X=s*7.5,Y=q*7.5+(Math.floor(X)%2)*.5,d=Math.hypot(X-Math.floor(X)-.5,Y-Math.floor(Y)-.5);if(d<.27)c=1.6}return c*(.86+.14*Math.min(1,s*3+q))}
+ const tri=(i,A,B,C,k)=>{for(const [s,q] of k>0?[A,B,C]:[A,C,B]){pos.push(...on(i,s,q,k));const c=tone(s,q,k);color.push(c,c,c)}}
+ for(let i=0;i<4;i++)for(let a=0;a<N;a++)for(let b=0;a+b<N;b++){const p=(m,n)=>[m/N,n/N];for(const k of [1,-1]){tri(i,p(a,b),p(a+1,b),p(a,b+1),k);if(a+b+1<N)tri(i,p(a+1,b),p(a+1,b+1),p(a,b+1),k)}
+   if(a+b+1===N){const A=p(a+1,b),B=p(a,b+1),q=[on(i,...A,1),on(i,...B,1),on(i,...B,-1),on(i,...A,-1)];for(const n of [0,3,1,1,3,2]){pos.push(...q[n]);color.push(1.4,1.4,1.4)}}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals()
+ // One normal for corners at one place of one side.
+ const at=new Map(),n=g.attributes.normal,key=i=>[0,1,2].map(j=>Math.round(pos[i*3+j]*4e3)).join();for(let i=0;i<n.count;i++){const k=key(i),v=at.get(k)??[0,0,0];v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);at.set(k,v)}for(let i=0;i<n.count;i++){const v=at.get(key(i)),l=Math.hypot(...v)||1;n.setXYZ(i,v[0]/l,v[1]/l,v[2]/l)}
+ return g
 }

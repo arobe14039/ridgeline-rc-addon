@@ -1,5 +1,5 @@
 // The dinosaurs of toybox.js: painted toys with clean shapes. Heads look toward -x.
-import * as T from './node_modules/three/build/three.module.js'
+import {lighter as T} from './lighter.js'
 import {loft} from './loft.js'
 const {PI,sin,cos}=Math
 const pair=f=>{f(-1);f(1)}
@@ -72,7 +72,7 @@ export function triceratops(k){
  // The frill: a thick curved fan with studs round its rim.
  const at=(a,q)=>{const r=.3+q*.66;return [-1.08+q*.34-.1*cos(a)*q,1.42+cos(a)*r*.98,sin(a)*r]},N=30,A=2.05,pos=[],uv=[],index=[]
  for(const back of [0,1])for(let i=0;i<=N;i++)for(let j=0;j<=5;j++){const a=-A+2*A*i/N,q=j/5,[x,y,z]=at(a,q);pos.push(x+(back?.09-.05*q:0),y,z);uv.push(i/N,q)}
- const R=6,S=(N+1)*R,f=(a,b,c)=>index.push(a,b,c)
+ const R=6,S=(N+1)*R,f=(a,b,c)=>index.push(a,c,b)
  for(let i=0;i<N;i++){for(let j=0;j<5;j++){const p=i*R+j;f(p,p+1,p+R);f(p+1,p+R+1,p+R);f(S+p,S+p+R,S+p+1);f(S+p+1,S+p+R,S+p+R+1)}const p=i*R+5;f(p,S+p,p+R);f(S+p,S+p+R,p+R)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();k.add(g,'frill')
  for(let i=0;i<13;i++){const a=-A+.08+(2*A-.16)*i/12,[x,y,z]=at(a,1);k.add(new T.ConeGeometry(.085,.2,9).translate(0,.06,0).rotateX(a),'cream',x+.03,y,z)}
