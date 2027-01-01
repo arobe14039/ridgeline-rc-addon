@@ -1,6 +1,7 @@
 // High and Ultra image pipeline: linear HDR scene, contact shading, miniature
 // depth of field, bloom and one film curve shared with Low and Medium.
 import * as T from './node_modules/three/build/three.module.js'
+import {createBeams} from './beams.js'
 
 // Half of the curve acts on the brightest channel, which keeps toy colors from
 // drifting towards yellow as they get bright.
@@ -37,7 +38,7 @@ export function createPipeline(gl,cam){
  const type=has('EXT_color_buffer_float')||has('EXT_color_buffer_half_float')?T.HalfFloatType:T.UnsignedByteType
  const buffer=(options={})=>new T.WebGLRenderTarget(1,1,{type,depthBuffer:false,...options})
  const target=buffer({depthBuffer:true,samples:Math.min(4,gl.capabilities.maxSamples),depthTexture:new T.DepthTexture(1,1)})
- const occlusion=buffer(),smoothed=buffer(),half=buffer(),bokeh=buffer()
+ const occlusion=buffer(),smoothed=buffer(),half=buffer(),bokeh=buffer(),shafts=buffer(),streaked=buffer()
  const levels=Array.from({length:5},()=>buffer())
  const nearFar={value:new T.Vector2(cam.near,cam.far)},focus={value:4},aperture={value:0},glowing={value:1}
  const texture=t=>({value:t.texture}),vec=()=>({value:new T.Vector2()})
@@ -127,19 +128,14 @@ export function createPipeline(gl,cam){
  }`,{source:{value:null},size:vec()},{blending:T.AdditiveBlending,transparent:true})
  const develop=pass(common+lens+filmic+`
  uniform sampler2D photo,depthMap,shade,blurred,glow;uniform float glowing;
- uniform vec2 size,sun;uniform float exposure,rays,aspect;uniform vec3 rayTint;
+ uniform sampler2D sunbeams;uniform vec2 size;uniform float exposure,aspect,beaming;
  void main(){
    float depth=linearDepth(texture2D(depthMap,tex).r);
    vec3 c=texture2D(photo,tex).rgb*texture2D(shade,tex).r;
    if(aperture>.2){vec4 b=texture2D(blurred,tex);c=mix(c,b.rgb,b.a);}
    c+=texture2D(glow,tex).rgb*.1*glowing;
-   // Dusty shafts: march the bloom buffer towards the sun.
-   if(rays>.01){
-     vec2 ray=(sun-tex)*.8;float jitter=dither(gl_FragCoord.xy);vec3 shaft=vec3(0.);
-     for(int i=0;i<TAPS;i++)shaft+=texture2D(glow,tex+ray*(float(i)+jitter)/float(TAPS)).rgb;
-     float reach=exp(-1.7*length((sun-tex)*vec2(aspect,1.)));
-     c+=rayTint*shaft/float(TAPS)*rays*reach;
-   }
+   // Four places smooth the grain of the beams' ten steps.
+   if(beaming>0.)for(int i=0;i<4;i++)c+=texture2D(sunbeams,tex+(vec2(float(i%2),float(i/2))*4.-2.+vec2(i%2==0?1.:-1.,0.)*.5)/size).rgb*.25;
    vec2 q=(tex-.5)*vec2(min(aspect,1.8)/1.6,1.);
    c*=exposure*(1.-.46*dot(q,q));
    c=filmic(c);
@@ -150,18 +146,52 @@ export function createPipeline(gl,cam){
    #include <colorspace_fragment>
    gl_FragColor.rgb+=(dither(gl_FragCoord.xy+17.)-.5)/255.;
  }`,{photo:texture(target),depthMap:{value:target.depthTexture},shade:texture(smoothed),blurred:texture(bokeh),glow:texture(levels[0]),glowing,
-  size:vec(),sun:vec(),exposure:{value:1},rays:{value:0},aspect:{value:1},rayTint:{value:new T.Color()},nearFar,focus,aperture})
- const size=new T.Vector2(),halfSize=new T.Vector2(),sunPoint=new T.Vector3()
+  size:vec(),exposure:{value:1},aspect:{value:1},sunbeams:texture(shafts),beaming:{value:0},nearFar,focus,aperture})
+ // Motion blur: where each place stood in the picture before, from its depth and the camera's way since then. What is inside the
+ // driven vehicle's box moves with the camera and stays sharp.
+ const streak=pass(common+`
+ uniform sampler2D photo,depthMap;uniform vec2 extent;uniform float shutter;uniform mat4 before,toCar;uniform vec3 low,high;
+ vec4 at(vec2 uv){float d=linearDepth(texture2D(depthMap,uv).r);return vec4((uv*2.-1.)*extent*d,-d,1.);}
+ float free(vec4 p){vec3 q=(toCar*p).xyz;return float(any(lessThan(q,low))||any(greaterThan(q,high)));}
+ void main(){
+   vec4 p=at(tex);vec3 c=texture2D(photo,tex).rgb;gl_FragColor=vec4(c,1.);
+   if(free(p)<.5)return;
+   vec4 o=before*p;if(o.w<.05)return;
+   vec2 way=(tex-(o.xy/o.w*.5+.5))*shutter;float l=length(way);
+   if(l<.0006)return;
+   way*=min(1.,.025/l);
+   float weight=1.,roll=dither(gl_FragCoord.xy)-.5;
+   for(int i=0;i<8;i++){
+     vec2 uv=clamp(tex+way*((float(i)+.5+roll)/8.-.5),0.,1.);float w=free(at(uv));
+     c+=texture2D(photo,uv).rgb*w;weight+=w;
+   }
+   gl_FragColor=vec4(c/weight,1.);
+ }`,{photo:texture(target),depthMap:{value:target.depthTexture},extent:vec(),shutter:{value:0},before:{value:new T.Matrix4()},toCar:{value:new T.Matrix4()},low:{value:new T.Vector3()},high:{value:new T.Vector3()},nearFar})
+ const size=new T.Vector2(),halfSize=new T.Vector2(),seen=new T.Matrix4(),stood=new T.Vector3(),stand=new T.Vector3(),beamRooms=new Map()
+ let last=0
+ // The camera's way since the last picture, or false when it stands, jumps or comes back from a pause.
+ function moving(car){
+   const now=performance.now(),dt=(now-last)/1000,u=streak.material.uniforms;last=now
+   stand.setFromMatrixPosition(cam.matrixWorld)
+   const gone=stand.distanceTo(stood);stood.copy(stand)
+   u.before.value.multiplyMatrices(seen,cam.matrixWorld);seen.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+   if(!car||api.fx.motion===false||dt>.15||dt<.001||gone>60*dt+.5)return false
+   // A fifth of a thirtieth of a second, the same at every frame rate.
+   u.shutter.value=.2/30/dt
+   u.toCar.value.copy(car.p.matrixWorld).invert().multiply(cam.matrixWorld)
+   u.low.value.copy(car.box.min);u.high.value.copy(car.box.max)
+   return true
+ }
  function resize(){
    gl.getDrawingBufferSize(size)
    if(target.width===size.x&&target.height===size.y)return
-   target.setSize(size.x,size.y)
+   target.setSize(size.x,size.y);streaked.setSize(size.x,size.y)
    halfSize.set(Math.max(1,size.x>>1),Math.max(1,size.y>>1))
-   for(const t of [occlusion,smoothed,half,bokeh])t.setSize(halfSize.x,halfSize.y)
+   for(const t of [occlusion,smoothed,half,bokeh,shafts])t.setSize(halfSize.x,halfSize.y)
    levels.forEach((t,i)=>t.setSize(Math.max(1,halfSize.x>>i+1),Math.max(1,halfSize.y>>i+1)))
  }
- // look: {distance, blur (px at 800 lines), sun?: direction, rays?, tint?}
- function render(scene,{distance,blur,sun,rays=0,tint}){
+ // look: {distance, blur (px at 800 lines), car?: {p, box} that stays sharp while the rest streaks by, beams?: {course, day}}
+ function render(scene,{distance,blur,car,beams}){
    resize()
    nearFar.value.y=cam.far;focus.value=distance;aperture.value=api.fx.focus===false?0:blur*size.y/800
    glowing.value=api.fx.glow===false?0:1
@@ -170,6 +200,9 @@ export function createPipeline(gl,cam){
    const tan=Math.tan(cam.fov*Math.PI/360)
    shading.material.uniforms.extent.value.set(tan*cam.aspect,tan)
    draw(shading,occlusion)
+   const streaks=moving(car)
+   if(streaks){streak.material.uniforms.extent.value.set(tan*cam.aspect,tan);draw(streak,streaked)}
+   prefilter.material.uniforms.photo.value=develop.material.uniforms.photo.value=(streaks?streaked:target).texture
    soften.material.uniforms.size.value.copy(halfSize);draw(soften,smoothed)
    prefilter.material.uniforms.size.value.copy(size);draw(prefilter,half)
    if(aperture.value>.2){gather.material.uniforms.size.value.copy(size);draw(gather,bokeh)}
@@ -186,40 +219,39 @@ export function createPipeline(gl,cam){
      draw(grow,levels[i-1])
    }
    gl.autoClear=clear
-   const u=develop.material.uniforms
+   const u=develop.material.uniforms,shine=beams&&beams.day>0&&api.fx.beams!==false&&roomBeams(beams.course)
+   u.beaming.value=shine?1:0
+   if(shine){shine.set(beams.day,performance.now()/1000);gl.setRenderTarget(shafts);gl.render(shine.scene,cam)}
    u.size.value.copy(size);u.exposure.value=gl.toneMappingExposure;u.aspect.value=size.x/size.y
-   u.rays.value=0
-   if(sun&&rays>.01){
-     sunPoint.copy(sun).transformDirection(cam.matrixWorldInverse)
-     const facing=T.MathUtils.smoothstep(-sunPoint.z,.25,.6)
-     if(facing>0){
-       u.sun.value.set(.5-.5*sunPoint.x/(sunPoint.z*tan*cam.aspect),.5-.5*sunPoint.y/(sunPoint.z*tan))
-       u.rays.value=rays*facing;u.rayTint.value.copy(tint)
-     }
-   }
    draw(develop,null)
  }
- function sampling({occlusion,bokeh,shafts}){
-   for(const [quad,n] of [[shading,occlusion],[gather,bokeh],[develop,shafts]]){
+ function roomBeams(course){
+   if(!beamRooms.has(course))beamRooms.set(course,createBeams(course,{depthMap:{value:target.depthTexture},nearFar,size:{value:halfSize}}))
+   return beamRooms.get(course)
+ }
+ function sampling({occlusion,bokeh}){
+   for(const [quad,n] of [[shading,occlusion],[gather,bokeh]]){
      if(quad.material.defines.TAPS===n)continue
      quad.material.defines.TAPS=n;quad.material.needsUpdate=true
    }
  }
  function release(){
-   for(const t of [target,occlusion,smoothed,half,bokeh,...levels])t.setSize(1,1)
+   for(const t of [target,occlusion,smoothed,half,bokeh,shafts,streaked,...levels])t.setSize(1,1)
  }
  // Compile against the HDR target: its output encoding differs from the screen.
- function compile(scene){
+ function compile(scene,course){
    gl.setRenderTarget(target)
-   const jobs=[gl.compileAsync(scene,cam)]
+   const jobs=[gl.compileAsync(scene,cam)],shine=roomBeams(course)
+   if(shine)jobs.push(gl.compileAsync(shine.scene,cam))
    for(const quad of passes)if(quad!==develop)jobs.push(gl.compileAsync(quad,camera))
    gl.setRenderTarget(null)
    jobs.push(gl.compileAsync(develop,camera))
    return Promise.all(jobs)
  }
- sampling({occlusion:10,bokeh:20,shafts:14})
+ sampling({occlusion:10,bokeh:20})
  const api={target,render,release,compile,sampling,
-  // Switched off in the settings: {focus:false} the blurred distance, {glow:false} the glow of bright things.
+  // Switched off in the settings: {focus:false} the blurred distance, {glow:false} the glow of bright things,
+  // {motion:false} the streaks, {beams:false} the shafts of sunlight.
   fx:{}}
  return api
 }

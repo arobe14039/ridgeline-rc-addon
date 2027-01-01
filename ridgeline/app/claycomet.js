@@ -51,13 +51,13 @@ const boardArt=left=>c=>{
 }
 const topArt=c=>{ // a to the right with the nose up, b forward
  c.fillStyle=key.paint;c.fillRect(-90,-90,180,180);c.save();c.translate(0,6);c.rotate(-PI/2);star(c,-46,0,24,1);c.restore()
- c.fillStyle=key.black;c.fillRect(-90,-90,180,30);word(c,'CLAY COMET',-74,-83,148,17,key.second,{weight:.18,lean:.12,curl:.8})
+ c.fillStyle=key.black;c.fillRect(-90,-90,180,30);c.save();c.rotate(PI);word(c,'CLAY COMET',-74,66,148,17,key.second,{weight:.18,lean:.12,curl:.8});c.restore()
  c.fillStyle=key.accent;c.fillRect(-90,-60,180,3)
 }
 // The driver sees this side all race long: the number, upright from behind.
 const underArt=c=>{c.fillStyle=key.second;c.fillRect(-90,-90,180,180);c.fillStyle=key.accent;c.fillRect(-90,52,180,38)
  word(c,'14',-60,-48,120,92,key.paint,{weight:.27,lean:.12})}
-const noseArt=c=>{c.fillStyle=key.paint;c.fillRect(-60,-34,120,68);c.fillStyle=key.accent;c.fillRect(-60,-34,120,9);word(c,'14',-19,-18,38,36,key.second,{weight:.24,lean:.1})}
+const noseArt=c=>{c.fillStyle=key.paint;c.fillRect(-60,-34,120,68);c.fillStyle=key.accent;c.fillRect(-60,-34,120,9);c.save();c.rotate(PI);word(c,'14',-19,-18,38,36,key.second,{weight:.24,lean:.1});c.restore()}
 const twin=(x,y,draw)=>({left:{x,y,draw:draw(true)},right:{x,y,draw:draw(false)}})
 const H=twin([-160,160],[0,hood.reach[4]],hoodArt),F=twin([-100,100],[0,flank.reach[2]],flankArt),K=twin([-200,200],[0,tank.reach[5]],tankArt),B=twin([-106,106],[182,290],boardArt)
 const wrap=sheetOf({hoodleft:H.left,hoodright:H.right,flankleft:F.left,flankright:F.right,tankleft:K.left,tankright:K.right,boardleft:B.left,boardright:B.right,top:{x:[-SPAN,SPAN],y:[-86,86],draw:topArt},under:{x:[-SPAN,SPAN],y:[-86,86],draw:underArt},nose:{x:[-58,58],y:[-32,32],draw:noseArt}},5.4)

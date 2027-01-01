@@ -148,7 +148,7 @@ function decals(){
   name:decal(texture(512,220,c=>{
    const done=lettering(c,'Newt',20,22,472,140,700)
    c.fillStyle='rgba(255,235,230,.5)';c.fillText('Newt',-3,-5);c.fillStyle='rgba(12,0,2,.7)';c.fillText('Newt',4,6)
-   c.globalCompositeOperation='destination-out';c.fillText('Newt',0,0);done()
+   c.fillStyle='#fff6df';c.fillText('Newt',0,0);done()
   })),
   // A newt pressed into the door.
   door:decal(texture(320,320,c=>{

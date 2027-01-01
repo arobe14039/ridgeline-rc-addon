@@ -18,10 +18,10 @@ export const levels={
   crowd:{near:8,far:22,least:.008,cast:.4}},
  high:{name:'High',note:'The full look at a high frame rate.',
   ratio:1.6,pixels:3840*2160,adaptive:.625,shadow:1,post:true,simple:false,relief:1,particles:1,range:52,texture:4096,ground:[55,130],crowd:{near:15,far:45,least:.004,cast:.2},
-  taps:{occlusion:10,bokeh:20,shafts:14}},
+  taps:{occlusion:10,bokeh:20}},
  ultra:{name:'Epic',note:'Everything on. For the strongest graphics cards.',
   ratio:2.5,supersample:1.5,pixels:3840*2160,adaptive:.625,shadow:4096,reach:true,post:true,simple:false,relief:2,particles:2,range:95,texture:8192,ground:[1e9,1e9],crowd:{near:34,far:90,least:.002,cast:.1},
-  taps:{occlusion:20,bokeh:44,shafts:28}}
+  taps:{occlusion:20,bokeh:44}}
 }
 // What three or four players on one screen get of a level. The processor sets their
 // pace: it prepares every view by itself. Each has half the lines, so everything

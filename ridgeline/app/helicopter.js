@@ -412,25 +412,3 @@ export function aircraft(scene,model){
    mainBlur.material.opacity=tailBlur.material.opacity=blur
  }}
 }
-
-// Lifting electromagnet. The origin is the shackle where the cable ends and
-// the pole face hangs REACH below it.
-export const REACH=.34
-export function liftMagnet(){
- const p=new T.Group(),{add,disc,rod,ball,tube,build}=assembly(finishes())
- disc('metal',0x4b5259,0,-.265,0,.3,.13,undefined,32)
- disc('metal',SILVER,0,-.33,0,.285,.02,undefined,32)
- add('metal',ORANGE,new T.CylinderGeometry(.2,.29,.05,32),0,-.177,0)
- add('plastic',BLACK,new T.TorusGeometry(.3,.016,6,32),0,-.215,0,[PI/2,0,0])
- disc('metal',SILVER,0,-.13,0,.07,.06,undefined,16)
- for(let i=0;i<6;i++)disc('metal',SILVER,cos(i*PI/3)*.17,-.15,sin(i*PI/3)*.17,.022,.02,undefined,6)
- rod('metal',STEEL,[0,-.12,0],[0,-.06,0],.024)
- add('metal',SILVER,new T.TorusGeometry(.042,.013,8,18),0,-.035,0)
- ball('metal',STEEL,0,.012,0,.028)
- tube('plastic',0xb01616,[[.02,.02,.01],[.08,-.03,.03],[.13,-.09,.04],[.11,-.16,.03]],.011,12,5)
- build(p)
- const lamp=new T.MeshStandardMaterial({color:0x1d2226,emissive:0x16ffa8,emissiveIntensity:0,roughness:.4})
- const ring=new T.Mesh(new T.TorusGeometry(.302,.02,8,40),lamp)
- ring.rotation.x=PI/2;ring.position.y=-.29;p.add(ring)
- return {p,power(on){lamp.emissiveIntensity=on?1.8:0}}
-}
