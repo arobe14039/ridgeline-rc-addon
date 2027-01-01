@@ -1,12 +1,19 @@
 # Changelog
 
-## 1.287.1
+## 1.288.1
 
 **Play tested with every vehicle on every trial**
 
 - The Big Chill can be finished by all seven offroad vehicles. Four of them were stopped by the asparagus and the sausages.
 - Tall Order and Cragjack no longer climb walls in the Kitchen with their big tires and land on their roof. The jars on the turning table do not tip anybody over either.
 - At The Weigh-In the lightest cars can tow the flour and the rice up onto the plate.
+
+## 1.288.0
+
+**The Crumb Bowl has its ball**
+
+- Push the ball past the oven gloves into a goal: red plays to the east, blue to the west. The beads over the stand count, and whoever has five goals first wins.
+- The ball is the same for everybody in the room and goes back to the middle after a goal. It can be hooked onto the tow line too.
 
 ## 1.287.0
 

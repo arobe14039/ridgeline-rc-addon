@@ -10,6 +10,7 @@ import {createHoist,swing,carry} from './hoist.js'
 import {atStart,LINGER} from './spawn.js'
 import {items as goods,SCALE,turned,reachOf} from './roamwork.js'
 import {sugar,walls,GATE,LANE} from './roamgrater.js'
+import {ball,boards,floorAt,GLOVE,PITCH} from './roambowl.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
@@ -31,6 +32,8 @@ stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,p
   ...[0,1,2,3].map(i=>({x:SCALE.x+sin(i*Math.PI/2)*3.35,y:SCALE.y+.012,z:SCALE.z+SCALE.plate+cos(i*Math.PI/2)*3.35,half:[3.2,.06,.57],turn:i*Math.PI/2,pitch:.122}))]}
 // The sugar of The Grater Escape (roamgrater.js), between the lane's walls and three gates that move.
 stages.lane={items:[sugar],sample:()=>LANE.y,origin:LANE.z-32,west:144,pitch:1,count:64,low:LANE.y-3,friction:.45,outside:(x,z)=>x<146||x>205||z<-92||z>-33,slabs:walls,gates:[GATE,GATE,GATE]}
+// The Crumb Bowl (roambowl.js): its ball between the boards, and two gloves that move.
+stages.bowl={items:[ball],sample:floorAt,origin:PITCH.z-36,west:PITCH.x-36,pitch:.5,count:144,low:PITCH.y-3,friction:.6,outside:(x,z)=>Math.abs(x-PITCH.x)>45||Math.abs(z-PITCH.z)>30,slabs:boards,gates:[GLOVE,GLOVE]}
 const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
@@ -61,12 +64,14 @@ async function kitchenWorld(course=1){
  const grounds=surfaces.get(J)
  const all=new Set(),cars=new Map(),shapes=new WeakMap()
  const tmp=new J.Vec3()
- function create(shape,x,y,z,type,mass=1,angle=0){
+ function create(shape,x,y,z,type,mass=1,angle=0,own={}){
    pos.Set(x,y,z);rot.Set(sin(angle/2),0,0,cos(angle/2))
    const cfg=new J.BodyCreationSettings(shape,pos,rot,type,0)
-   cfg.mFriction=stage.friction??.61
-   cfg.mAngularDamping=.42
-   cfg.mLinearDamping=.18
+   cfg.mFriction=own.friction??stage.friction??.61
+   cfg.mAngularDamping=own.drag?.[1]??.42
+   cfg.mLinearDamping=own.drag?.[0]??.18
+   // What bounces is fast as well: it never passes through a board.
+   if(own.bounce){cfg.mRestitution=own.bounce;cfg.mMotionQuality=J.EMotionQuality_LinearCast}
    if(type===J.EMotionType_Dynamic){
      cfg.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia
      cfg.mMassPropertiesOverride.mMass=mass
@@ -111,9 +116,7 @@ async function kitchenWorld(course=1){
      tmp.Set(o.w,o.h,o.d);shape=new J.BoxShape(tmp,.025)
    }else if(o.kind==='fruit')shape=new J.SphereShape(o.r)
    else shape=new J.CylinderShape(o.h,o.r,.015)
-   const b=create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0)
-   if(o.friction)b.SetFriction(o.friction)
-   return b
+   return create(shape,o.x,o.y,o.z,J.EMotionType_Dynamic,o.mass,o.kind==='pencil'?Math.PI/2:0,o)
  }
  const loose=stage.items.map(spawn),lain=stage.items.map(()=>0)
  const breadth=o=>o.w?hypot(o.w,o.d):o.r
@@ -165,7 +168,7 @@ async function kitchenWorld(course=1){
  }
  // A pull on a thing for the next step, newtons, where the line hangs.
  function push(i,x,y,z){const b=loose[i];tmp.Set(x,y,z);bodies.ActivateBody(b.GetID());b.AddForce(tmp)}
- return {step,snapshot,push,gate,row:i=>{const b=loose[i],q=b?.GetRotation();return b&&[...xyz(b.GetPosition()),...xyz(q),q.GetW()]},items:stage.items,dispose(){
+ return {step,snapshot,push,gate,home(i){remove(loose[i]);loose[i]=spawn(stage.items[i])},row:i=>{const b=loose[i],q=b?.GetRotation();return b&&[...xyz(b.GetPosition()),...xyz(q),q.GetW()]},items:stage.items,dispose(){
    for(const b of all)remove(b)
    for(const obj of [tmp,pos,rot,world])J.destroy(obj)
    leave()

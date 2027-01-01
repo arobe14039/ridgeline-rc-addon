@@ -2,9 +2,10 @@
 // what there is to do. The room's server moves them (roamwork.js). From ridgeline-unreal, Roam/RidgeJobs.cpp and RidgeReveal.cpp.
 import * as T from 'three'
 import {roamModel,roamCrowd,roamShape,dressed} from './roammodels.js'
-import {JOBS,LEAF,THIMBLE,SCALE,RECIPES,GOODS,items,TOAST,STAGES,slice,cordSwing,DOME,sled,sledWay,domeHigh,domeTip,SLED,FLAP,LEVER,SUGAR,handle,sledRing,turned} from './roamwork.js'
+import {JOBS,LEAF,THIMBLE,SCALE,RECIPES,GOODS,items,TOAST,STAGES,slice,cordSwing,DOME,sled,sledWay,domeHigh,domeTip,SLED,FLAP,LEVER,SUGAR,BALL,handle,sledRing,turned} from './roamwork.js'
 import {filled,solidThing,board,block,roomPart} from './roamsolid.js'
 import {LANE,GATE,sugar,gates as gateStep,spotAt,inLane,onPlate,plateAt,gateAt,middle,SUGAR_REACH} from './roamgrater.js'
+import {createFootball} from './roamfootball.js'
 import {addPart} from './roomparts.js'
 import {holdOut} from './moverparts.js'
 import {chest,scale,fits,toast,dome,line,button} from './roamtask.js'
@@ -16,6 +17,7 @@ export function createJobs(o){
  let to={leaf:LEAF.up,drop:0,pull:[0,0],stage:0,recipe:0,on:0,taken:false,alone:true,gates:SHUT},at={leaf:LEAF.up,drop:0,pull:[0,0],high:[0,0,0],sunk:[0,0,0]},stageAt=-1e6,swung=99,heard=false,built=null,off=null,clock=0,told={},wasUp=false,tipped=0,quiet=0,look=0,hand=0,handV=0,goal=0,hungAt=''
  const fresh=items.map(({x,y,z})=>[x,y,z,0,0,0,1]),goods=GOODS.map((g,i)=>{const mesh=new T.Object3D(),p=new T.Vector3(...fresh[i].slice(0,3));mesh.position.copy(p);return {shape:g,mesh,p,q:new T.Quaternion(),range:hypot(g.w??g.r,g.d??g.r),vx:0,vz:0,touch:0}})
  const box={shape:sugar,mesh:new T.Object3D(),p:new T.Vector3(sugar.x,sugar.y,sugar.z),q:new T.Quaternion(),range:hypot(sugar.w,sugar.d),vx:0,vz:0,touch:0},wasOpen=[false,false,false];box.mesh.position.copy(box.p)
+ const football=createFootball(o)
  root.name='roam jobs'
  const groups=Object.fromEntries(Object.keys(areas).map(k=>{const g=new T.Group();root.add(g);return [k,g]}))
  function build(){
@@ -82,7 +84,7 @@ export function createJobs(o){
    if(s.stage!==to.stage||full||!heard)stageAt=performance.now()-s.age*1000
    to={...to,...s}
    if(full||!heard){at.leaf=s.leaf;at.drop=s.drop;at.pull=[...s.pull];at.high=[...s.gates.high]}
-   for(const [i,...a] of s.things??[]){const g=i===SUGAR?box:goods[i];g.p.fromArray(a);g.q.fromArray(a,3).normalize();if(!heard||full||g.p.distanceToSquared(g.mesh.position)>16){g.mesh.position.copy(g.p);g.mesh.quaternion.copy(g.q)}}
+   football.score(s.goals,full||!heard);for(const [i,...a] of s.things??[]){if(i===BALL){football.place(a,full||!heard);continue}const g=i===SUGAR?box:goods[i];g.p.fromArray(a);g.q.fromArray(a,3).normalize();if(!heard||full||g.p.distanceToSquared(g.mesh.position)>16){g.mesh.position.copy(g.p);g.mesh.quaternion.copy(g.q)}}
    heard=true
    for(const [what,ids] of s.did??[]){
      if(what==='latch')swung=0
@@ -92,6 +94,7 @@ export function createJobs(o){
      else if(what==='hot'){if(o.idle())o.say('Toast in 6 seconds! Wait in the ring on the cloth','',5)}
      else if(what==='pop')o.sound('spring',.8)
      else if(what==='land')o.sound('cushion',.6)
+     else if(what==='goal'||what==='win')football.news(what==='win',o.idle())
      else done(what)
    }
  }
@@ -175,11 +178,11 @@ export function createJobs(o){
      const l=goods.map(({p},i)=>[i,p.x,p.y,p.z]);l.push([FLAP,...handle(to.leaf)])
      if(!to.stage&&to.drop<=TOAST.slips)l.push([LEVER,TOAST.knob[0]+TOAST.toggle[0],TOAST.knob[1]+TOAST.toggle[1]-to.drop,TOAST.knob[2]])
      for(const i of [0,1])l.push([SLED+i,...sledRing(i,to.pull[i])])
-     l.push([SUGAR,box.p.x,box.p.y,box.p.z,SUGAR_REACH])
+     l.push([SUGAR,box.p.x,box.p.y,box.p.z,SUGAR_REACH]);if(football.here){const {x,y,z}=football.thing.p;l.push([BALL,x,y,z])}
      return l
    },
    update(dt,playing){
-     if(o.course()!==1){task=null;if(root.parent)root.removeFromParent();return}
+     if(o.course()!==1){task=null;if(root.parent){root.removeFromParent();football.clear()}return}
      if(!built){if(!roamShape('SpiceChest')||!roamShape('GraterLane'))return;build()}
      if(root.parent!==o.scene())o.scene().add(root)
      dressed(true);clock=(clock+dt)%1000;swung+=dt
@@ -191,9 +194,9 @@ export function createJobs(o){
      goal+=(red-goal)*min(1,dt*4)
      const e=o.cam.position
      for(const [id,g] of Object.entries(groups)){const [x,y,z]=areas[id],far=hypot(e.x-x,e.y-y,e.z-z);g.visible=far<DRAWN;const s=+(far>CLOSE);if(g.userData.step!==s){g.userData.step=s;g.traverse(c=>{if(c.userData.steps)c.geometry=c.userData.steps[s]})}}
-     pose(dt);if(playing&&heard){guide(dt);speak(dt)}else task=null
+     pose(dt);football.update(dt);if(playing&&heard){guide(dt);speak(dt)}else task=null
    },
-   clear(){to={leaf:LEAF.up,drop:0,pull:[0,0],stage:0,recipe:0,on:0,taken:false,alone:true,gates:SHUT};at={leaf:LEAF.up,drop:0,pull:[0,0],high:[0,0,0],sunk:[0,0,0]};wasOpen.fill(false);box.p.set(sugar.x,sugar.y,sugar.z);box.q.identity();box.mesh.position.copy(box.p);box.mesh.quaternion.identity();heard=false;told={};task=null;wasUp=false;stageAt=-1e6;goods.forEach((g,i)=>{g.p.fromArray(fresh[i]);g.q.identity();g.mesh.position.copy(g.p);g.mesh.quaternion.identity()});root.removeFromParent()},
+   clear(){football.clear();to={leaf:LEAF.up,drop:0,pull:[0,0],stage:0,recipe:0,on:0,taken:false,alone:true,gates:SHUT};at={leaf:LEAF.up,drop:0,pull:[0,0],high:[0,0,0],sunk:[0,0,0]};wasOpen.fill(false);box.p.set(sugar.x,sugar.y,sugar.z);box.q.identity();box.mesh.position.copy(box.p);box.mesh.quaternion.identity();heard=false;told={};task=null;wasUp=false;stageAt=-1e6;goods.forEach((g,i)=>{g.p.fromArray(fresh[i]);g.q.identity();g.mesh.position.copy(g.p);g.mesh.quaternion.identity()});root.removeFromParent()},
    samples:()=>[]
  }
 }
