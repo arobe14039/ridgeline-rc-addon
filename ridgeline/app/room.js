@@ -8,7 +8,8 @@ import {tune,pullOf} from './tuning.js'
 import {outline} from './props.js'
 import {createHoist,swing,carry} from './hoist.js'
 import {atStart,LINGER} from './spawn.js'
-import {items as goods,SCALE,turned} from './roamwork.js'
+import {items as goods,SCALE,turned,reachOf} from './roamwork.js'
+import {sugar,walls,GATE,LANE} from './roamgrater.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
@@ -28,6 +29,8 @@ stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,p
  outside:(x,z)=>x<26||x>62||z<95||z>133,
  slabs:[{x:SCALE.x,y:SCALE.y+.07,z:SCALE.z+SCALE.plate,half:[2.8,.07,2.8],turn:0,pitch:0},{x:SCALE.x,y:SCALE.y+2.9,z:SCALE.z-4,half:[2.6,2.9,1],turn:0,pitch:0},
   ...[0,1,2,3].map(i=>({x:SCALE.x+sin(i*Math.PI/2)*3.35,y:SCALE.y+.012,z:SCALE.z+SCALE.plate+cos(i*Math.PI/2)*3.35,half:[3.2,.06,.57],turn:i*Math.PI/2,pitch:.122}))]}
+// The sugar of The Grater Escape (roamgrater.js), between the lane's walls and three gates that move.
+stages.lane={items:[sugar],sample:()=>LANE.y,origin:LANE.z-32,west:144,pitch:1,count:64,low:LANE.y-3,friction:.45,outside:(x,z)=>x<146||x>205||z<-92||z>-33,slabs:walls,gates:[GATE,GATE,GATE]}
 const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
@@ -99,6 +102,9 @@ async function kitchenWorld(course=1){
    pos.Set(x,y,z);rot.Set(c*u,s*v,-s*u,c*v)
    bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_DontActivate)
  }
+ const gates=(stage.gates??[]).map(half=>{tmp.Set(...half);return create(new J.BoxShape(tmp,.02),0,stage.low-40,0,J.EMotionType_Kinematic)})
+ // Where gate i is after the next step.
+ function gate(i,x,y,z,dt){const b=gates[i];pos.Set(x,y,z);rot.Set(0,0,0,1);if(distance(xyz(b.GetPosition()),[x,y,z])>3)bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_Activate);else bodies.MoveKinematic(b.GetID(),pos,rot,dt)}
  function spawn(o){
    let shape
    if(o.kind==='book'){
@@ -146,7 +152,7 @@ async function kitchenWorld(course=1){
      const [x,y,z]=xyz(b.GetPosition())
      if(stage.outside(x,z)||y<(stage.low??-2)||y>(stage.low??0)+25||!Number.isFinite(x+y+z)){
        remove(b);loose[i]=spawn(stage.items[i]);lain[i]=0
-     }else if(course!=='scale')tidy(stage.items[i],i,x,y,z,b,drivers,dt)
+     }else if(typeof course==='number')tidy(stage.items[i],i,x,y,z,b,drivers,dt)
    })
  }
  function snapshot(){
@@ -157,7 +163,7 @@ async function kitchenWorld(course=1){
  }
  // A pull on a thing for the next step, newtons, where the line hangs.
  function push(i,x,y,z){const b=loose[i];tmp.Set(x,y,z);bodies.ActivateBody(b.GetID());b.AddForce(tmp)}
- return {step,snapshot,push,row:i=>{const b=loose[i],q=b?.GetRotation();return b&&[...xyz(b.GetPosition()),...xyz(q),q.GetW()]},items:stage.items,dispose(){
+ return {step,snapshot,push,gate,row:i=>{const b=loose[i],q=b?.GetRotation();return b&&[...xyz(b.GetPosition()),...xyz(q),q.GetW()]},items:stage.items,dispose(){
    for(const b of all)remove(b)
    for(const obj of [tmp,pos,rot,world])J.destroy(obj)
    leave()
@@ -224,7 +230,7 @@ export function sharedRoom(room){
  function hookOn(s,k){
    const middle=spot(k);if(!middle)return
    const rear=closer(s,middle),p=hook(s.state,rear),at=side(k,p),q=spot(k,at),length=distance(p,q)
-   if(length>REACH+1.5)return notice(s,'Too far from the hook. Move closer')
+   if(length>(k<100?reachOf(k):REACH)+1.5)return notice(s,'Too far from the hook. Move closer')
    if(links.some(l=>l.index===-10-k))return notice(s,'Somebody has that on the line')
    release(s);links.push({a:s.id,b:0,index:-10-k,at,rear,length:max(1,length),rate:0})
  }

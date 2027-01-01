@@ -63,11 +63,14 @@ const WORDS={
  toastHook:"Stop by the toaster's cord and hook onto it",toastPull:'Drive away from the toaster to pull the lever down',toastGo:'Quick, into the ring on the cloth',toastStay:'Stay in the ring, the toast lands beside you',
  domeHook:'Stop by a sledge and hook onto it',domeOther:'Now hook onto the other sledge',domePull:'Drive away from the dome to lift it',domeFree:'It stays like that. Unhook',
  domeNeeds:'Hold it. A friend has to pull the other sledge',domeHold:'High enough! Hold it while a friend drives in',domeOne:'High enough! One of you unhooks and drives in',
- domeWait:'Wait until the dome is up, then drive in',domeDrive:'Drive in under the dome'}
+ domeWait:'Wait until the dome is up, then drive in',domeDrive:'Drive in under the dome',
+ gateStand:'Stop on the plate. It opens the gate for a friend',gateHold:'You hold the gate open. Your friend drives through',gateGo:'The gate is open. Drive through',
+ gateSugar:'Stop by the sugar box and hook onto it',gateAgain:'Stop on this plate and hook the sugar box again',gateBring:'Pull the sugar box onto the plate, it holds the gate',
+ gateFree:'It holds the gate open. Unhook, then drive through',gateCheese:'Get the golden cheese'}
 export const line=({what,grams=0,at})=>what==='scaleMore'?round(grams)+' g more. '+(at?'Fetch what the arrow shows':'The labels say what things weigh')
  :what==='scaleLess'?round(grams)+' g too much. Pull something off the scale':WORDS[what]??''
 // The button that goes with it: 1 hooks on, -1 unhooks. on: something hangs on the line, which has to go first; what is too much on
 // the scale is just being pulled off. near: something is in reach, else the button would do nothing.
-const HOOKS=['chestHook','scaleMore','scaleLess','toastHook','domeHook','domeOther'],FREES=['chestFree','domeFree','domeOne']
+const HOOKS=['chestHook','scaleMore','scaleLess','toastHook','domeHook','domeOther','gateSugar','gateAgain'],FREES=['chestFree','domeFree','domeOne','gateFree']
 export const button=(what,on,near)=>HOOKS.includes(what)?on?what==='scaleLess'?0:-1:near?1:0:FREES.includes(what)?-1:0
 export const steps=()=>[...Object.keys(WORDS),'scaleMore','scaleLess']

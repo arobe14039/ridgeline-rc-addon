@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 const find=createRequire(path.join(path.resolve(process.env.MODULES??'.'),'x.js'))
 const {MeshoptSimplifier:S,MeshoptEncoder:E}=await import(pathToFileURL(find.resolve('meshoptimizer')).href)
 await S.ready;await E.ready;S.useExperimentalFeatures=true
-const {round,max,min,sqrt,hypot}=Math,[,,FROM,COLORS,OUT=path.join(path.dirname(fileURLToPath(import.meta.url)),'../ridgeline/app/roam-models.bin')]=process.argv
+const {round,max,min,sqrt,hypot,abs}=Math,[,,FROM,COLORS,OUT=path.join(path.dirname(fileURLToPath(import.meta.url)),'../ridgeline/app/roam-models.bin')]=process.argv
 const paint=JSON.parse(fs.readFileSync(COLORS)),here=(process.env.ONLY?.split(',')??fs.readdirSync(FROM).filter(f=>f.endsWith('.glb')).map(f=>f.slice(3,-4)))
 // How far the two versions may be from the real shape, metres. Small things are seen from close by.
 const FINE={LoadFlour:.003,LoadRice:.003,RevealCake:.003,Thimble:.002,Podium:.008,Jam:.005,Scale:.008,SpiceChest:.008,SpiceLeaf:.008,RevealFrame:.012,RevealDome:.006,Napkin:.014,Doily:.004,GraterDress:.014,GraterLane:.01,GraterGate:.012,MatMint:.014,MatCherry:.014,HopTarget:.004,DareStart:.004,DareEnd:.004,GoldenCheese:.004,Biscuit:.003}
@@ -41,8 +41,10 @@ function one(whole){
  const V=first.length,PP=new Float32Array(V*3),T=new Float32Array(V*9);first.forEach((i,j)=>{for(let e=0;e<3;e++)PP[j*3+e]=P[i*3+e];for(let e=0;e<9;e++)T[j*9+e]=A[i*9+e]})
  const steps=65000/max(...hi.map((v,e)=>v-lo[e])),levels=[];let cur=idx
  const long=max(...hi.map((v,e)=>v-lo[e]))
+ // Checked cloth: where squares of several colors meet stays, or the squares turn into triangles.
+ const keep=new Uint8Array(V);if(name==='GraterDress'){const met=new Map(),key=j=>[0,1,2].map(e=>round(PP[j*3+e]*2000)).join(),flat=j=>PP[j*3+1]<.03&&T[j*9+1]>.9;for(let j=0;j<V;j++)if(flat(j))met.set(key(j),(met.get(key(j))??0)+1);for(let j=0;j<V;j++)if(flat(j)&&(met.get(key(j))>2||abs(PP[j*3])>3.42||[1.1,10.9,13.1,22.9,25.1,31.6].some(z=>abs(PP[j*3+2]-z)<.01)))keep[j]=1}
  for(const err of [FINE[name]??.0012,min(.05,max(.008,long*.012))]){
-   const w=.4*err;[cur]=S.simplifyWithAttributes(cur,PP,3,T,9,[.6*w,.6*w,.6*w,...print?[6*w,6*w,0]:[2*w,2*w,2*w],4*w,0,w*4],null,0,err,['ErrorAbsolute','Prune','Permissive'])
+   const w=.4*err;[cur]=S.simplifyWithAttributes(cur,PP,3,T,9,[.6*w,.6*w,.6*w,...print?[6*w,6*w,0]:[2*w,2*w,2*w],4*w,0,w*4],keep,0,err,['ErrorAbsolute','Prune','Permissive'])
    if(!cur.length)throw Error(name+': nothing is left')
    const own=new Uint32Array(cur),[map,u]=E.reorderMesh(own,true,true),B=new DataView(new ArrayBuffer(u*16))
    for(let j=0;j<V;j++){const k=map[j];if(k===0xffffffff)continue;const b=k*16,t=j*9,kind=T[t+8],l=hypot(T[t],T[t+1],T[t+2])||1

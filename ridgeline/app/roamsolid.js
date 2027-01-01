@@ -29,23 +29,32 @@ export function filled(positions,index,{put=p=>p,step=.16,gap=.5}={}){
  return {x0,z0,step,w,d,cells}
 }
 // One solid thing. `at`: where it is now, {x, y, z, lean: metres it rises for each metre along x}. on(): whether it is there at all.
-export function solidThing(map,at={x:0,y:0,z:0,lean:0},on=()=>true){
+// `wall`: what rises above the middle of a chassis is no ground for it, or a truck with large wheels climbs up it.
+export function solidThing(map,at={x:0,y:0,z:0,lean:0},on=()=>true,wall=false){
  const cell=(x,z)=>{const i=floor((x-at.x-map.x0)/map.step),j=floor((z-at.z-map.z0)/map.step);return i<0||j<0||i>=map.w||j>=map.d?null:map.cells[j*map.w+i]}
  const base=x=>at.y+at.lean*(x-at.x)
  // The highest surface of what begins below `high`.
- const face=(x,z,high)=>{const c=cell(x,z);if(!c)return -Infinity;const b=base(x);let t=-Infinity;for(const [l,h] of c)if(l+b<=high)t=h+b;return t}
+ const face=(x,z,high,y=Infinity)=>{const c=cell(x,z);if(!c)return -Infinity;const b=base(x);let t=-Infinity;for(const [l,h] of c)if(l+b<=high&&(!wall||h+b<=y+.2))t=h+b;return t}
  return {on,
    box:{x0:map.x0,x1:map.x0+map.w*map.step,z0:map.z0,z1:map.z0+map.d*map.step},at,
-   top(x,z,high){
+   top(x,z,high,y){
      if(!on())return -Infinity
-     const mid=face(x,z,high);if(mid===-Infinity)return mid
+     const mid=face(x,z,high,y);if(mid===-Infinity)return mid
      // Smooth between the middles of the cells round it that belong to the same surface.
      const s=map.step,u=(x-at.x-map.x0)/s-.5,v=(z-at.z-map.z0)/s-.5,a=u-floor(u),b=v-floor(v),X=x-a*s,Z=z-b*s;let sum=0,all=0
-     for(let e=0;e<4;e++){const t=face(X+(e&1)*s,Z+(e>>1)*s,high);if(abs(t-mid)>.3)continue;const k=(e&1?a:1-a)*(e>>1?b:1-b);sum+=t*k;all+=k}
+     for(let e=0;e<4;e++){const t=face(X+(e&1)*s,Z+(e>>1)*s,high,y);if(abs(t-mid)>.3)continue;const k=(e&1?a:1-a)*(e>>1?b:1-b);sum+=t*k;all+=k}
      return all>.001?sum/all:mid
    },
    low(x,z,over){if(!on())return Infinity;const c=cell(x,z);if(!c)return Infinity;const b=base(x);for(const [l] of c)if(l+b>over)return l+b;return Infinity},
    inWay(x,z,low,high){if(!on())return false;const c=cell(x,z);if(!c)return false;const b=base(x);return c.some(([l,h])=>h+b>low&&l+b<high)}}
+}
+// A plain box that may move: [half x, half y, half z], `at` the middle of its lower face.
+export function block([w,h,d],at){
+ const span=(X,Z)=>abs(X-at.x)<w&&abs(Z-at.z)<d?[at.y,at.y+h*2]:null
+ return {at,box:{x0:-w,x1:w,z0:-d,z1:d},
+   top(X,Z,high,y){const s=span(X,Z);return s&&s[1]<=y+.2?s[1]:-Infinity},
+   low(X,Z,over){const s=span(X,Z);return s&&s[0]>over?s[0]:Infinity},
+   inWay(X,Z,low,high){const s=span(X,Z);return !!s&&s[1]>low&&s[0]<high}}
 }
 // A flat board on a hinge that runs along x. `up`: how far its tip is above level, radians.
 export function board({x,y,z,long,half,thick},up){
@@ -64,7 +73,7 @@ export function roomPart(things,out,{pad=0,more}={}){
  for(const t of things){box.x0=min(box.x0,t.box.x0+t.at.x-pad);box.x1=max(box.x1,t.box.x1+t.at.x+pad);box.z0=min(box.z0,t.box.z0+t.at.z-pad);box.z1=max(box.z1,t.box.z1+t.at.z+pad)}
  const near=(t,p)=>p.x>t.box.x0+t.at.x-2.5&&p.x<t.box.x1+t.at.x+2.5&&p.z>t.box.z0+t.at.z-2.5&&p.z<t.box.z1+t.at.z+2.5,none={spin:0,at:[0,0,0]}
  return {box,
-   top(x,z,y=Infinity,head=1.2){let h=-Infinity;for(const t of things)h=max(h,t.top(x,z,y+head));return h},
+   top(x,z,y=Infinity,head=1.2){let h=-Infinity;for(const t of things)h=max(h,t.top(x,z,y+head,y));return h},
    // Not asked for what comes down ahead (y is -Infinity then).
    roof(x,z,y,head=1.2){let h=Infinity;if(y===-Infinity)return h;for(const t of things)h=min(h,t.low(x,z,y+head));return h},
    hold(rig,outline){let hard=more?.(rig)??0;for(const t of things)if(near(t,rig.p))hard=max(hard,out(rig,outline,none,(_,x,z,l,h)=>t.inWay(x,z,l,h)));return hard}}

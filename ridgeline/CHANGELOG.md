@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.286.0
+
+**The Grater Escape**
+
+- A new Kitchen job under The Big Dipper: a lane with three cheese graters as gates. One stands on a plate and holds the gate up, the other drives through to the next plate. A golden cheese waits at the end.
+- Alone it works too: tow the box of sugar onto a plate, it holds the gate for you. The tow line reaches that box from 15 m.
+- The card at the top says what comes next, as at the other jobs.
+
+**Fixed**
+
+- A truck with large wheels could climb up the side of The Spice Chest and the silver dome. Their sides stop it now.
+
 ## 1.285.0
 
 **Pantry Raid**
