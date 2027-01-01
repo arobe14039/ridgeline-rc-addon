@@ -57,7 +57,7 @@ export const typable=el=>!!el&&text(el)&&!el.readOnly
 // What A does to the selected thing.
 function verb(el){
  if(!el||el===document.body)return ''
- if(el.dataset.verb)return el.dataset.verb
+ if(el.dataset.verb!==undefined)return el.dataset.verb
  if(text(el))return 'Type'
  if(el.turn)return 'Change'
  if(el.matches('a'))return 'Open'
@@ -113,7 +113,7 @@ function write(items,root){
  written=now
  bar.replaceChildren(...items.map(([keys,label])=>{
    const span=document.createElement('span'),name=document.createElement('b')
-   for(const key of [].concat(keys))span.append(key.length>5||/^[↑↓←→H]$|^(Esc|Enter|Space|Wheel|WASD|Q \/ E|\[ \]|- \+)$/.test(key)?Object.assign(document.createElement('kbd'),{textContent:key}):glyph(key))
+   for(const key of [].concat(keys))span.append(key.length>5||/^[↑↓←→HX]$|^(Esc|Enter|Space|Wheel|WASD|Q \/ E|\[ \]|- \+)$/.test(key)?Object.assign(document.createElement('kbd'),{textContent:key}):glyph(key))
    name.textContent=label;span.append(name)
    return span
  }))
@@ -128,6 +128,8 @@ export function legend(root,{back='Back',tabs='',jumps=false,extra=[],only=null}
  const items=[],say=verb(selected())
  if(say)items.push(['a',say])
  if(back)items.push(['b',back])
+ // What X does to the selected thing itself.
+ const other=selected()?.dataset?.alt;if(other)items.push(['x',other])
  for(const key of shortcuts){
    const el=holder(root,key)
    if(el)items.push([key,label(el)])
@@ -137,7 +139,7 @@ export function legend(root,{back='Back',tabs='',jumps=false,extra=[],only=null}
  write([...items,...extra],root)
 }
 // The same bar for a keyboard, where the arrow keys do the moving.
-export function keyLegend(root,{back='Back',keys=null}={}){write(root&&keys?keys:root?[[['↑','↓'],'Move'],['Enter','Select'],...back?[['Esc',back]]:[]]:[],root)}
+export function keyLegend(root,{back='Back',keys=null}={}){write(root&&keys?keys:root?[[['↑','↓'],'Move'],['Enter','Select'],...selected()?.dataset?.alt?[['X',selected().dataset.alt]]:[],...back?[['Esc',back]]:[]]:[],root)}
 
 // ---- Typing ----
 // Opens over a text field when A is pressed on it. The field itself is shown at

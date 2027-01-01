@@ -10,7 +10,7 @@ import {offTable} from './tabletop.js'
 import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
 import {Rush} from './airrace.js'
-import {drawBoard} from './times.js'
+import {facts,stub} from './cards.js'
 const $=id=>document.getElementById(id)
 // Blue is your own best run. Gold is the fastest anyone has driven.
 const shell=gold=>new T.MeshLambertMaterial({color:gold?0xffd060:0x7fdcff,emissive:gold?0xb06a10:0x1c7fb8,transparent:true,opacity:.34})
@@ -43,7 +43,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
  // Rigs are kept per event and vehicle, so a retry is instant.
  const rigs=new Map(),gates=createGates(),signs=createCheckpoints(),hoops=createHoops()
  let rings=null,flown=1,rush=null
- let lap=null,event=null,best=null,watch=null,flash=0,boardTime=0
+ let lap=null,event=null,best=null,watch=null,flash=0
  // Free roam: the quickest run of each event on this course, on repeat.
  let world=null
  // What to try after this one: the next trial here still short of Gold.
@@ -75,25 +75,23 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    else if(bad)say(line,'bad',8)
  }
  function record(){
-   const old=!best&&outdated(localStorage,storage,event.id,vehicleId),parts=[best?'BEST '+clock(best.time)+(event.offroad?' '+medalOf(event,best).toUpperCase():''):old?'NEW LAYOUT · OLD BEST '+clock(old):'NO BEST YET']
+   const old=!best&&outdated(localStorage,storage,event.id,vehicleId),known=[best?'Best '+clock(best.time):old?'New layout, old best '+clock(old):'No best yet'],last=event.gates.length-1
+   if(best&&event.offroad)known.push(medalOf(event,best))
+   const lead=times.lead(event.id);if(lead)known.push(lead)
    // Lined up at the start, the medal to go for.
    const goal=event.offroad&&!lap.running&&!lap.done&&goalOf(event,best)
-   if(goal)parts.push(goal[0].toUpperCase()+' '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0'))
-   if(event.offroad&&(lap.running||lap.done))parts.push((lap.running?lap.next-1+'/'+(event.gates.length-1)+' · ':'')+faultsOf(lap.faults).toUpperCase())
-   if(!event.offroad&&lap.running)parts.push(Math.min(lap.next-1,event.gates.length-1)+'/'+(event.gates.length-1))
-   $('trialBest').textContent=parts.join(' · ')
+   if(goal)known.push(goal[0]+' '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0'))
+   if(lap.running)known.push(Math.min(lap.next-1,last)+'/'+last)
+   if(event.offroad&&(lap.running||lap.done))known.push(faultsOf(lap.faults))
+   facts($('trialBest'),known)
  }
  const goalText=goal=>goal?goal[0]+' is '+Math.floor(goal[1]/60)+':'+String(goal[1]%60).padStart(2,'0')+(goal[0]==='Platinum'?' without a fault':''):'Nothing left to win here'
  function award(medal,{id:vehicle,body}){
    const here=events.filter(e=>e.offroad&&e.course===event.course&&eligible(e,body)),i=here.indexOf(event)
    offer=[...here.slice(i+1),...here.slice(0,i)].find(e=>{const run=loadBest(localStorage,storage,e.id,vehicle);return !run||!['Gold','Platinum'].includes(medalOf(e,run))})??null
-   $('trialMedal').dataset.medal=medal.toLowerCase();$('trialMedal').hidden=false
+   $('trialMedal').dataset.medal=medal.toLowerCase();stub($('medalStub'),medal.toLowerCase());$('trialMedal').hidden=false
    $('medalName').textContent=medal;$('medalGoal').textContent=goalText(goalOf(event,best))
    $('trialNext').hidden=!offer;$('trialNextKey').textContent=document.body.classList.contains('keyed')?'/':'X';$('trialNextName').textContent=offer?.name??''
- }
- function board(seconds=0){
-   boardTime=seconds
-   drawBoard($('trialBoard'),lap.running&&!seconds?[]:times.board(event.id))
  }
  function removeGhost(id){
    ghosts.get(id)?.p?.removeFromParent()
@@ -131,7 +129,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    dress(OWN,sim.model.id,best)
    hud.hidden=false
    label.textContent=event.offroad?(event.name+' · '+event.grade).toUpperCase():event.ring?'RING TRIAL':'TIME TRIAL'
-   record();idle();board()
+   record();idle()
    start(event)
  }
  function exit(){
@@ -153,7 +151,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
  // The boards changed, here or on the server.
  function update(){
    for(const id of fastest.keys())refresh(id)
-   if(lap&&(boardTime>0||!lap.running))board(boardTime)
+   if(lap)record()
  }
  // While a run is timed or its result shows, an update of the page waits.
  function occupy(on){
@@ -190,7 +188,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
  // Any teleport other than a recovery ends the run.
  function moved(recovered){
    if(!lap)return
-   if(!recovered&&!lap.done){lap.void();idle();board()}
+   if(!recovered&&!lap.done){lap.void();idle()}
    lap.jump();rush?.clear()
  }
  // Where the last checkpoint puts a driver back, or null outside a trial run.
@@ -205,7 +203,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    if(watch){
      lap.fault();applause?.fault();watch.from(i)
      byCourse[event.course].reset(event.id,event.gates[i].at)
-     say(FAULTS[why]+' · +'+FAULT+' s','bad',2.5)
+     say(FAULTS[why]+', +'+FAULT+' s','bad',2.5)
    }else say(i?'Back to checkpoint '+i:'Back to the start line','bad',2.5)
    record()
    return {...spot,y:spot.y+.8}
@@ -221,13 +219,13 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    }
    // No winching, towing or carrying through a run.
    if(cable){
-     if(lap.running){lap.void();record();board();say('Run cancelled: cable attached','bad',3)}
+     if(lap.running){lap.void();record();say('Run cancelled: cable attached','bad',3)}
      lap.jump()
      return
    }
    const news=lap.step(sim)
    if(news&&news!=='missed')lap.passed=true
-   if(news==='start'){watch?.from(0);record();say('');board()}
+   if(news==='start'){watch?.from(0);record();say('')}
    else if(news==='missed')idle()
    else if(news==='split'){
      record()
@@ -245,11 +243,11 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
      let tell=old&&event.offroad?'Your best stays '+clock(old.time):''
      const clean=event.offroad?(finished.faults?faultsOf(finished.faults):'No faults')+' · ':'',once=event.offroad||event.ring||event.once,first=once?'First run ':'First lap '
      // Laps with one of the wild garage motors are for fun only.
-     if(!counts(event,sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' · not saved with this motor','good',6)
+     if(!counts(event,sim.model.settings))say(clean+(once?'Run ':'Lap ')+clock(finished.time)+', not saved with this motor','good',6)
      else if(!old||finished.time<old.time){
        best={...finished,build:[...sim.model.settings]}
        const kept=saveBest(localStorage,storage,event.id,sim.model.id,best)
-       say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':' · not saved, browser storage is full'),'good',6)
+       say(clean+(old?'New best '+clock(best.time)+' ('+gap(best.time-old.time)+')':first+clock(best.time))+(kept?'':', not saved, browser storage is full'),'good',6)
        dress(OWN,sim.model.id,best)
        const run=lap,told=kept?SAVED:LOST
        tell='Saving your time'
@@ -257,7 +255,6 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
      }else say(clean+(once?'Run ':'Lap ')+clock(finished.time)+' ('+gap(finished.time-old.time)+')','bad',6)
      if(event.offroad)award(medalOf(event,finished),sim.model);saved(tell)
      applause?.finish(event.gates.at(once?-1:0),event.offroad&&medalOf(event,finished),best!==old)
-     board(8)
      record()
      return
    }
@@ -312,7 +309,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    const box=$('trialPace'),on=!!event.offroad&&lap.running
    if(box.hidden===on)box.hidden=!on
    if(!on)return
-   const {medal,left,share}=paceOf(event,lap),text=medal==='Bronze'?'Bronze at the finish':medal+' · '+Math.ceil(left)+' s left'
+   const {medal,left,share}=paceOf(event,lap),text=medal==='Bronze'?'Bronze at the finish':medal+', '+Math.ceil(left)+' s left'
    box.querySelector('i').style.transform='scaleX('+share.toFixed(3)+')'
    if(text===paced)return
    paced=text;box.dataset.medal=medal.toLowerCase();$('paceText').textContent=text
@@ -321,10 +318,9 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    const eye=cam.position
    drawHoops(sim,elapsed,cam,race)
    if(lap){
-     occupy(lap.running||boardTime>0)
+     occupy(lap.running)
      $('trialTime').textContent=clock(lap.total);pace()
      if(flash>0&&(flash-=elapsed)<=0)idle()
-     if(boardTime>0&&(boardTime-=elapsed)<=0)board()
      if(event.offroad)gates.update(event,lap,elapsed)
      signs.update(event,lap,sim,cam,elapsed,ownView().width,ownView().height)
    }
@@ -349,6 +345,8 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
    get rough(){return !!lap&&!!event.offroad},
    // Where the driver may go on to from the finish.
    get offer(){return lap?.done?offer:null},
+   // For the map: every checkpoint, and which comes next.
+   get way(){return lap&&!lap.done?{gates:event.gates,next:(lap.running?lap.next:event.ring?Math.max(1,lap.next):lap.next)%event.gates.length}:null},
    get next(){
      if(!lap||lap.done||!lap.running&&!event.offroad&&!event.ring&&!event.once)return null
      return event.gates[(lap.running?lap.next:event.ring?1:0)%event.gates.length]

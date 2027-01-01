@@ -48,6 +48,8 @@ import {createTrials} from './ghost.js'
 import {createTimes} from './times.js'
 import {createDriver} from './driver.js'
 import {createChallenge} from './challenge.js'
+import {createMap} from './map.js'
+import {createDrivePage} from './drivepage.js'
 import {createPins,createDrivers} from './pins.js'
 import {createMoments,moments} from './moments.js'
 import {createPhoto} from './photo.js'
@@ -706,11 +708,10 @@ function openCourse(){
  if(run)return
  boardsReady=times.load(course)
  trials.roam(course,scene,terrainHeight)
- treasure.open(course,scene,terrainHeight)
- challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),
+ treasure.open(course,scene,terrainHeight);map.load(course)
+ challenge.set(events.filter(e=>e.course===course).map(event=>({...event.gates[0],title:eventName(event),kind:event.offroad?'rocks':event.ring?'ring':'lap',
    accept:()=>enter(event),open:()=>eligible(event,sim.model.body)&&!sim.air,
-   board:()=>times.board(event.id),
-   detail:rows=>[event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),!rows.length&&'No time set yet'].filter(Boolean).join(' · ')})))
+   facts:()=>{const own=times.own(event.id);return [event.offroad&&event.grade+' offroad trial',event.offroad&&earned(event),own?'Best '+clock(own.time):'No time set yet',times.lead(event.id)].filter(Boolean)}})))
  // Pins mark what this vehicle can enter. From the helicopter, all but the rings.
  pins.set(events.filter(e=>e.course===course).map(event=>{
    const {x,z,y=terrainHeight(x,z,Infinity)}=event.gates[0]
@@ -752,9 +753,11 @@ function key(e){
  }
  if(home.active)return
  if(e.type==='keydown'&&!e.repeat){
+ if(k==='x'&&panel.open&&selected()?.alt){e.preventDefault();return selected().alt()}
  // Prevent the same press from closing the dialog it just opened.
- if((k==='escape'||k==='m')&&!panel.open){e.preventDefault();return show('drive')}
+ if(k==='escape'&&!panel.open){e.preventDefault();return map.open?map.close():show('drive')}
  if(panel.open)return
+ if(k==='m')return map.toggle()
  if(k==='h'&&!trials.active)return recover(true)
  if(chatty()&&talk.key(k))return
  if(k==='p')return openPhoto()
@@ -1200,7 +1203,7 @@ setInterval(()=>{
  socket.send(JSON.stringify({revision,state:[x,z,a,speed,still?0:sim.v.x,still?0:sim.v.z,sim.p.y,...sim.q.toArray(),sim.steer,sim.spin,...sim.wheels.map(w=>w.length),selection,...sim.model.settings,still?0:sim.omega.y,0,sequence=(sequence+1)%10000,...sim.wheels.map(w=>w.spin),epoch,still?0:sim.v.y,stamp(still?now:truth)].map(v=>+v.toFixed(5))}))
 },33)
 // ---- The menu: Drive, Map, Vehicle, Friends, Tests and Settings, page by page as in the Unreal version ----
-const panel=$('panel'),menu=createMenu(tab=>{if(panel.open)draw(tab)})
+const panel=$('panel'),menu=createMenu(tab=>{drives.reset();if(panel.open)draw(tab)})
 $('close').onclick=()=>panel.close()
 // Actions that leave the menu close it first.
 const act=run=>()=>{panel.close();run()}
@@ -1240,12 +1243,12 @@ const words=(text,className='say')=>{const p=document.createElement('p');p.class
 // A heading with a word at its right end.
 const aside=(grid,text)=>{const s=document.createElement('small');s.textContent=text;grid.parentNode.querySelector('h3').append(s);return grid}
 // A press that asks first: the second one within a few seconds does it.
-function sure(b,ask,run){
+function sure(b,ask,run,then='Press again'){
  const title=b.querySelector('.ttl')??b.lastChild,small=b.querySelector('.dtl'),was=title.textContent,note=small?.textContent
  let timer=0
  b.onclick=()=>{
    if(timer){clearTimeout(timer);timer=0;run();return}
-   title.textContent=ask;if(small)small.textContent='Press again'
+   title.textContent=ask;if(small)small.textContent=then
    timer=setTimeout(()=>{timer=0;title.textContent=was;if(small)small.textContent=note},4000)
  }
  return b
@@ -1306,59 +1309,29 @@ function tip(index=selection){
 
 // ---- Drive
 // Lines up on a start without starting anything.
-const line=(spot,level=course!==3)=>act(()=>{
+function toLine(spot,level=course!==3){
  if(trials.active)trials.exit()
  if(level&&low)shift()
  const start=freeSpot(spot)
  teleport(start);safe.push(start);challenge.renew()
-})
-function drivePane(pane){
- const [now,things]=columns(pane),run=trials.active,open=events.filter(e=>e.course===course&&eligible(e,sim.model.body))
- pane.firstChild.classList.add('drive')
- const resume=assign(tile('Resume',()=>panel.close(),{icon:'play',detail:'Back to the wheel'}),'menu','Resume');resume.classList.add('hot')
- section(now,'',[resume],'tiles one')
- if(run)section(now,'Current run',[
-  assign(tile('Start again',act(()=>startTrial()),{icon:'retry',detail:trials.event.name}),'y','Start again'),
-  tile(trials.event.offroad?'Exit trial':trials.event.ring?'Exit ring trial':'Exit time trial',act(endTrial),{icon:'flag',id:'trialStart',detail:'Go back to free roam'})
- ],'tiles one')
- const quick=[
-  assign(button('Recover',act(()=>recover()),{icon:'recover'}),'x','Recover'),
+}
+const line=(spot,level)=>act(()=>toLine(spot,level))
+// A way to its start, without starting it.
+const approach=event=>winged()?()=>{const r=nearestRunway(event.gates[0].x,event.gates[0].z);teleport({...threshold(r),strip:true});challenge.renew()}:()=>toLine(event.start??{x:event.gates[0].x,z:event.gates[0].z,a:event.gates[0].a??0})
+const drives=createDrivePage({act,sure,assign,show:tab=>show(tab),redraw:()=>redraw(),turn:at=>turnPage(at),close:()=>panel.close(),deny:()=>sound.item?.('deny',.5,0),say:text=>games.say(text,'',5),guest,
+ flying:()=>winged()||selection===HELI,heli:()=>selection===HELI,touch:()=>byTouch(),trial:()=>trials.active?trials.event:null,again:()=>startTrial(),exit:()=>endTrial(),
+ events:()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)),has:kind=>events.some(e=>e.course===course&&!!e.offroad===(kind==='offroad')),best:event=>trials.best(event,sim.model.id),medal:(event,best)=>best?medalOf(event,best):'',
+ clock:t=>clock(t),lead:event=>times.lead(event),enter:event=>enter(event),go:event=>approach(event)(),
+ jobs:()=>jobsHere().map(job=>({...job,go(){if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(job.start);teleport(spot);safe.push(spot)}})),
+ quick:as=>[as(button('Recover',act(()=>recover()),{icon:'recover'}),'x','Recover'),
   button(winged()?'Main runway':'Back to camp',act(()=>recover(true)),{icon:'camp'}),
   ...guest?[]:[button('Main menu',leaveRoom,{icon:'home'})],
-  ...photoMay()?[button('Photo mode',act(openPhoto),{icon:'photo',id:'photoMode'})]:[]
- ]
- if(!seats.full&&!document.body.classList.contains('touch'))quick.push(button('Add player',act(()=>seats.join(null)),{icon:'split',id:'addPlayer'}))
- if(seats.active){const b=button(guest?'Leave':'End split',null,{icon:'close'});quick.push(sure(b,'Press again',act(()=>seats.leave(guest?seatNumber:undefined))))}
- section(now,'',quick,'grid quick')
- const info=words(tip());info.id='info';now.append(info)
- if(run){section(things,'Specials',[],'');things.lastChild.remove();return}
- games.menu(section,tile,act,things);games.dares(section,tile,act,things)
- if(!games.on){
-   const goals=specials.lines.map(({title,how,value,done})=>{const t=tile(title,null,{icon:done?'check':'route',detail:how,value});t.classList.add('still');t.classList.toggle('done',done);return t})
-   const another=sure(tile('Another card',null,{icon:'next',detail:'Three other goals instead'}),'Really another one?',()=>{specials.another();redraw()})
-   another.querySelector('.dtl').dataset.sure='This card is gone then'
-   aside(section(things,'Specials',[...goals,another],'tiles'),specials.lines.filter(l=>l.done).length+' of 3 done, '+count(specials.cards,'card')+' filled').id='specials'
- }
- if(course===1&&!games.on){
-   const jobs=jobsHere().map(({id:job,name,what,start})=>tile(name,act(()=>{if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(start);teleport(spot);safe.push(spot)}),{icon:games.done(job)?'check':'box',detail:what,value:games.done(job)?'Done':'Not done yet'}))
-   aside(section(things,'Kitchen jobs, go there',jobs,'tiles'),jobsHere().filter(j=>games.done(j.id)).length+" of "+jobsHere().length+' done').id='jobs'
- }
- const friends=friendIds().filter(uid=>states.some(([n])=>n===uid))
- if(friends.length){
-   section(things,'With a friend, anywhere',moments.map(({id:what,name,how})=>{const t=tile(name,null,{icon:together.found.includes(what)?'check':'users',detail:how,value:together.found.includes(what)?'Done':'Not yet'});t.classList.add('still');return t}),'tiles').id='moments'
-   if(!winged())section(things,'Go to a friend',friends.map(uid=>button(nameOf(uid),act(()=>goTo(uid)),{icon:'route'})),'grid quick')
- }
- const clocked=open.filter(e=>!e.offroad),climbs=open.filter(e=>e.offroad)
- const value=event=>{const best=trials.best(event.id,sim.model.id);return best?clock(best.time):trials.outdated(event.id,sim.model.id)?'New layout':'No time yet'}
- const record=event=>{const [top]=times.board(event.id);return top?'. Record '+clock(top.time)+' by '+top.name:''}
- if(clocked.length)section(things,'Race the clock',clocked.map((event,i)=>tile(event.name,act(()=>enter(event)),{icon:event.ring?'plane':'flag',id:i?undefined:'trialStart',detail:(event.ring?'Ring trial':'Time trial')+record(event),value:value(event)})),'tiles')
- if(climbs.length){
-   const medals=climbs.map(event=>{const best=trials.best(event.id,sim.model.id);return best?medalOf(event,best):''})
-   aside(section(things,'Offroad trials',climbs.map((event,i)=>{const t=tile(event.name,act(()=>enter(event)),{icon:'peak',detail:event.grade+record(event),value:medals[i]?medals[i]+', '+value(event):value(event)});if(medals[i])t.dataset.medal=medals[i].toLowerCase();return t}),'tiles'),medals.filter(m=>m==='Gold'||m==='Platinum').length+' of '+climbs.length+' Gold in this vehicle').id='climbs'
- }
- if(open.length)section(things,'Only drive to a start',open.map(event=>button(event.name,winged()?act(()=>{const r=nearestRunway(event.gates[0].x,event.gates[0].z);teleport({...threshold(r),strip:true});challenge.renew()}):line(event.start??{x:event.gates[0].x,z:event.gates[0].z,a:event.gates[0].a??0}))),'grid quick').id='starts'
- else things.append(words('Nothing to win here with this vehicle','lone'),words('Explore, or pick another vehicle for time trials, offroad trials and ring trials.'))
-}
+  ...photoMay()?[button('Photo mode',act(openPhoto),{icon:'photo',id:'photoMode'})]:[],
+  ...!seats.full&&!document.body.classList.contains('touch')?[button('Add player',act(()=>seats.join(null)),{icon:'split',id:'addPlayer'})]:[],
+  ...seats.active?[sure(button(guest?'Leave':'End split',null,{icon:'close'}),'Press again',act(()=>seats.leave(guest?seatNumber:undefined)))]:[]],
+ get games(){return games},get specials(){return specials},
+ get friends(){return {names:friendIds().filter(uid=>states.some(([n])=>n===uid)).map(uid=>[nameOf(uid),()=>goTo(uid)]),deeds:moments.map(({id:what,name,how})=>({name,how,done:together.found.includes(what)}))}}
+})
 
 // ---- Map
 function mapPane(pane){
@@ -1642,7 +1615,7 @@ const keepFx=()=>{pipeline.fx=fx;try{localStorage.setItem('rc.effects',JSON.stri
 pipeline.fx=fx
 
 // ---- The page that is open
-const pages={drive:drivePane,map:mapPane,vehicle:vehiclePane,friends:friendsPane,tests:testsPane,settings:settingsPane}
+const pages={drive:pane=>drives.pane(pane),map:mapPane,vehicle:vehiclePane,friends:friendsPane,tests:testsPane,settings:settingsPane}
 let tabNow='drive'
 function draw(tab){
  tabNow=tab
@@ -1659,7 +1632,10 @@ function redraw(){
  const next=key&&(key[0]==='['?pane.querySelector(key):document.getElementById(key))||list()[min(at,list().length-1)]
  if(next)keepAim(next)
 }
+// Another page of the same tab, with something selected on it.
+function turnPage(at){if(!panel.open||tabNow!=='drive')return;draw('drive');$('mbody').scrollTop=0;const el=menu.panes.drive.querySelector(at)??menu.panes.drive.querySelector('button');if(el)keepAim(el);el?.scrollIntoView({block:'nearest'})}
 function show(tab){
+ drives.reset()
  if(home.active&&tab==='drive')tab='map'
  if(tab==='tests'&&course!==3)tab='drive'
  panel.classList.toggle('solo',home.active);panel.classList.toggle('tests',course===3)
@@ -1671,6 +1647,7 @@ function show(tab){
 }
 // B goes back one step, and out of the menu from the top.
 function backOut(){
+ if(tabNow==='drive'&&drives.back())return
  if(tabNow==='friends'&&friend){friend=friend.report?{uid:friend.uid}:null;return redraw()}
  if(tabNow==='friends'&&listing){listing=null;return redraw()}
  panel.close()
@@ -1681,6 +1658,8 @@ panel.addEventListener('keydown',e=>{
  if(/^[a-z]$/i.test(e.key)){e.preventDefault();typeCode(e.key);if(typedRoom.length===4)joinRoom(typedRoom)}
  else if(e.key==='Backspace'){e.preventDefault();typeCode('erase')}
 })
+// Esc goes back a page too, before it closes the menu.
+panel.addEventListener('cancel',e=>{if(tabNow==='drive'&&drives.back())e.preventDefault()})
 panel.addEventListener('paste',e=>{
  if(tabNow!=='friends'||!alone()||guest)return
  const room=parseCode(e.clipboardData?.getData('text'))
@@ -1827,6 +1806,10 @@ const chores=createJobs({holds:k=>rescue.holds(k),attached:()=>rescue.attached,r
  say:games.say,sound:(name,power)=>sound.item?.(name,power,0),shove:(rig,list)=>rescue.shove(rig,STEP,list,true),height:(x,z,y)=>terrainHeight(x,z,y),
  // Whoever plays a game or flies is not told about the jobs.
  idle:()=>!games.playing&&!trials.active&&!winged(),cheer(){games.cheer();rumble.pulse?.(.4,.5,.2)}})
+// The map. People who hide in a game are not on it, and nobody sees it while the others hide.
+const map=createMap({cam,course:()=>course,sim:()=>sim,marks:()=>trials.active||games.playing?[]:pins.marks,run:()=>trials.way,aim:()=>games.aim,
+ people:()=>[...others].filter(([uid,o])=>o.proxy&&!games.tags.hides(uid)).map(([uid,{proxy:{p,yaw}}])=>({x:p.x,y:p.y,z:p.z,yaw,name:games.tags.driver(uid)?.name??nameOf(uid),tint:games.tags.team(uid)||tintOf(uid)})),
+ how(){const {classList}=document.body;return classList.contains('controller')?'View':classList.contains('touch')?'':{key:classList.contains('keyed')?'K':'M'}}})
 // The Victory Hop: a contest that is always open.
 const hop=createHop({cam,scene:()=>scene,course:()=>course,me:()=>id,sim:()=>sim,height:(x,z,y)=>terrainHeight(x,z,y),kept:games.kept,keep:games.keep,marks:()=>hops,name:nameOf,tint:uid=>uid===id?'#ff9a36':tintOf(uid),
  ids:()=>Object.keys(names).map(Number).sort((a,b)=>a-b),bodies:()=>[...others.values()].flatMap(o=>o.proxy?[o.proxy.p]:[]),
@@ -1879,7 +1862,7 @@ const seats=localPlayers(resize,{space:()=>Object.keys(names).length<16,canJoin:
 function front(){
  return typing.on?[typing.root,{back:'Cancel',extra:[[['lb','rb'],'Move cursor']]}]:legal.on?[legal.root,{only:[[['up','down'],'Scroll'],[['lt','rt'],'Page'],['b','Close']],keys:[[['↑','↓'],'Scroll'],['Esc','Close']]}]:driver.open?[$('driver'),{back:$('driverCancel').hidden?'':'Cancel'}]:account.open?[$('account'),{}]
   :$('performancePanel').open?[$('performancePanel'),{back:$('perfClose').hidden?'':'Back'}]
-  :panel.open?[panel,{back:home.active?'Back':'Close menu',tabs:'Switch tab',jumps:menu.jumps}]
+  :panel.open?[panel,{back:home.active||tabNow==='drive'&&drives.shelf?'Back':'Close menu',tabs:'Switch tab',jumps:menu.jumps}]
   :home.active?[$('home'),{back:''}]:photo.on?photo.clean?null:[$('photo'),photo.legend()]:null
 }
 function showLegend(){
@@ -1938,11 +1921,12 @@ function controller(dt){
    else if(hit(1)||hit(9)||hit(8))hit(1)?backOut():panel.close()
    else if(hit(4)||hit(5))menu.step(hit(5)?1:-1)
    else if(hit(6)||hit(7))menu.jump(hit(7)?1:-1)
+   else if(selected()?.alt&&hit(2))selected().alt()
    else if(pressShortcut(menu.pane(),hit)){/* The button with that symbol. */}
    else if(move)menu.walk(dx,dy)
    else if(hit(0)){const el=menu.pick;if(el)pressOn(el)}
  }else if(photo.on)photo.pad(pad,hit,dt)
- else if(hit(8)||hit(9))show('drive')
+ else if(hit(9))show('drive')
  // On a cable, D-pad up reels in and RB lets go.
  else if(hit(5)&&rescue.attached&&selection!==HELI)rescue.release()
  else{
@@ -1959,7 +1943,8 @@ function controller(dt){
    if(hit(12)&&!rescue.attached&&selection!==HELI)recover(true)
    if(hit(2)&&!challenge.accept()&&!startNext())shift()
    if(hit(3))nextView()
-   if(hit(1)&&!closing)recover()
+   if(hit(8))map.toggle()
+   if(hit(1)&&!closing)map.open?map.close():recover()
    if(hit(11))orbit=tilt=0
    // Every vehicle keeps D-pad left and right free for these two.
    // While a question of the free roam games is on the screen they answer it.
@@ -2319,6 +2304,7 @@ function frame(now){
  const roams=!run&&!touring&&!joining&&!arrival&&!panel.open
  games.update(dt,roams);chores.update(dt,roams&&!trials.active);hop.update(dt);tow.update(dt,roams);if(id)strive(dt,roams)
  talk.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,chatty()&&!panel.open)
+ map.update(dt,roams&&!photo.on&&!home.active)
  pins.update(sim.p,cam,gl.domElement.clientWidth,gl.domElement.clientHeight,dt,!run&&!touring&&!joining&&!trials.active&&!games.playing,reserved)
  fields[course]?.update(dt)
  {

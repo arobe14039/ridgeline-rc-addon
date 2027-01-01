@@ -81,9 +81,9 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await ann.evaluate(()=>{pick(3);place(-17,44,-Math.PI/2)})
  await alone(ann)
  assert.ok(await ann.evaluate(()=>{window.autopilot=true;return until('First lap',120)}))
- assert.match(await ann.textContent('#trialBoard'),/^1Annx0:\d\d\.\d{3}$/)
+ assert.match(await ann.textContent('#trialBest'),/^Best 0:\d\d\.\d{3}/)
  await shot(ann,'after-lap')
- await bo.waitForFunction(()=>/^1Annx/.test(document.querySelector('#challengeBoard').textContent))
+ await bo.waitForFunction(()=>/Annx 0:\d/.test(document.querySelector('#challengeDetail').textContent))
  await shot(bo,'phone-prompt')
  await ann.evaluate(()=>{window.autopilot=false;document.querySelector('#trialExit').click();place(-11,37,0);tick(5)})
  // In free roam Bo sees Ann's car, and in the trial too.
@@ -93,7 +93,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.equal(await bo.evaluate(()=>ghosts()),1)
  await shot(bo,'phone-ghost')
  assert.ok(await bo.evaluate(()=>until('First lap',160)))
- await bo.waitForFunction(()=>/1Annx.*2Bo/.test(document.querySelector('#trialBoard').textContent))
+ await bo.waitForFunction(()=>/^Best 0:.*(Annx 0:|You lead)/.test(document.querySelector('#trialBest').textContent))
  await shot(bo,'phone-after-lap')
  // Now Bo chases both ghosts: his own and the record.
  assert.equal(await bo.evaluate(()=>{window.gas=.4;tick(420);return ghosts()}),2)

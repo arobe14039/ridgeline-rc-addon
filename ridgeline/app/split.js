@@ -126,7 +126,7 @@ export function localPlayers(resize,{canJoin,open,space=()=>true,key,release,fly
  // The right half of the keyboard belongs to one of the other players: who joined
  // with it, else the first without a controller, else the first.
  function keyboard(){return (mates.find(m=>bare(m)&&m.typed>-Infinity)??mates.find(bare)??mates[0])?.seat??null}
- const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r','.':'c',',':'g','/':'x'}
+ const bindings={arrowup:'arrowup',arrowdown:'arrowdown',arrowleft:'arrowleft',arrowright:'arrowright',enter:' ',backspace:'r',k:'m','.':'c',',':'g','/':'x'}
  window.addEventListener('keydown',route,true)
  window.addEventListener('keyup',route,true)
  function route(e){

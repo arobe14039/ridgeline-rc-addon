@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.299.0
+
+**The newest looks of the Unreal game**
+
+- A round map at the lower right, turned the way you look. View, M or a tap makes it large: every trial, job and player with its name.
+- The Drive page has photo cards. Party, trials, jobs, dares and Specials each open a page of their own.
+- Random game picks one of the small games for you, never the same twice in a row.
+- Everything that tells or asks while you drive is now a printed label, like the packages in the Kitchen.
+- Signs over places show only within 100 ft. Farther ones are on the map.
+- On a trial's card X, a right click or a long press only drives to its start.
+
 ## 1.298.1
 
 **Walls in the Kitchen no longer roll you over**
