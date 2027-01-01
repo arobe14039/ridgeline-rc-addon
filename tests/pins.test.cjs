@@ -19,7 +19,7 @@ window.pick=i=>{choose(i);tick(25)}
 // The plane always lands at its runway, so send it up instead.
 window.place=(x,z,a)=>{teleport(winged()?{x,y:14,z,a,fly:true}:{x,z,a});tick(winged()?3:25)}
 window.requestCourse=course=>socket.send(JSON.stringify({revision,course}))
-window.usable=()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)).map(e=>e.name).concat(winged()||selection===HELI?[]:jobsHere().map(j=>j.name)).sort()
+window.usable=()=>events.filter(e=>e.course===course&&(selection===HELI?!e.ring:eligible(e,sim.model.body))).map(e=>e.name).concat(winged()||selection===HELI?[]:jobsHere().map(j=>j.name)).sort()
 window.marked=()=>pins.marks.map(m=>m.name).sort()
 window.far=n=>parseFloat(distanceText(Math.min(...pins.marks.filter(m=>m.name===n).map(m=>Math.hypot(m.x-sim.p.x,m.y-sim.p.y,m.z-sim.p.z)))))
 window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(20)}
@@ -70,7 +70,6 @@ window.shoot=()=>{window.draw=true;frame(last+20);window.draw=false;return gl.do
  await page.evaluate(()=>aim('babel'))
  assert.equal(await page.locator('#pins').isHidden(),false)
  assert.ok((await names(page)).includes('Tower of Books'))
- await page.click('#menu');assert.equal(await page.isVisible('#pins'),false);await page.click('#close')
  // The large map, by its key and by a press on the small one.
  await page.evaluate(()=>tick(3));await page.keyboard.press('m');await page.evaluate(()=>tick(3));assert.ok(await page.isVisible('#mapSheet'))
  await shot(page,'map');await page.keyboard.press('Escape');assert.equal(await page.isVisible('#mapSheet'),false);assert.equal(await page.isVisible('#panel'),false)

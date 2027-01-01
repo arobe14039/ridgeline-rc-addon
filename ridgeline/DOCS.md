@@ -312,13 +312,13 @@ Planes cannot tow, be towed or be picked up by the helicopter.
 
 In the Kitchen, drive a ground vehicle up to the start line. A challenge appears with the fastest time. Press **X** on the keyboard or controller, or tap the button on a phone, to accept. Near the line, X accepts instead of shifting or joining split screen. Player two on a shared keyboard presses **/**. Drive on to ignore it. You can also open the game menu and choose **Time trial**.
 
-In free roam, hovering pins show where each challenge starts and how far away it is, in feet or meters to match the speed setting. A flag is a race, a mountain is an offroad trial and a plane is a ring trial. Only challenges your vehicle can enter have a pin, except in the helicopter, which sees every race and offroad trial. Pins are hidden during a challenge.
+In free roam, a round map at the lower right shows where you are, turned the way you look, with other players and everything there is to do. **View** on a controller, **M** on a keyboard or a tap makes it large, with names and distances, and you can drive on under it. Within 100 ft (30 m) a sign also hovers over each start. A flag is a race, a mountain an offroad trial, a plane a ring trial and a box a Kitchen job. Only what your vehicle can do is marked.
 
 In free roam, the fastest lap anyone has set on that circuit drives round as a gold ghost, whichever vehicle set it. It appears after someone finishes a lap. In a trial it starts when you do, next to the ghost of your own best lap in that vehicle. You start in 4H behind the line. The clock runs from the line, and each finished lap starts the next one.
 
 - The number under your best time compares you with your best lap at each checkpoint. Green is ahead, orange is behind. Until you have one, it compares you with the record.
 - A pale blue ghost drives your best lap, and a gold one the record. Yours appears once you have finished a lap and fades when it gets in your way.
-- The light dot on the minimap marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
+- The green dot on the map marks the next checkpoint. Cutting past one shows a warning, and the lap only counts if you go back for it.
 - **Retry** with B, D-pad left or the on-screen button. **Exit** to free roam with D-pad right or the on-screen X. With a controller connected, both buttons show their D-pad direction.
 - The next checkpoint is a pair of green flags with a thin green line between them on the ground. The pair after it waits in orange. When the next one is out of sight, a round green arrow at the edge of the screen points to it and shows how far it is.
 - **Recover** (R or B), and every automatic recovery, puts you back at the last checkpoint you passed, facing the right way. So if you miss a checkpoint, press it and drive on. The clock keeps running and there is no penalty. Before the start it takes you back to the start. Practice starts, Return to camp and attaching a cable cancel it. Changing vehicle or parts restarts the trial.
