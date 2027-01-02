@@ -158,7 +158,7 @@ async function task({trial,car},{steps,line}){
      let yes=0;const r=await live(t=>{if(games.offers&&games.testing.invite&&t>yes+1){yes=t;games.press(true)}return games.playing?'':undefined},30);if(r){bad(i,'the game did not begin');skip()}
    }else if(what==='play'){
      let still=0,best=0,put=0,stages=new Set(),rivals={},since=0,set=false,party=0
-     window.drive=()=>{const g=games.testing,to=games.aim();if(g.game?.stage!=='on')return {};return to?toward(to.x,to.z,n[2]??9):{gas:.35,steering:.6}}
+     window.drive=()=>{const g=games.testing,to=games.aimAt();if(g.game?.stage!=='on')return {};return to?toward(to.x,to.z,n[2]??9):{gas:.35,steering:.6}}
      const r=await live(t=>{
        const g=games.testing,me=g.game?.rows.find(r=>r[0]===id)
        if(games.offers&&g.party?.pick&&t>yes2+1.5){yes2=t;games.press(true)}
@@ -166,7 +166,7 @@ async function task({trial,car},{steps,line}){
        if(g.game){stages.add(g.game.kind+' '+g.game.stage);if(me)best=max(best,me[1])
          if(g.game.stage==='ready'&&!set){if((since+=1/FPS)>2){set=true;const up=1-2*(sim.q.x**2+sim.q.z**2);out.notes.push('set down at '+where()+(up<.9?' TILTED '+up.toFixed(2):'')+(sim.v.length()>.6?' MOVING':''))}}else if(g.game.stage!=='ready'){since=0;if(g.game.stage==='over')set=false}
          if(g.game.stage==='on'){
-           still=sim.v.length()<.5&&games.aim()?still+1/FPS:0
+           still=sim.v.length()<.5&&games.aimAt()?still+1/FPS:0
            if(flat()||still>6){out.faults.push({gate:i,why:g.game.kind+': '+(still>6?'stands still':'rolled over')+' after '+round1(t-put)+' s',at:where(),speed:round1(sim.v.length())});recover();put=t;still=lying=0}
            for(const [uid,o] of others)if(games.bot(uid)&&o.proxy){const q=rivals[uid]??={far:0,x:o.proxy.p.x,z:o.proxy.p.z,low:9};q.far+=hypot(o.proxy.p.x-q.x,o.proxy.p.z-q.z);q.x=o.proxy.p.x;q.z=o.proxy.p.z;q.low=min(q.low,o.proxy.p.y)}
          }}
