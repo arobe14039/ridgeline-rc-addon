@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.300.2
+
+- The Kitchen's picture no longer stops about three seconds after you start on the High and Epic picture levels. Close things now also get their finest shapes there, as intended.
+
 ## 1.300.1
 
 **Setting a dare alone no longer stutters**
