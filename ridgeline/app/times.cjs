@@ -3,9 +3,10 @@
 const fs=require('fs'),path=require('path')
 const {randomBytes}=require('node:crypto')
 const {cleanName}=require('./lobby.cjs')
-const {events,LIMIT}=require('./trials.js')
+const {events,LIMIT,cut,unpacked}=require('./trials.js')
+const {outline}=require('./props.js')
 const {vehicles}=require('./models.js')
-const {clean,counts}=require('./tuning.js')
+const {clean,counts,tune}=require('./tuning.js')
 const {currentId}=require('./renamed.js')
 const TOP=3,MAX_DRIVER=16,MAX_DRIVERS=100
 // A ghost row is 24 bytes, as base64.
@@ -61,6 +62,17 @@ function createTimes(dir){
    try{fs.renameSync(file,file+'.bad')}catch{}
  }
  const ghostFile=id=>path.join(dir,id+'.ghost')
+ // Until 1.301.0 a checkpoint also counted beside its flags. A time whose ghost went past one leaves the board, but stays
+ // in the file. `fair` says it was looked at.
+ const unfair=e=>{
+   if(e.fair||!e.ghost)return false
+   try{
+     const model=vehicles.find(v=>v.id===e.vehicle)
+     e.fair=cut(find(e.event),unpacked(find(e.event).id,fs.readFileSync(ghostFile(e.ghost),'utf8')),{box:model&&outline(tune(model))})?-1:1
+   }catch{return false}
+   return e.fair<0
+ }
+ for(const e of entries.filter(e=>e.fair<0||unfair(e))){entries=entries.filter(o=>o!==e);others.push(e)}
  function save(){
    if(!dir)return
    try{
@@ -108,7 +120,7 @@ function createTimes(dir){
      const old=entries.find(e=>e.event===event.id&&e.player===body.player)
      if(old&&old.time<=body.time)return false
      const entry={event:event.id,version:event.version,player:body.player,name:driverName(body.name),vehicle:body.vehicle,
-       time:body.time,splits:body.splits,build:clean(body.build),at:Date.now(),ghost:null}
+       time:body.time,splits:body.splits,build:clean(body.build),at:Date.now(),ghost:null,fair:1}
      entries=entries.filter(e=>e!==old)
      entries.push(entry)
      if(body.path&&top(event.id).includes(entry)){

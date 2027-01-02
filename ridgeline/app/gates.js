@@ -2,6 +2,7 @@
 // shows them all. checkpoints.js marks the next one.
 import * as T from './node_modules/three/build/three.module.js'
 import {posts} from './trials.js'
+import {POLE,TALL} from './passing.js'
 import {bend} from './debris.js'
 const paint=(color,glow=0)=>new T.MeshStandardMaterial({color,roughness:.5,emissive:color,emissiveIntensity:glow,side:T.DoubleSide})
 export const WAITING=paint(0xff6a24,.12),TARGET=paint(0x5cf08a,.75)
@@ -22,7 +23,7 @@ export function flags(gate,ground,size=1){
    flag[2].rotation.y=Math.atan2(-(z-gate.z),x-gate.x)
    for(const mesh of flag)mesh.castShadow=true
    lean.add(...flag);post.add(lean,new T.Mesh(foot,dark))
-   return {post,lean,flag,x,y:post.position.y,z,h:1.7*size,r:.09*size,dx:-gate.dz*(side?1:-1),dz:gate.dx*(side?1:-1)}
+   return {post,lean,flag,x,y:post.position.y,z,h:TALL*size+.12,r:POLE*size,dx:-gate.dz*(side?1:-1),dz:gate.dx*(side?1:-1)}
  })
 }
 export function paintPost(post,material){for(const mesh of post.flag)mesh.material=material}

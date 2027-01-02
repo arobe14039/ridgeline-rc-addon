@@ -141,9 +141,7 @@ export function holdOnRamp(rig,box){
 }
 
 // ---- The time trial --------------------------------------------------------------------
-// A checkpoint also counts for who passes it on the banks beside the lane, `wide` metres from its middle. Only the
-// start is as wide as its line.
 // Restarts are given, since a car needs a run-up for the next jump.
-export const bigDipper=RAMP?{id:'big-dipper',course:1,name:trial.name,once:true,tall:true,start:trial.start,gates:trial.gates.map(({ground,posts,wide,...g})=>({...g,y:ground,posts,...wide&&{reach:wide}})),spots:trial.restarts}:null
+export const bigDipper=RAMP?{id:'big-dipper',course:1,name:trial.name,once:true,tall:true,start:trial.start,gates:trial.gates.map(({ground,posts,wide,...g})=>({...g,y:ground,posts})),spots:trial.restarts}:null
 // Pins, map and menus.
 export const rampPlaces=RAMP?[['The Big Dipper',213,141,'Mega ramp'],['Dipper Climb',90,UP.z,'Way up to the mega ramp']]:[]

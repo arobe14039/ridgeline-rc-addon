@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.301.0
+
+**Checkpoints count between the flags, or when you hit one**
+
+- Going past beside the flags no longer counts on any course. On The High Line the train's track used to pass every checkpoint.
+- A jump through the flags still counts, and so does touching a flag with any part of the vehicle. Far above or below does not.
+- "Missed a checkpoint" shows as soon as you go past beside the flags.
+- Best times stay, except those that went past a checkpoint beside its flags.
+
 ## 1.300.3
 
 - The first short sound of the small games, such as a bubble popping, is heard now. It was silent until its recording had arrived.
