@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.300.1
+
+**Setting a dare alone no longer stutters**
+
+- Marking the end of a dare while nobody else was there stopped the picture for a moment. Now it goes straight on.
+
 ## 1.300.0
 
 **The Kitchen of Unreal version 56**
