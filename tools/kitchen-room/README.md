@@ -10,7 +10,7 @@ ridgeline-unreal). Building it in the browser takes half a minute and 3 GB, so i
    pictures and `kitchen-room*.bin`; `solids.mjs raw` writes `kitchen-solid.bin` (what is solid, on a grid of a quarter metre). At its end `thin.mjs` lists poles and hollow legs there: wheels pass them by, the body is held out.
 
 What moves (kind `mover:...` in meta.json, and `train`) is left out of both packs: it is drawn and solid by itself, see `roomparts.js`.
-Made from ridgeline-unreal b7fdd173 (version 55).
+Made from ridgeline-unreal 74ca1fe3 (version 56).
 
 ## Crumbtown Express and the mouse hole
 

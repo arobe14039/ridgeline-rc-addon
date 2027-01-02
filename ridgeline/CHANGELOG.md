@@ -1,10 +1,20 @@
 # Changelog
 
-## 1.299.1
+## 1.300.1
 
 **Setting a dare alone no longer stutters**
 
 - Marking the end of a dare while nobody else was there stopped the picture for a moment. Now it goes straight on.
+
+## 1.300.0
+
+**The Kitchen of Unreal version 56**
+
+- The Crumb Bowl is over half again as big, with wider goals, a smaller and heavier ball, and an invisible dome that keeps you and the ball in. Planes and helicopters still fly through.
+- The eggs watch from a new stand under The Big Dipper, and the score hangs on the other side.
+- The dancers, the band and the bride in the pantry are solid.
+- Umbrellas by the pantry hang up, so no car gets stuck in them.
+- Noodle Canyon's sign no longer stands in the Helter-Skelter.
 
 ## 1.299.0
 

@@ -1,7 +1,7 @@
 // The Crumb Bowl in the browser: draws the ball and the score on two rows of beads, and says who scored. roambowl.js has the rules.
 // The shapes are from ridgeline-unreal, scripts/kitchen/export/room/crumbbowl.js, things().
 import * as T from 'three'
-import {ball,SCORE,FIRST,PITCH,words} from './roambowl.js'
+import {ball,SCORE,FIRST,PITCH,holdUnder,words} from './roambowl.js'
 import {addPart} from './roomparts.js'
 const {min,max,abs,atan2,sqrt,hypot,PI}=Math,teal=0x2f7f7c,red=0xc23b2c,mustard=0xd9a441,blue=0x2f6f9a,cream=0xf6ead0,LATE=.12
 // Leather patches on a dark ball: twelve of five corners in four colors, twenty of six.
@@ -37,7 +37,7 @@ export function createFootball(o){
    b.castShadow=b.receiveShadow=true;b.userData.item=true;mesh.add(b);root.add(mesh)
    for(const r of rows){r.castShadow=true;r.frustumCulled=false;r.userData.item=true;root.add(r)}
    built={rows};lay(0,true)
-   off=addPart({box:{x0:PITCH.x-45,x1:PITCH.x+45,z0:PITCH.z-30,z1:PITCH.z+30},hold:rig=>rig===o.sim()?o.shove(rig,[thing]):0})
+   off=addPart({box:{x0:PITCH.x-45,x1:PITCH.x+45,z0:PITCH.z-30,z1:PITCH.z+30},hold:(rig,b)=>max(holdUnder(rig,b),rig===o.sim()?o.shove(rig,[thing]):0)})
  }
  // Beads wait at one end of their rod and slide to the other, the nearest to the gap first. Seen from the pitch, west is on the right.
  function lay(dt,all){

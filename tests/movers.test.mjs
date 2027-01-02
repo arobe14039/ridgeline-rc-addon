@@ -28,3 +28,6 @@ test('they cheer for a car and for a horn',()=>{
  for(let i=0;i<40;i++)live(1/30,[{x:x+60,y,z}]);const quiet=s.pose[2]
  honk(x+60,y,z);for(let i=0;i<40;i++)live(1/30,[{x:x+60,y,z}]);assert(quiet<.2&&s.pose[2]>1.4)
 })
+test('the couples round the cake and its band are solid',()=>{
+ const hold=parts.at(-1).hold;for(const n of ['waltz0','band0','bride']){const s=slots.find(s=>s.n===n);live(1/30,[{x:299,y:-26,z:-125}]);const b=outline(model),[x,y,z]=[s.m[12],s.m[13],s.m[14]],q=rig(x+.3,y-b.low+.05,z+.2);hold(q);assert(Math.hypot(q.p.x-x,q.p.z-z)>.8,n)}
+})

@@ -9,7 +9,7 @@ import {createHoist,swing,carry} from './hoist.js'
 import {atStart,LINGER} from './spawn.js'
 import {items as goods,SCALE,turned,reachOf} from './roamwork.js'
 import {sugar,walls,GATE,LANE} from './roamgrater.js'
-import {ball,boards,floorAt,GLOVE,PITCH} from './roambowl.js'
+import {ball,boards,dome,floorAt,GLOVE,PITCH} from './roambowl.js'
 const {min,max,hypot,sin,cos,abs}=Math
 const clamp=(n,a,b)=>min(b,max(a,n))
 const fixed=surface(paperHeight,undefined,true)
@@ -28,7 +28,7 @@ stages.scale={items:goods,sample:()=>SCALE.y,origin:SCALE.z-32,west:SCALE.x-32,p
 // The sugar of The Grater Escape (roamgrater.js), between the lane's walls and three gates that move.
 stages.lane={items:[sugar],sample:()=>LANE.y,origin:LANE.z-32,west:144,pitch:1,count:64,low:LANE.y-3,friction:.45,outside:(x,z)=>x<146||x>205||z<-92||z>-33,slabs:walls,gates:[GATE,GATE,GATE]}
 // The Crumb Bowl (roambowl.js): its ball between the boards, and two gloves that move.
-stages.bowl={items:[ball],sample:floorAt,origin:PITCH.z-36,west:PITCH.x-36,pitch:.5,count:144,low:PITCH.y-3,friction:.6,outside:(x,z)=>Math.abs(x-PITCH.x)>45||Math.abs(z-PITCH.z)>30,slabs:boards,gates:[GLOVE,GLOVE]}
+stages.bowl={items:[ball],sample:floorAt,origin:PITCH.z-36,west:PITCH.x-36,pitch:.5,count:144,low:PITCH.y-3,friction:.6,outside:(x,z)=>Math.abs(x-PITCH.x)>45||Math.abs(z-PITCH.z)>30,slabs:boards,mesh:dome(),gates:[GLOVE,GLOVE]}
 const round=n=>Math.round(n*1000)/1000
 const xyz=v=>[v.GetX(),v.GetY(),v.GetZ()]
 const bodyPos=s=>[s.state[1],s.state[7],s.state[2]]
@@ -101,6 +101,13 @@ async function kitchenWorld(course=1){
    const b=create(new J.BoxShape(tmp,.02),x,y,z,J.EMotionType_Static),[s,c,u,v]=[sin(turn/2),cos(turn/2),sin(pitch/2),cos(pitch/2)]
    pos.Set(x,y,z);rot.Set(c*u,s*v,-s*u,c*v)
    bodies.SetPositionAndRotation(b.GetID(),pos,rot,J.EActivation_DontActivate)
+ }
+ // Faces that stop things from one side only.
+ if(stage.mesh){
+   const {P,I}=stage.mesh,list=new J.TriangleList(),none=new J.PhysicsMaterialList();list.resize(I.length/3)
+   I.forEach((n,i)=>{const at=list.at(i/3|0).get_mV(i%3);at.x=P[n*3];at.y=P[n*3+1];at.z=P[n*3+2]})
+   const cfg=new J.MeshShapeSettings(list,none),made=cfg.Create();if(!made.IsValid())throw Error('Invalid mesh')
+   create(made.Get(),0,0,0,J.EMotionType_Static,1,0,{friction:.05});made.Clear();J.destroy(cfg);J.destroy(list);J.destroy(none)
  }
  const gates=(stage.gates??[]).map(half=>{tmp.Set(...half);return create(new J.BoxShape(tmp,.02),0,stage.low-40,0,J.EMotionType_Kinematic)})
  // Where gate i is after the next step.
