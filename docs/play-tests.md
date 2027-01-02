@@ -20,3 +20,5 @@ GAME_URL=http://localhost:3101 COURSE=3 node tools/play-test.cjs all            
 - The driver is simple. Look at the place before you call something a fault of the game: does it drive into a wall on its own?
 - `tools/play-test/lines.json` has the middle of each way and the steps of the jobs. `tools/play-test/tasks.mjs` writes it from the
   Unreal version's `scripts/playtest/plan.json`. New jobs and games are added there.
+
+Two more hooks for scripts of your own: `games.aimAt()` is the place the driver heads for in a small game, `games.dareSet` has the dare's own functions.

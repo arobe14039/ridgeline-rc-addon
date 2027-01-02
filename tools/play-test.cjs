@@ -17,7 +17,7 @@ async function open(browser,name){
  })
  // The clock and the checkpoints of the run.
  await page.route(/\/ghost\.js/,async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace(/return \{(?=[^}]*begin)/,'return {get testing(){return lap},')})})
- await page.route(/\/roamgames\.js/,async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('const api={','const api={dareSet:dares,get testing(){return now},aim(){const g=now.game,r=row(g,me());return g&&r?goal(g,r):null},')})})
+ await page.route(/\/roamgames\.js/,async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('const api={','const api={dareSet:dares,get testing(){return now},aimAt(){const g=now.game,r=row(g,me());return g&&r?goal(g,r):null},')})})
  await page.goto(url+'/?room='+name+'&course='+(process.env.COURSE??1))
  await page.waitForFunction(()=>window.PT?.ready())
  return page
