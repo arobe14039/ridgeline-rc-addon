@@ -173,9 +173,10 @@ export function placeRoom(scene,{oak}){
  }
  const t=pack.oak,n=t.length/8,g=new T.BufferGeometry(),pick=(a,w)=>new T.BufferAttribute(Float32Array.from({length:n*w},(_,i)=>t[(i/w|0)*8+a+i%w]),w)
  g.setAttribute('position',pick(0,3));g.setAttribute('normal',pick(3,3));g.setAttribute('uv',pick(6,2));const tops=new T.Mesh(g,oak);tops.receiveShadow=tops.castShadow=true;tops.name='wall worktops';scene.add(tops)
+ // Declared above the return: refine() runs later and needs them set.
+ let fine=null,asked=false,turn=0
  return {material:room,food,print,lamps,panes:pack.panes,dusk,update(t,at){time.value=t;if(at)behindWalls(at);if(at&&t>3&&!isLean())refine(at)}}
  // High and Ultra: the finest shape of what is close by, one square a frame. What is left behind is given back.
- let fine=null,asked=false,turn=0
  function refine(at){
    if(!asked){asked=true;Promise.all(['kitchen-room-fine.bin',...ways.length?['kitchen-ways-fine.bin','kitchen-larder-fine.bin']:[]].map(loadRoom)).then(l=>{fine=new Map(l.flatMap(p=>p.cells.map(c=>[(c.g??'')+c.f+c.o,[p,c]])))},()=>setTimeout(()=>{asked=false},30000))}
    if(!fine)return
