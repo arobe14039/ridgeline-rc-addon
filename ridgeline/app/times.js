@@ -24,7 +24,9 @@ export function createTimes({driver,vehicles,changed,podium=()=>{},store=localSt
  // What the server has seen counts for one layout of a trial. After a change,
  // a time that is slower than an old one there is still news.
  const version=id=>events.find(e=>e.id===id).version
- const seen=(id,run)=>{const {times,of}=sent();return of[id]===version(id)&&times[id]<=run.time}
+ // So does a new rule: since 1.301.0 a run must go between the flags, and a slower one may replace one that did not.
+ const rule=id=>version(id)+' flags'
+ const seen=(id,run)=>{const {times,of}=sent();return of[id]===rule(id)&&times[id]<=run.time}
  const refused=new Map()
  const post=(path,body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({player:driver.player,name:driver.name,...body}),signal:AbortSignal.timeout(20000)})
@@ -35,7 +37,7 @@ export function createTimes({driver,vehicles,changed,podium=()=>{},store=localSt
      if(status!==204&&status!==400)return false
      refused.set(id,status===400&&run.time)
    }catch{return false}
-   note(record=>{record.times[id]=run.time;record.of[id]=version(id)})
+   note(record=>{record.times[id]=run.time;record.of[id]=rule(id)})
    return true
  }
  function note(change){

@@ -11,6 +11,7 @@ import {counts} from './tuning.js'
 import {createHoops} from './airfield.js'
 import {Rush} from './airrace.js'
 import {facts,stub} from './cards.js'
+import {outline} from './props.js'
 const $=id=>document.getElementById(id)
 // Blue is your own best run. Gold is the fastest anyone has driven.
 const shell=gold=>new T.MeshLambertMaterial({color:gold?0xffd060:0x7fdcff,emissive:gold?0xb06a10:0x1c7fb8,transparent:true,opacity:.34})
@@ -123,7 +124,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
  function begin(next,sim){
    exit()
    event=next
-   lap=new Lap(event,dt);watch=event.offroad?new Watch(event):null;byCourse[event.course]?.reset();rush=event.ring?new Rush(event):null
+   lap=new Lap(event,dt,{ground:world?.ground,box:car=>outline(car.model)});watch=event.offroad?new Watch(event):null;byCourse[event.course]?.reset();rush=event.ring?new Rush(event):null
    best=loadBest(localStorage,storage,event.id,sim.model.id)
    vehicleId=sim.model.id
    dress(OWN,sim.model.id,best)
@@ -163,7 +164,7 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
  function roam(course,scene,ground,racing=false){
    exit()
    for(const id of [...ghosts.keys()])removeGhost(id)
-   world={scene}
+   world={scene,ground}
    if(applause){applause.clear();scene.add(applause.object)}
    const here=events.filter(e=>e.course===course)
    rings=here.find(e=>e.ring);hoops.show(scene,null)
@@ -189,6 +190,8 @@ export function createTrials({storage,times,dt,build,fit,pose,start,applause,fin
  function moved(recovered){
    if(!lap)return
    if(!recovered&&!lap.done){lap.void();idle()}
+   // A plane flies on from before the ring it missed, and the next miss is told again.
+   if(recovered&&event.ring&&lap.missed){lap.missed=false;idle()}
    lap.jump();rush?.clear()
  }
  // Where the last checkpoint puts a driver back, or null outside a trial run.

@@ -56,7 +56,7 @@ import {createPhoto} from './photo.js'
 import {createBlocked} from './blocked.js'
 import {createTalk,hornOf,tintOf,EARSHOT} from './talk.js'
 import {createRoamGames,roamPodium} from './roamgames.js'
-import {events,eligible,clock,medalOf} from './trials.js'
+import {events,eligible,clock,medalOf,checkSaved} from './trials.js'
 import {createApplause} from './applause.js'
 import {createTreasure} from './treasurescape.js'
 import {byCourse} from './stages.js'
@@ -591,6 +591,8 @@ const driver=createDriver(seatNumber,(name,fromAccount)=>{
 })
 // Runs of a vehicle that is gone are driven by one of about the same size.
 const ghostRig=(id,settings)=>{const model=fleet.find(m=>m.id===id);return tune(model.retired?fleet[START]:model,settings?.slice(0,1))}
+// Best times from before checkpoints had to be passed between their flags, see cut() in trials.js.
+for(const m of fleet){const kit={box:outline(ghostRig(m.id))};for(const e of events)for(const seat of ['','p2:','p3:','p4:'])checkSaved(localStorage,seat,e.id,m.id,kit)}
 const times=createTimes({driver,vehicles:fleet.map(m=>m.id),changed(){
  trials.update();challenge.refresh();fillBoards()
 },podium(){setTimeout(()=>{if(!arrival)account.invite('board')},1800)}})

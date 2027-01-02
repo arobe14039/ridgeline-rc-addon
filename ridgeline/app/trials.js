@@ -5,6 +5,7 @@ import {tourPath,tourLength,tourStart} from './pizzeria.js'
 import {loop as garageLoop,loopLength as garageLength,HALF as GARAGE} from './bay.js'
 import {stages} from './stages.js'
 import {rings,pass} from './rings.js'
+import {LAP_FLAGS,bodyAt,overLine,checkpoint,wentPast} from './passing.js'
 import {bigDipper} from './megaramp.js'
 import {roomTrials} from './roomtrials.js'
 const {abs,hypot,floor,round,max,min,sqrt}=Math
@@ -17,9 +18,8 @@ const FIELDS=12
 // Seconds added for each fault in an offroad trial. The clock never stops.
 export const FAULT=5
 
-// A gate is a line across the lane. The height window keeps stacked decks
-// apart but still counts a car that crosses in the air. `over` is for a gate with
-// nothing above it that cars fly over in a high arc.
+// A gate is a line across the lane between two flags. passing.js says when it counts. `over` is how far above the floor it
+// still does: 5 where another lane may run above, 8 elsewhere.
 // Laps set on an older layout do not match and are ignored.
 function fingerprint(points,rules=RULES){
  let hash=rules
@@ -52,7 +52,7 @@ export const tours=[
  circuit('pizza-run','Pizza Run',tourPath,tourLength,6.6,24,tourStart,1),
  circuit('garage-circuit','Garage Circuit',garageLoop,garageLength,GARAGE+.4,26,{x:96,z:28,a:-Math.PI/2},3),
  // The mega ramp: once from the tower to the dinner table instead of round and round.
- ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:20})),version:fingerprint(bigDipper.gates,FASTER)}]:[]
+ ...bigDipper?[{...bigDipper,gates:bigDipper.gates.map(g=>({...g,over:8})),version:fingerprint(bigDipper.gates,FASTER)}]:[]
 ]
 // Everything a driver can start. Circuits are laps, but one with `once` ends at its last gate. Offroad trials run once from
 // the first gate to the last, from checkpoint to checkpoint, for anything with
@@ -82,22 +82,37 @@ export function goalOf(event,best){
  return have==='Platinum'?null:have==='Gold'?['Platinum',platinum]:['Gold',gold]
 }
 
-// Fraction of the step at which a car moving from a to b crosses, or -1.
-export function crossing(gate,a,b){
+// Gate i as passing.js wants it. `ground(x,z,y)` gives the height of the floor; without it a gate that has no height of
+// its own counts at any.
+export function flagsOf(event,i,ground){
+ const g=event.gates[i],{x,z,dx,dz,half,y}=g,at=(x,z)=>y!==undefined&&event.offroad?y:ground?ground(x,z,y===undefined?2:y+1):y
+ const floor=g.ground??y??at(x,z)
+ return {x,z,dx,dz,half,floor,top:max(floor,y??floor),post:g.posts??posts(g).map(([x,z])=>at(x,z)),over:g.over??(y===undefined?8:5),size:event.offroad||event.ring?1:LAP_FLAGS}
+}
+// Share of the step from a to b at which gate i counts, or -1. Starts and finishes are timed at the line.
+function passes(event,i,flags,a,b,slack=0){
+ const gate=event.gates[i]
  if(gate.radius){
    const hit=pass(gate,a,b)
    return hit&&hit.off<=gate.radius?hit.t:-1
  }
- const s0=(a.x-gate.x)*gate.dx+(a.z-gate.z)*gate.dz
- const s1=(b.x-gate.x)*gate.dx+(b.z-gate.z)*gate.dz
- if(s0>=0||s1<0)return -1
- const t=s0/(s0-s1),x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
- if(abs((z-gate.z)*gate.dx-(x-gate.x)*gate.dz)>(gate.reach??gate.half))return -1
- if(gate.y!==undefined){
-   const y=a.y+(b.y-a.y)*t-gate.y
-   if(y< -2||y>(gate.over??5))return -1
+ return (i===0||i===event.gates.length-1&&single(event)?overLine:checkpoint)(flags,a,b,slack)
+}
+// Until 1.301.0 a checkpoint also counted several metres beside its flags. Follows a run from then along its ghost: did it
+// miss one? The ghost has 15 poses a second, and between them the way is taken as straight.
+export function cut(event,rows,{ground,box}={}){
+ if(event.ring||!(rows?.length>1))return false
+ const SLACK=.35,{gates}=event,last=gates.length-(single(event)?1:0),body=([x,y,z,qx,qy,qz,qw])=>bodyAt({x,y,z},{x:qx,y:qy,z:qz,w:qw},box)
+ let next=1,a=body(rows[0]),flags=flagsOf(event,1,ground)
+ for(let i=1;i<rows.length&&next<last;i++){
+   const b=body(rows[i])
+   if(checkpoint(flags,a,b,SLACK)>=0&&++next<last)flags=flagsOf(event,next,ground)
+   a=b
  }
- return t
+ if(next<last)return true
+ // The last pose stands on the finish itself, which on a lap is the start. Go on a little, from before it to behind it.
+ const end=body(rows.at(-1)),g=flagsOf(event,last%gates.length,ground)
+ return overLine(g,{...end,x:end.x-g.dx,z:end.z-g.dz},{...end,x:end.x+g.dx,z:end.z+g.dz},SLACK)<0
 }
 
 // Marker posts at each end of a gate.
@@ -142,8 +157,9 @@ export class Watch{
 }
 // Runs on physics steps, so slow frames never cost or gain time.
 export class Lap{
- constructor(circuit,dt){
-   this.circuit=circuit;this.dt=dt
+ // `ground` is the height of the floor, `box` gives a car's outline.
+ constructor(circuit,dt,{ground,box}={}){
+   this.circuit=circuit;this.dt=dt;this.ground=ground;this.box=box;this.flags=[]
    this.last=null;this.void()
  }
  void(){
@@ -165,6 +181,7 @@ export class Lap{
    const {p,q}=car
    this.rows.push([p.x,p.y,p.z,q.x,q.y,q.z,q.w,car.steer,...car.wheels.map(w=>w.length)])
  }
+ flagsAt(i){return this.flags[i]??=flagsOf(this.circuit,i,this.ground)}
  // Returns an event name, or null. A finished lap starts the next one.
  step(car){
    const {gates}=this.circuit,{dt}=this
@@ -173,9 +190,10 @@ export class Lap{
    if(this.running)this.time+=dt
    let event=null
    if(a){
+     const to=bodyAt(b,car.q,this.box?.(car)),from={...to,x:a.x,y:a.y,z:a.z},counts=i=>passes(this.circuit,i,this.flagsAt(i),from,to)
      // Flying back over the runway does not restart a ring run, and a trial
      // under way is only restarted by the driver.
-     const line=this.circuit.ring&&car.air||this.circuit.offroad&&this.running?-1:crossing(gates[0],a,b)
+     const line=this.circuit.ring&&car.air||this.circuit.offroad&&this.running?-1:counts(0)
      if(line>=0){
        const over=(1-line)*dt
        if(this.running&&this.next===gates.length){
@@ -189,7 +207,7 @@ export class Lap{
        return 'start'
      }
      if(this.running&&this.next<gates.length){
-       const t=crossing(gates[this.next],a,b)
+       const t=counts(this.next)
        if(t>=0&&single(this.circuit)&&this.next===gates.length-1){
          this.time-=(1-t)*dt
          this.sample(car)
@@ -205,11 +223,12 @@ export class Lap{
          const near=this.missed?null:pass(gates[this.next],a,b)
          if(near&&near.off<gates[this.next].radius*4){this.missed=true;event='missed'}
        }else if(!this.missed){
-         for(let i=this.next+1;i<min(gates.length,this.next+4);i++)if(crossing(gates[i],a,b)>=0){
-           this.missed=true;event='missed'
-         }
+         this.missed=wentPast(this.flagsAt(this.next),from,to)
+         for(let i=this.next+1;i<min(gates.length,this.next+4)&&!this.missed;i++)this.missed=counts(i)>=0
+         if(this.missed)event='missed'
        }
-     }
+     // The finish of a lap is its start line.
+     }else if(this.running&&!this.missed&&!single(this.circuit)&&wentPast(this.flagsAt(0),from,to)){this.missed=true;event='missed'}
    }
    if(this.running&&this.time*RATE>=this.rows.length)this.sample(car)
    return event
@@ -253,12 +272,23 @@ export function loadBest(store,prefix,id,vehicle){
  try{
    const saved=JSON.parse(store.getItem(key(prefix,id,vehicle)))
    const event=find(id),{version,gates}=event
-   if(saved?.version!==version||!(saved.time>0)||!Array.isArray(saved.build))return null
+   if(saved?.version!==version||saved.fair<0||!(saved.time>0)||!Array.isArray(saved.build))return null
    if(saved.splits?.length!==gates.length-(single(event)?2:1)||!saved.splits.every(Number.isFinite))return null
    let rows=null
    try{rows=saved.path?unpack(saved.path,scaleOf(event)):null}catch{}
    return {time:saved.time,faults:saved.faults??0,splits:saved.splits,build:saved.build,rows:rows?.length>1?rows:null}
  }catch{return null}
+}
+// Looks through the saved runs of an event once: those that went past a checkpoint beside its flags start over, all others stay.
+export function checkSaved(store,prefix,id,vehicle,kit){
+ const name=key(prefix,id,vehicle)
+ try{
+   const saved=JSON.parse(store.getItem(name)),event=find(id)
+   if(!saved||saved.fair||saved.version!==event.version||!saved.path)return false
+   saved.fair=cut(event,unpack(saved.path,scaleOf(event)),kit)?-1:1
+   store.setItem(name,JSON.stringify(saved))
+   return saved.fair<0
+ }catch{return false}
 }
 // The time of a run on a layout that has changed since, or null.
 export function outdated(store,prefix,id,vehicle){
@@ -278,7 +308,7 @@ export function loadFastest(store,id,vehicles,prefixes=['','p2:','p3:','p4:']){
 }
 // Returns false if the browser refused to keep the lap.
 export function saveBest(store,prefix,event,vehicle,{time,faults,splits,rows,build}){
- const record={version:find(event).version,time,faults,splits,build}
+ const record={version:find(event).version,fair:1,time,faults,splits,build}
  const id=key(prefix,event,vehicle)
  try{store.setItem(id,JSON.stringify({...record,path:rows&&packed(event,rows)}));return true}catch{}
  // Storage full: the time matters more than the ghost.

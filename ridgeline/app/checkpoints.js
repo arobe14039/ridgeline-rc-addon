@@ -5,6 +5,7 @@
 import * as T from './node_modules/three/build/three.module.js'
 import {flags,paintPost,TARGET,WAITING} from './gates.js'
 import {bend} from './debris.js'
+import {LAP_FLAGS} from './passing.js'
 import {distanceText} from './units.js'
 const {PI,sin,min,max,hypot,atan2,abs}=Math
 const GREEN=0x5cf08a
@@ -32,7 +33,7 @@ export function edge(x,y,behind,width,height,box){
  return {x:cx+dx*k,y:cy+dy*k,out:true,turn:atan2(dx,-dy)}
 }
 // On a lap the flags are larger than in a trial: the lane is wide and the pace high.
-const SIZE=1.5,PIECES=24,WIDE=.16
+const SIZE=LAP_FLAGS,PIECES=24,WIDE=.16
 export function createCheckpoints(){
  const root=new T.Group(),tag=document.getElementById('checkpoint'),v=new T.Vector3()
  // A thin line across the lane, from flag to flag.

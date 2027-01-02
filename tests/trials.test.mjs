@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {inRange} from '../ridgeline/app/challenge.js'
-import {events,circuits,tours,scaleOf,unpack,Lap,crossing,pack,saveBest,loadBest,loadFastest,outdated,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
+import {events,circuits,tours,scaleOf,unpack,Lap,pack,saveBest,loadBest,loadFastest,outdated,ghostAt,clock,gap,RATE} from '../ridgeline/app/trials.js'
 import {Crawler,STEP} from '../ridgeline/app/physics.js'
 import {summit,racer} from '../ridgeline/app/models.js'
 import {tune,clean,counts,isWild} from '../ridgeline/app/tuning.js'
@@ -43,15 +43,6 @@ test(circuits[course].name+' times two laps in the '+model.id,()=>{
    assert.ok(text.length<160000,'ghost size '+text.length)
    for(let i=0;i<rows.length;i+=17)rows[i].forEach((v,j)=>assert.ok(Math.abs(v-copy[i][j])<.004))
  }
-})
-test('gates only count forwards, inside the lane and on the right deck',()=>{
- const gate={x:0,z:0,y:7,dx:1,dz:0,half:3}
- const at=(x,z,y=7)=>({x,z,y})
- assert.ok(Math.abs(crossing(gate,at(-1,0),at(3,0))-.25)<1e-9)
- assert.equal(crossing(gate,at(1,0),at(-1,0)),-1)
- assert.equal(crossing(gate,at(-1,4),at(1,4)),-1)
- assert.equal(crossing(gate,at(-1,0,0),at(1,0,0)),-1)
- assert.ok(crossing(gate,at(-1,0,10),at(1,0,10))>=0)
 })
 // Slide a dummy car through chosen gates.
 function visitor(){

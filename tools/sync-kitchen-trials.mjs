@@ -15,7 +15,7 @@ for(const kind of ['counters','tunnel','mousehole','pantry']){
  for(const {id,name,kind:type,once,course,start,gates,restarts,grade,medals,path,boosts} of trials){
    if(LATER.includes(id))continue
    const e={id,course,name,tall:true,...once&&{once},...id in FELL&&{fell:FELL[id]},...grade&&{grade,medals},...type==='ring'&&{ring:true},start:round(start)}
-   e.gates=gates.map(({ground,y=ground,wide,...g})=>round({...g,y,...wide&&{reach:wide},...type==='lap'&&id!=='helter-skelter'&&{over:12}}))
+   e.gates=gates.map(({ground,y,wide,...g})=>round({...g,y:y??ground,...y===undefined?{over:8}:type!=='ring'&&Math.abs(y-ground)>.01&&{ground},...type==='ring'&&wide&&{reach:wide}}))
    if(boosts)e.boosts=boosts.map(round)
    if(restarts)e.spots=restarts.map(round)
    if(path)e.path=path.map(([x,y,z,half])=>[r(x),r(y),r(z),r(half,2)])

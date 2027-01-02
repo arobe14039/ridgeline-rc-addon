@@ -11,7 +11,8 @@ import {surface,paperHeight,terrainPatches,offKitchen} from '../ridgeline/app/ta
 import {locate,line} from '../ridgeline/app/ramplayout.js'
 import {holdOnRamp} from '../ridgeline/app/megaramp.js'
 import {outline,solids,solidField} from '../ridgeline/app/props.js'
-import {events,eligible,posts,Lap,crossing,restart,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
+import {events,eligible,posts,Lap,flagsOf,restart,scaleOf,pack,unpack,saveBest,loadBest,RATE} from '../ridgeline/app/trials.js'
+import {bodyAt,checkpoint,overLine} from '../ridgeline/app/passing.js'
 import {createTimes} from '../ridgeline/app/times.cjs'
 const {sin,cos,atan2,hypot,max,min,asin,abs}=Math,clamp=(x,a,b)=>max(a,min(b,x))
 const whole=surface(paperHeight,terrainPatches(),true),ground=Object.assign((x,z,y=50,head)=>whole(x,z,y,head),whole),field=solidField(solids(1,ground)),event=events.find(e=>e.id==='big-dipper'),{gates}=event
@@ -84,10 +85,10 @@ test('over the edge is off the map, and the way back keeps the run',()=>{
  assert.ok(lap.done&&!lap.running&&lap.finished.time>time,'ends at the last gate')
  cross(gates[0]);assert.ok(lap.running&&!lap.done&&lap.next===1,'and the start begins another run')
 })
-test('a checkpoint counts on the banks beside the lane too, but not from the counter',()=>{
- for(const [i,g] of gates.entries())for(const [w,ok] of [[7,true],[-16,i>0],[16,i>0],[-22,false],[22,false]]){
-   const at=s=>({x:g.x+g.dx*s-g.dz*w,y:g.y+2,z:g.z+g.dz*s+g.dx*w})
-   assert.equal(crossing(g,at(-1),at(1))>=0,ok,i+' '+w)
+test('a checkpoint counts between its flags only, not on the banks beside the lane',()=>{
+ for(const [i,g] of gates.entries())for(const [w,ok] of [[0,true],[g.half-.5,true],[.5-g.half,true],[g.half+2,false],[-16,false],[16,false]]){
+   const flags=flagsOf(event,i,ground),at=s=>bodyAt({x:g.x+g.dx*s-g.dz*w,y:g.y+1,z:g.z+g.dz*s+g.dx*w},{x:0,y:0,z:0,w:1})
+   assert.equal((i&&i<gates.length-1?checkpoint:overLine)(flags,at(-1),at(1))>=0,ok,i+' '+w)
  }
 })
 test('the flags stand on the curbs, left and right in the right order',()=>{
