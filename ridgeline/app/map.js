@@ -4,7 +4,7 @@
 import {distanceText} from './units.js'
 import {symbols} from './pad.js'
 import {tintOf} from './talk.js'
-const {min,max,hypot,sin,cos,atan2,exp,PI,ceil}=Math
+const {min,max,abs,hypot,sin,cos,atan2,exp,PI,ceil}=Math
 // Metres, x right and z down. above: shown while the vehicle is higher than this, the lowest first.
 const SHEETS={
  1:{x:-178,z:-200,w:550,h:383.96875,name:'Kitchen',levels:[[-999,'Under the floor','kitchen-under'],[-30.5,'The floor','kitchen-floor'],[-5,'Counters and table','kitchen-counters'],[34,'Under the ceiling','kitchen-high']]},
@@ -72,6 +72,26 @@ export function label(spots,full,area,tall,gap){
 }
 // o: what the game knows. course(), sim(), cam, marks(): places with a distance d, run(): {gates, next} or null, aim(): where to go or null,
 // people(): [{name, x, y, z, yaw, tint}], how(): the button as text, or a key as {key}, or nothing.
+// A cut of the map with a dare's start and its mark on it, for its card in the menu. Wide enough that the places can be recognized.
+export function mapCut(course,start,end,wide=384,high=216){
+ const map=SHEETS[course],c=Object.assign(el('canvas'),{width:wide,height:high}),g=c.getContext('2d'),levels=map.levels
+ const need=max(80,abs(start[0]-end[0])/.6,abs(start[2]-end[2])/.5*wide/high),w=min(map.w,map.h*wide/high,need),h=w*high/wide
+ const keep=(v,least,most)=>max(least,min(most,v)),x=keep((start[0]+end[0]-w)/2,map.x,map.x+map.w-w),z=keep((start[2]+end[2]-h)/2-h*.08,map.z,map.z+map.h-h)
+ const at=p=>[keep((p[0]-x)/w*wide,14,wide-14),keep((p[2]-z)/h*high,14,high-14)],[a,b]=[at(start),at(end)]
+ let level=levels[0];for(const l of levels)if(start[1]+.6>l[0])level=l
+ const image=new Image();image.decoding='async'
+ const draw=()=>{
+   g.fillStyle='#e9dcc2';g.fillRect(0,0,wide,high)
+   if(image.naturalWidth){const k=image.naturalWidth/map.w;g.drawImage(image,(x-map.x)*k,(z-map.z)*k,w*k,h*k,0,0,wide,high)}
+   const dot=([u,v],r,color,rim,line)=>{g.beginPath();g.arc(u,v,r,0,7);g.fillStyle=color;g.fill();g.lineWidth=line;g.strokeStyle=rim;g.stroke()}
+   const far=hypot(b[0]-a[0],b[1]-a[1]);for(let d=23;d<far-20;d+=12)dot([0,1].map(i=>a[i]+(b[i]-a[i])*d/far),3,RIM,INK,1.5)
+   dot(a,9,'#1d7a46',RIM,5);dot(b,13,'#c23a22',RIM,2.5)
+   // The mark: a small flag.
+   const [u,v]=b;g.strokeStyle=RIM;g.lineWidth=2;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(u-5,v+7);g.lineTo(u-5,v-6);g.lineTo(u+6,v-6);g.lineTo(u+3,v-2);g.lineTo(u+6,v+2);g.lineTo(u-5,v+2);g.stroke()
+ }
+ draw();image.onload=draw;image.src=globalThis.boot?.card('map-'+level[2])??''
+ return c
+}
 export function createMap(o){
  document.head.append(Object.assign(el('style'),{textContent:CSS}))
  const small=el('button','map'),view=el('canvas'),key=el('span','mapKey'),sheet=el('div','mapSheet'),paper=el('div','','pc'),top=el('div','mapTop'),title=el('strong'),under=el('span'),close=el('button','','tab'),large=el('canvas'),words=el('div','mapWords')

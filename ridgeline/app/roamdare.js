@@ -28,10 +28,11 @@ export function drape(g,x,y,z,turn,height){
  const c=cos(turn),s=sin(turn),p=out[at];for(let i=0;i<p.length;i+=3){const u=p[i]*c+p[i+2]*s,v=p[i+2]*c-p[i]*s;p[i]=u;p[i+2]=v;p[i+1]+=over(u,v)}
  const o=new T.BufferGeometry();names.forEach((n,e)=>o.setAttribute(n,new T.Float32BufferAttribute(out[e],sizes[e])));o.computeVertexNormals();o.computeBoundingSphere();return o
 }
-// `o`: what roamgames.js knows of the game. `tools`: {root, hud, ground, way, say, play, now, company, left}.
-export function createDares(o,{root,ground,way,say,play,now,company}){
+// `o`: what roamgames.js knows of the game. `tools`: {root, ground, way, say, play, now, company,
+// dare: the one this is about, near: the one whose start is nearest, rerun: once more, for who drove alone}.
+export function createDares(o,{root,ground,way,say,play,now,company,dare,near,rerun}){
  let set=null,ask=0,word='',shown='',marks=[]
- const v3=([x,y,z])=>({x,y,z}),me=()=>o.me(),dare=()=>now().dare,mine=d=>d.by===me()
+ const v3=([x,y,z])=>({x,y,z}),me=()=>o.me(),mine=d=>d.by===me()
  const pos=()=>{const {x,y,z}=o.sim().p;return {x,y,z}}
  const title=(d=dare())=>!d?'A dare':mine(d)?'Your dare':d.name+"'s dare"
  const best=d=>d.best===me()?'You':d.bestName
@@ -60,16 +61,17 @@ export function createDares(o,{root,ground,way,say,play,now,company}){
  }
  // D-pad right and left, or B and N.
  function press(yes){
-   if(!set){ask=0;if(yes)again();return}
+   if(!set){ask=0;if(yes&&!rerun())again();return}
    if(set.stage==='on'&&yes)return finish()
    if(set.stage==='ready'&&yes){set.sent=false;return}
    if(yes)return
    set=null;say('No dare this time')
  }
- function again(){
+ // Everybody is asked for it: number n of the list, or the last one.
+ function again(n){
    if(!may())return say('Only for vehicles on the ground, and not during a trial or a game','',4)
    if(busy())return say('One thing at a time: somebody has already asked for something','',4)
-   o.send({do:'dare'})
+   o.send({do:'dare',n})
  }
  const triple=p=>[p.x,p.y,p.z].map(n=>round(n*100)/100)
  function step(dt){
@@ -84,7 +86,7 @@ export function createDares(o,{root,ground,way,say,play,now,company}){
      set.sent=true
      if(!free)return say('One thing at a time: somebody has already asked for something','',4)
      o.send({do:'dare',time:hundredths(set.time),start:triple(set.start),end:triple(set.end),yaw:set.yaw})
-     if(!company()){say('Your dare is set: '+o.clock(set.time)+'. Can you beat it?','good',5);ask=DARE.again;word=''}
+     if(!company()){say('Your dare is set: '+o.clock(set.time)+'. Can you beat it? It is in the list of dares now','good',6);ask=DARE.again;word=''}
      set=null;return
    }
    if(set.stage==='count'){
@@ -104,7 +106,7 @@ export function createDares(o,{root,ground,way,say,play,now,company}){
    o.close();o.teleport({...(p&&abs(p.y-s.y)<.6&&way(s,p)?p:s),a:d.yaw})
  }
  function draw(){
-   const d=o.course()===1?dare():null,key=d?d.n+':'+d.start+d.end:''
+   const d=o.course()===1?near():null,key=d?d.n+':'+d.start+d.end:''
    if(key!==shown&&(!d||roamShape('DareStart'))){
      shown=key;for(const m of marks){m.removeFromParent();m.geometry.dispose()}marks=[]
      if(d)for(const [name,[x,y,z]] of [['DareStart',d.start],['DareEnd',d.end]]){
@@ -116,11 +118,11 @@ export function createDares(o,{root,ground,way,say,play,now,company}){
    return marks.length>0
  }
  return {begin,press,step,line:line_,draw,title,lineOf:line,best,again,
-   get set(){return set},get ask(){return ask},get word(){return word},over(w=''){ask=DARE.again;word=w},
+   get set(){return set},get ask(){return ask},get word(){return word},over(w=''){ask=DARE.again;word=w},rest(){ask=0},
    get held(){return set?.stage==='count'},
    // Whether the two buttons are for a dare right now.
    get asks(){return !!set||ask>0},
    // For the card at its start, for the pin and for the menu.
-   get offer(){return dare()&&may()&&!busy()&&!set&&ask<=0?dare():null},
+   get offer(){return may()&&!busy()&&!set&&ask<=0?near()??null:null},
    clear(){set=null;ask=0;shown='';for(const m of marks){m.removeFromParent();m.geometry.dispose()}marks=[]}}
 }

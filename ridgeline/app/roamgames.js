@@ -72,7 +72,7 @@ export function createRoamGames(o){
    }
    return out
  }
- const dares=createDares(o,{root,ground,way,say,play,now:()=>now,company:()=>company()})
+ const dares=createDares(o,{root,ground,way,say,play,now:()=>now,company:()=>company(),dare:()=>dare(),near:()=>near(),rerun(){if(sole)tryDare(sole.dare);return !!sole}})
  const triple=p=>[p.x,p.y,p.z].map(n=>Math.round(n*100)/100)
  const wide=c=>[...Array(10)].every((_,k)=>[2.6,5.2].every(r=>{const g=ground(c,c.x+cos(k*.628)*r,c.z+sin(k*.628)*r);return g&&abs(g.y-c.y)<.06}))
  // Enough open floor around `p` for a game, or else the nearest place that has it.
@@ -119,6 +119,46 @@ export function createRoamGames(o){
    offered={event,at:performance.now()};echo=null
    setTimeout(()=>o.send({do:'trial',event:String(event)}),o.settling()?500:0);return true
  }
+ // ---- Dares ------------------------------------------------------------------------------------
+ // All dares of the server, and the one driven alone from that list: {n, dare, run, rig}. It looks like a run of the room but is only
+ // in this browser, so nobody else is asked, and others may do something else meanwhile.
+ let book=[],sole=null,tries=0,was_=0
+ const dare=()=>sole?.dare??now.dare,run_=()=>sole?.run??now.run
+ // Whose marks stand on the ground: the one being driven, or else the one that starts nearest.
+ function near(){
+   if(daring()||sole||dares.ask>0)return dare()
+   const {p}=o.sim();let best=null,most=1e9
+   for(const d of book){const l=hypot(d.start[0]-p.x,d.start[1]-p.y,d.start[2]-p.z)-(d.n===was_?4:0);if(l<most){most=l;best=d}}
+   was_=best?.n??0;return best??now.dare
+ }
+ function tryDare(d){
+   const tell=t=>say(t,'',4),i=now.invite,mine=now.run&&now.run.stage!=='result'&&row(now.run,me())
+   if(o.course()!==1)return
+   if(row(now.game,me())||now.party?.in.includes(me())||mine)return tell('Finish what you are in first')
+   if(i&&saidOf(i)==='yes')return tell('It starts in a moment')
+   if(dares.set)dares.press(false)
+   if(o.trial())o.leaveTrial()
+   if(o.flying())o.choose(o.land())
+   d=book.find(x=>x.n===d.n)??d;echo=null;dares.rest()
+   sole={n:d.n,dare:d,rig:o.car(),run:{event:'dare',stage:'count',left:DARE.count,rows:[[me(),0]],gates:{}}}
+   mine_={event:'dare',dare:true,round:'alone '+ ++tries,alone:true,time:0,at:performance.now()}
+ }
+ function soleDone(time){
+   const d=book.find(x=>x.n===sole.n)??sole.dare,any=time>0,beats=any&&time<d.time,still=o.clock(d.time)+' is still the time to beat'
+   sole.run.stage='result';sole.run.rows[0][1]=time;sole.dare=beats?{...d,time,best:me()}:d
+   const word=beats?o.clock(time)+'. You lead this dare now':any?o.clock(time)+'. '+still:still
+   say(word,beats?'good':'',6);play(beats?'win':'done',.7);dares.over(word)
+   if(any)o.send({do:'tried',n:d.n,time})
+   if(beats&&d.best!==me()){saved.won.dare=(saved.won.dare??0)+1;keep()}
+ }
+ // From the server: the whole list, and who has just beaten one of them.
+ function listed({dares:list,told}){
+   book=list
+   for(const w of told??[])if(w.who!==me()){
+     const mine=list.find(d=>d.n===w.n)?.by===me(),it=mine?'your dare':w.of+"'s dare"
+     say(w.led===me()?w.name+' beat your time on '+(mine?'your own dare':it)+': '+o.clock(w.time):w.name+' is the fastest on '+it+' now: '+o.clock(w.time),'',6)
+   }
+ }
  const far={}
  // How far each of them is: gates on a trial, and the nearer to its mark the more on a dare.
  function ahead(r){
@@ -128,6 +168,7 @@ export function createRoamGames(o){
  }
  function ran(was,old){
    const r=now.run,id=me(),row=r?.rows.find(x=>x[0]===id)
+   if(sole){if(!row||r.stage==='result')return;sole=null}
    if(!row){mine_=null;return}
    if(!mine_||mine_.round!==now.round){const alone=r.rows.length<2;mine_={event:r.event,dare:r.event==='dare',round:now.round,alone,time:0,at:performance.now()+(alone||r.event==='dare'?0:min(r.rows.indexOf(row),6)*350)}}
    for(const [n,t] of r.rows)if(n!==id&&t>0&&was?.rows.find(x=>x[0]===n)?.[1]===0&&r.stage==='on')say(who(n)+' finished in '+o.clock(t),'',3)
@@ -144,15 +185,20 @@ export function createRoamGames(o){
    else say(who(first[0])+' wins. '+(row[1]>0?'You are number '+place:'You did not finish'),'',6)
    play(win?'win':'done',.7)
  }
- const give=time=>{mine_.told=true;if(!mine_.alone||mine_.dare)o.send({do:'ran',time})}
+ const give=time=>{mine_.told=true;if(sole)return soleDone(time);if(!mine_.alone||mine_.dare)o.send({do:'ran',time})}
  // On a dare that is on: still on the way to its mark.
- const daring=()=>!!mine_?.dare&&mine_.down&&!mine_.told&&!!now.run&&now.run.stage!=='result'
- function back(){if(!daring())return;dares.line(mine_.turn);mine_.trail=createTrail(o.sim().p)}
+ const daring=()=>!!mine_?.dare&&mine_.down&&!mine_.told&&!!run_()&&run_().stage!=='result'
+ function back(){if(!daring())return;if(sole)return tryDare(sole.dare);dares.line(mine_.turn);mine_.trail=createTrail(o.sim().p)}
  function giveUp(){if(!daring())return;give(-1);say('You gave up')}
  function drive(dt){
    if(offered&&performance.now()-offered.at>1500){const {event}=offered;offered=null;if(!now.invite&&(!now.run||now.run.stage==='result')&&!o.trial())o.startTrial(event)}
    dares.step(dt)
-   const r=now.run,t=mine_;if(!t||!r)return
+   // The one driven alone is over once its result has been read, and without one when something else begins.
+   if(sole&&(row(now.game,me())||now.party?.in.includes(me())||daring()&&(o.trial()||o.car()!==sole.rig)||sole.run.stage==='result'&&dares.ask<=0))sole=mine_=null
+   const r=run_(),t=mine_;if(!t||!r)return
+   if(sole&&t.down&&r.stage==='count'&&(r.left-=dt)<=0)r.stage='on'
+   // Nobody drives on for ever.
+   if(sole&&daring()&&t.time>min(600,max(90,6*sole.dare.time)))return give(-1)
    if(!t.down){
      if(performance.now()<t.at)return
      t.down=true
@@ -160,7 +206,7 @@ export function createRoamGames(o){
      else if(!o.startTrial(t.event)){give(-1);say('Your vehicle cannot drive this trial','',4);return}
    }
    if(!t.go){
-     const n=r.stage==='count'?ceil(left(r.left)):0
+     const n=r.stage==='count'?ceil(sole?r.left:left(r.left)):0
      if(t.alone&&!t.dare||r.stage!=='count'||!n){t.go=true;t.from=performance.now();t.trail=createTrail(o.sim().p);if(!t.alone||t.dare){say('Go!','good',1.5);play('done',.9)}}
      else if(n!==t.said&&n<4){t.said=n;play('cog',.7)}
      return
@@ -168,11 +214,11 @@ export function createRoamGames(o){
    if(t.told||r.stage==='result')return
    if(!t.dare){const g=o.gate();if(!o.onTrial(t.event))give(-1);else if(g!==t.gate&&!t.alone)o.send({do:'gate',n:t.gate=g});return}
    t.time=(performance.now()-t.from)/1000
-   if(o.flying()||o.trial()||!now.dare)return give(-1)
+   const end=dare()?.end;if(o.flying()||o.trial()||!end)return give(-1)
    const s=o.sim(),was=t.trail.last,calm=t.trail.calm
    if(!t.trail.step(s.p,s.v.length(),dt)){back();say('You were put somewhere else, so you start again','bad',4)}
-   else if(calm&&arrives(was,s.p,{x:now.dare.end[0],y:now.dare.end[1],z:now.dare.end[2]})){
-     give(hundredths(t.time));fx.confetti(v.copy(s.p).setY(s.p.y+1.2),36,6);say('You are there: '+o.clock(t.time),'good',4);play('done',.9)
+   else if(calm&&arrives(was,s.p,{x:end[0],y:end[1],z:end[2]})){
+     fx.confetti(v.copy(s.p).setY(s.p.y+1.2),36,6);say('You are there: '+o.clock(t.time),'good',4);play('done',.9);give(hundredths(t.time))
    }
  }
  // What the server cannot know: where there is room.
@@ -554,10 +600,10 @@ export function createRoamGames(o){
    if(!wide&&card)board=null
    if(wide&&card){card.rows=null;if(performance.now()>card.until)card=null}
    const s=dares.set
-   if(!card&&!board&&daring())board={title:dares.title(),under:o.clock(now.dare.time)+' to beat, '+distanceText(hypot(o.sim().p.x-now.dare.end[0],o.sim().p.y-now.dare.end[1],o.sim().p.z-now.dare.end[2]))+' to go',now:'',time:o.clock(mine_.time),rows:[],wide:true,keys:[['Start again','no',back],['Give up','yes',giveUp]]}
+   if(!card&&!board&&daring())board={title:dares.title(),under:o.clock(dare().time)+' to beat, '+distanceText(hypot(...['x','y','z'].map((k,i)=>o.sim().p[k]-dare().end[i])))+' to go',now:'',time:o.clock(mine_.time),rows:[],wide:true,keys:[['Start again','no',back],['Give up','yes',giveUp]]}
    else if(!card&&!board&&s)board={title:'Your new dare',under:s.stage==='ready'?'Ready for the others':s.stage==='count'?'It begins where you stand':'Drive anywhere, then mark the end',now:'',time:o.clock(s.time),rows:[],wide:true,
      keys:[...s.stage==='count'?[]:[[s.stage==='ready'?'Ask everybody':'Mark the end','yes',()=>dares.press(true)]],[s.stage==='ready'?'Throw it away':'Stop','no',()=>dares.press(false)]]}
-   else if(!card&&!board&&dares.ask>0&&now.dare)card={key:['dare',now.dare.n,now.dare.time],icon:'dare',small:'Once more?',title:dares.title(),lines:[dares.word||dares.lineOf()],of:DARE.again,left:dares.ask,ask:['Not now','Drive it again',yes=>dares.press(yes)]}
+   else if(!card&&!board&&dares.ask>0&&dare())card={key:['dare',dare().n,dare().time],icon:'dare',small:'Once more?',title:dares.title(),lines:[dares.word||dares.lineOf()],of:DARE.again,left:dares.ask,ask:['Not now','Drive it again',yes=>dares.press(yes)]}
    const hop=o.hop()
    // On a small screen the length goes into the question.
    const {classList:c}=document.body,tight=hop.asks&&(c.contains('short')||c.contains('narrow')&&c.contains('touch')),went=tight&&hop.news
@@ -566,12 +612,12 @@ export function createRoamGames(o){
    const counts=visible&&counting()
    if(counts)big=String(ceil(left(g.left)))
    else if(visible&&!card&&s?.stage==='count')big=String(ceil(s.left))
-   else if(visible&&mine_?.down&&!mine_.go&&now.run?.stage==='count'){const n=ceil(left(now.run.left));if(n&&n<4)big=String(n)}
+   else if(visible&&mine_?.down&&!mine_.go&&run_()?.stage==='count'){const n=ceil(sole?sole.run.left:left(now.run.left));if(n&&n<4)big=String(n)}
    else if(visible&&wide&&card?.counts&&card.left<=3)big=String(max(1,ceil(card.left)))
    hud.hop(visible&&!board&&!tight?hop.news:null,visible&&!board&&!(wide&&hop.asks&&!tall)?hop.board:null)
    hud.together(visible&&shared());hud.board(board);hud.card(visible?card:null);hud.big(big,counts)
    const t=visible&&!card&&!board&&!hop.news?o.task():null;hud.task(t&&{...t,run:o.hooks})
-   const to=aim=visible&&daring()?{x:now.dare.end[0],y:now.dare.end[1]+1,z:now.dare.end[2]}:visible&&mine&&g.stage!=='over'?goal(g,mine):t?.spot?{x:t.spot[0],y:t.spot[1],z:t.spot[2],task:true}:null
+   const to=aim=visible&&daring()?{x:dare().end[0],y:dare().end[1]+1,z:dare().end[2]}:visible&&mine&&g.stage!=='over'?goal(g,mine):t?.spot?{x:t.spot[0],y:t.spot[1],z:t.spot[2],task:true}:null
    const wants=visible&&mine&&!g.alone&&(g.kind==='butter'||g.kind==='top')&&g.stage!=='over'&&g.holder,prize=wants&&g.holder!==id?bodyOf(g.holder):null
    const {clientWidth:w,clientHeight:h}=o.canvas
    hud.point(to&&onScreen(to,{named:to.named,task:to.task,holder:g?.kind==='butter'&&!g.alone}),prize&&onScreen({x:prize.p.x,y:prize.p.y+(g.kind==='butter'?2.6:3.1),z:prize.p.z},{name:who(g.holder),thing:g.kind==='butter'?'butter':'crown'}),w,h,wants&&g.holder===id?g.kind==='butter'?'butter':'crown':null)
@@ -639,16 +685,21 @@ export function createRoamGames(o){
    // On a dare: as on a trial nobody is in the other's way, and the tow line rests. The tow line also rests while one is set.
    get daring(){return daring()},get setting(){return !!dares.set},
    // For the card at its start.
-   get dareOffer(){const d=dares.offer;if(!d)return null;if(offerOf?.d!==d||offerOf.time!==d.time)offerOf={d,time:d.time,x:d.start[0],y:d.start[1],z:d.start[2],title:dares.title(),kind:'dare',open:()=>true,accept:()=>dares.again(),facts:()=>[dares.lineOf()]};return offerOf},
+   get dareOffer(){const d=dares.offer;if(!d)return null;if(offerOf?.d!==d||offerOf.time!==d.time)offerOf={d,time:d.time,x:d.start[0],y:d.start[1],z:d.start[2],title:dares.title(d),kind:'dare',open:()=>true,accept:()=>tryDare(d),facts:()=>[dares.lineOf(d)]};return offerOf},
    // Its sign: over its start, or over its mark for whoever drives it.
-   get darePin(){const d=now.dare;if(!d||o.course()!==1||dares.set||o.flying())return null;const on=daring(),[x,y,z]=on?d.end:d.start;return {x,y:y+(on?2.6:3.8),z,name:on?'The mark':dares.title(),only:on}},
+   get darePin(){const d=o.course()===1?near():null;if(!d||dares.set||o.flying())return null;const on=daring(),[x,y,z]=on?d.end:d.start;return {x,y:y+(on?2.6:3.8),z,name:on?'The mark':dares.title(d),only:on}},
    // For the menu (drivepage.js): which games this map has, what goes on, and what somebody asked for.
    can:kind=>kind==='order'?open(kind):pool().includes(kind),start,get company(){return company()},
    get live(){const p=now.party;if(!p&&!now.game)return null;const inside=!!p&&(p.in.includes(me())||p.joining.includes(me()));return {party:!!p,kind:now.game?.kind,in:inside,may:!!p&&(inside||!p.podium),host:now.host===me()}},
    join:()=>o.send({do:'join'}),leave:()=>o.send({do:'leave'}),stop:()=>o.send({do:'stop'}),
    get asked(){const i=now.invite;return i?.stage==='asking'?{mine:i.by===me(),by:who(i.by),title:titleOf(i),yes:saidOf(i)==='yes'}:null},answer:yes=>{if(mayAnswer(yes))answer(yes)},
-   // A dare can be set, or the last one driven again. Null where there are none.
-   get dare(){if(o.course()!==1)return null;const d=now.dare;return {set:!!dares.set,run:()=>dares.set?dares.press(false):dares.begin(),old:d&&!dares.set&&{title:dares.title(),by:d.best===me()?'':d.bestName,time:o.clock(d.time),run:()=>dares.again()}}},
+   // Whether I am in a game or a party myself.
+   get inside(){return !!row(now.game,me())||!!now.party?.in.includes(me())},
+   // A dare can be set, and every one driven: run() alone and at once, all() asks everybody. Null where there are none.
+   get dare(){
+     if(o.course()!==1)return null
+     return {set:!!dares.set,run(){if(daring())giveUp();dares.set?dares.press(false):dares.begin()},list:[...book].sort((a,b)=>b.n-a.n).map(d=>({...d,title:dares.title(d),mine:d.best===me(),clock:o.clock(d.time),run:()=>tryDare(d),all:()=>dares.again(d.n)}))}
+   },listed,
    update(dt,visible){
      const g=now.game,has=g?.kind==='butter'&&!g.alone&&g.stage==='on'&&g.holder===me()
      slow+=(has?1:-1)*min(dt/.6,1);slow=max(0,min(1,slow))
@@ -658,7 +709,7 @@ export function createRoamGames(o){
      const r=row(g,me());if(g?.kind==='hide'&&g.stage==='on'&&g.gone&1&&r?.[2])look(g)
      draw(dt);dares.draw();screen(visible)
    },
-   clear(){dares.clear();hud.together(null);now={};mine_=offered=null;echo=sign=null;if(podium)uncheer();rivals.clear();fx.clear();hud.board(null);hud.card(null);hud.show(false);root.removeFromParent()},
+   clear(){dares.clear();hud.together(null);now={};mine_=offered=sole=null;echo=sign=null;if(podium)uncheer();rivals.clear();fx.clear();hud.board(null);hud.card(null);hud.show(false);root.removeFromParent()},
    // One of each, to be drawn once behind the loading screen.
    samples(){if(!things)return [];dressed(o.course()===1);const l=['Butter','TopCrown','Doily','Podium'].map(roamModel),c=roamCrowd('Candy',1);c.setMatrixAt(0,m.identity());c.setColorAt(0,new T.Color(1,1,1));return [...l,c].filter(Boolean)}}
  function hidden(id){const g=now.game,r=row(g,me()),b=row(g,id);return g?.kind==='hide'&&g.stage==='on'&&r?.[2]>0&&!!b&&!b[2]}

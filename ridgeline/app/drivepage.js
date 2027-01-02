@@ -5,6 +5,7 @@ import {button,tile,section,columns} from './menu.js'
 import {assign} from './pad.js'
 import {TITLE,TELL,MODE} from './roamwords.js'
 import {TIME,needsTwo} from './roamrules.js'
+import {mapCut} from './map.js'
 // One line about each trial. A new trial needs one, and a picture card-go-<id>.webp.
 const ABOUT={1:'A fast track round a mown green lawn','pizza-run':'Once round the dinner table','countertop-cruise':'Along the worktops, past window and stove','bakery-row':'Past cookies, a pie and rolling pins',
  'high-line':'Race the train right under the ceiling','helter-skelter':'The long slide down to the floor','big-dipper':'The mega ramp, round the whole Kitchen','larder-run':'Up the pantry shelves and down again',
@@ -13,13 +14,13 @@ const ABOUT={1:'A fast track round a mown green lawn','pizza-run':'Once round th
 const PHOTO={1:'kitchen-cup','tool-time':'any-offroad','crash-test':'any-offroad'},JOB={chest:'spicechest',weigh:'weighin',toast:'toastlaunch',reveal:'bigreveal',grater:'graterescape',hop:'victoryhop'}
 const GAMES=['butter','spill','raid','jam','top','bowl','order','hide'],FULL=8
 const SHELF={party:['Party'],clocked:['Time trials','Against the clock and your best ghost.'],offroad:['Offroad trials','No faults and a good time bring Gold.'],jobs:['Kitchen jobs','Pick one, and you are set down in front of it.'],
- dares:['Dares','Any way from the start to the mark. The fastest wins.'],specials:['Specials','Fill the card while you drive around.'],friends:['Friends here','Who is in the drive, and what you can do together.']}
+ dares:['Dares','Pick one and you stand at its start. Any way to the mark counts.'],specials:['Specials','Fill the card while you drive around.'],friends:['Friends here','Who is in the drive, and what you can do together.']}
 const CSS=`
 #mbody .drivePage{max-width:92rem;margin:0 auto}.cols.drivePage{grid-template-columns:minmax(0,25rem) minmax(0,1fr)}
 .scenes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.9rem}.scenes>*{grid-column:span 4}.scenes>.big{grid-column:span 8;grid-row:span 2}.scenes.seven>:nth-child(n+4){grid-column:span 3}
 #mbody :is(.scene,.poster){position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;margin:0;text-align:left;border:0;border-radius:.75rem;color:var(--brown);background:var(--paper);box-shadow:inset 0 -.25rem #c99a5e,0 .25rem .9rem #0006}
 #mbody .scene{aspect-ratio:1.58;padding:2%;overflow:hidden}#mbody .scene.big{aspect-ratio:auto}.scene .print{width:100%;aspect-ratio:2.35;min-height:0}.scene.big .print{flex:1;aspect-ratio:auto}
-.print{position:relative;display:block;overflow:hidden;border-radius:.3rem;background:var(--faint)}.print img{display:block;width:100%;height:100%;object-fit:cover}.scene.big .print img{position:absolute;inset:0}
+.print{position:relative;display:block;overflow:hidden;border-radius:.3rem;background:var(--faint)}.print :is(img,canvas){display:block;width:100%;height:100%;object-fit:cover}.scene.big .print img{position:absolute;inset:0}
 .print em{position:absolute;top:.4rem;left:.4rem;display:flex;align-items:center;gap:.4rem;padding:.3rem .65rem;border-radius:1rem;background:var(--paper);color:var(--brown);font:700 .9375rem/1.2 A;font-style:normal;white-space:nowrap}.print em .ic{width:1.1rem;height:1.1rem;color:var(--red)}
 .print em.worth{left:auto;right:.4rem}.poster.done .worth{background:var(--green);color:var(--paper)}.poster.done .worth .ic{color:inherit}.print em[data-medal]{background:var(--brown);color:var(--paper)}.print em[data-medal]:before{content:'';width:1rem;height:1rem;border-radius:50%;background:#7a6a60;box-shadow:inset 0 0 0 2px #0003}
 .print em[data-medal=bronze]:before{background:#d89a62}.print em[data-medal=silver]:before{background:#d5dce2}.print em[data-medal=gold]:before{background:#ffcf5c}.print em[data-medal=platinum]:before{background:#baf0fa}.print em[data-medal]:empty{padding:.3rem}
@@ -28,7 +29,7 @@ const CSS=`
 .foot>i{flex:none;display:flex;align-items:center;justify-content:center;gap:.5rem;min-width:2.2rem;height:2.2rem;border-radius:2rem;background:var(--tint);color:var(--brown);font:700 1.3rem/1 A;font-style:normal}.foot>i .ic{width:1.15rem;height:1.15rem}.scene.big .foot>i{height:3.4rem;padding:0 1.1rem 0 1.5rem;background:var(--red);color:var(--paper)}
 #mbody :is(.scene,.poster).dim .print:after{content:'';position:absolute;inset:0;background:#0b10178c}#mbody :is(.scene,.poster).dim{background:#b9b2a5;box-shadow:inset 0 -.25rem #8d7456}.dim .dtl{color:inherit}.poster.dim .worth{background:var(--butter);z-index:1}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(14rem,(100% - 4rem)/5),1fr));gap:1rem}.posters.three{grid-template-columns:repeat(auto-fill,minmax(max(14rem,(100% - 2rem)/3),1fr));max-width:65rem}
-#mbody .poster{padding:.5rem .5rem .9rem}.poster .print{aspect-ratio:16/9}.poster.go{background:#fad98f!important}.poster .ttl{margin:.7rem .4rem .25rem;font:1.625rem/1.05 B}.poster .dtl{flex:1;margin:0 .4rem .65rem;font:500 1rem/1.25 A;color:var(--soft)}.poster.go .dtl{color:inherit}
+#mbody .poster{padding:.5rem .5rem .9rem}.poster .print{aspect-ratio:16/9}.poster.go{background:#fad98f!important}.poster .ttl{margin:.7rem .4rem .25rem;font:1.625rem/1.05 B}.poster .dtl{flex:1;margin:0 .4rem .65rem;font:500 1rem/1.25 A;color:var(--soft)}.poster.go .dtl{color:inherit}.poster .dtl b{display:flex;align-items:center;gap:.4rem;color:var(--brown)}.poster .dtl .ic{flex:none;width:1.2rem;height:1.2rem;color:var(--red)}.poster.done .dtl :is(b,.ic){color:var(--green)}.posters.four{grid-template-columns:repeat(auto-fill,minmax(max(14rem,(100% - 3rem)/4),1fr))}
 .notes{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 .3rem}.notes i{display:flex;align-items:center;gap:.3rem;padding:.2rem .55rem;border-radius:1rem;background:var(--faint);font:700 .875rem/1.3 A;white-space:nowrap}.notes .ic{width:1.05rem;height:1.05rem;color:var(--red)}
 #mbody :is(.scene,.poster):is([data-aim],:focus-visible){outline:.35rem solid var(--hot);outline-offset:0}@media(hover:hover){#mbody :is(.scene,.poster):hover:not(.dim){outline:.2rem solid #fff}}
 .shelf{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap}#mbody .shelf button{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border-radius:.75rem;background:var(--raised)}.shelf strong{font:2.5rem/1 B}.shelf span{font:500 1.125rem/1.3 A;color:var(--dim)}
@@ -40,7 +41,7 @@ const CSS=`
 `
 const el=(tag,name='',text='')=>{const e=document.createElement(tag);if(name)e.className=name;if(text)e.textContent=text;return e}
 const sign=name=>{const t=el('template');t.innerHTML='<svg class="ic"><use href="#i-'+name+'"/></svg>';return t.content.firstChild}
-const print=(name,...on)=>{const box=el('span','print'),image=new Image();image.alt='';image.loading='lazy';image.decoding='async';image.src=globalThis.boot?.card(name)??'';box.append(image,...on.filter(Boolean));return box}
+const print=(name,...on)=>{const box=el('span','print');if(typeof name!=='string'){box.append(name,...on.filter(Boolean));return box}const image=new Image();image.alt='';image.loading='lazy';image.decoding='async';image.src=globalThis.boot?.card(name)??'';box.append(image,...on.filter(Boolean));return box}
 const badge=(text,name='')=>el('em',name,text)
 // o: what the game knows and does, see game.js. act(run): closes the menu, then runs.
 export function createDrivePage(o){
@@ -59,12 +60,13 @@ export function createDrivePage(o){
    b.append(print('go-page-'+photo,pill),foot);b.onclick=()=>open(id)
    return why?bar(b,'Pick a vehicle',lead&&(()=>o.show('vehicle'))):b
  }
- function poster(title,run,{id,detail,photo,verb='Start',mark,value,medal,notes=[],go,done,alt,altSay}){
+ function poster(title,run,{id,leader,detail='',icon='users',photo,verb='Start',mark,value,medal,notes=[],go,done,alt,altSay}){
    const b=el('button','poster'+(go?' go':'')+(done?' done':'')),foot=el('span','notes'),worth=(value||medal!==undefined)&&badge('','worth')
    if(id)b.id=id;b.dataset.verb=verb;b.dataset.say=title
    if(worth){if(done)worth.append(sign('check'));if(medal!==undefined)worth.dataset.medal=medal||'none';if(value)worth.append(value)}
-   notes.forEach((text,i)=>{const n=el('i');if(!i)n.append(sign('users'));n.append(text);foot.append(n)})
-   b.append(print(photo,mark&&badge(mark),worth),el('strong','ttl',title),el('small','dtl',detail),foot);b.onclick=run
+   notes.forEach((text,i)=>{const n=el('i');if(!i)n.append(sign(icon));n.append(text);foot.append(n)})
+   const words=el('small','dtl',detail);if(leader){const b=el('b','',leader);b.prepend(sign('crown'));words.prepend(b)}
+   b.append(print(photo,mark&&badge(mark),worth),el('strong','ttl',title),words,foot);b.onclick=run
    if(alt){
      // X, the right mouse button, or a long press.
      b.alt=alt;b.dataset.alt=altSay;let timer=0,held=false;const rest=()=>clearTimeout(timer)
@@ -102,10 +104,15 @@ export function createDrivePage(o){
      section(pane,'',o.jobs().map(({id,name,what,go})=>{const done=o.games.done(id);return poster(name,act(go),{detail:what,photo:'go-'+JOB[id],verb:'Go there',done,value:done?'Done':'',notes:['Alone or together']})}),'posters three').id='jobs'
    },
    dares(pane){
-     const d=o.games.dare,notes=['Alone or together']
-     const list=[poster(d.set?'Stop this dare':'Set a dare',act(d.run),{id:'dareNew',detail:d.set?'Nobody hears of it':o.games.company?'Mark a place, dare the others':'Mark a place, then beat your time',photo:'go-any-dare',verb:d.set?'Stop':'Start',go:!d.set,notes})]
-     if(d.old)list.push(poster(d.old.title,act(d.old.run),{id:'dareOld',detail:d.old.by?d.old.by+' is the fastest so far':'You are the fastest so far',photo:'go-any-lap',value:d.old.time,notes}))
-     section(pane,'',list,'posters three').id='dareMenu'
+     const d=o.games.dare,{company}=o.games
+     const list=[poster(d.set?'Stop this dare':'Set a dare',act(d.run),{id:'dareNew',detail:d.set?'Nobody hears of it':company?'Mark a place, dare the others':'Mark a place, then beat your time',photo:'go-any-dare',verb:d.set?'Stop':'Start',go:!d.set,notes:['Alone or together']})]
+     // Newest first. One press puts only you at its start; the second way asks everybody in the drive.
+     for(const x of d.list){
+       const p=poster(x.title,act(x.run),{leader:(x.mine?'You lead':x.bestName+' leads')+(o.rig(x.rig)?', '+o.rig(x.rig):''),icon:'flag',photo:mapCut(1,x.start,x.end),value:x.clock,done:x.mine,verb:'Try it',
+         notes:[x.tries?'Driven '+(x.tries===1?'once':x.tries+' times'):'Nobody tried yet',o.far(x)],...company&&{alt:act(x.all),altSay:'Dare everybody'}})
+       p.dataset.dare=x.n;list.push(p)
+     }
+     section(pane,'',list,'posters four').id='dareMenu'
    },
    specials(pane){
      const box=el('div','goals'),left=el('div'),{lines,cards}=o.specials
@@ -133,7 +140,7 @@ export function createDrivePage(o){
    const top=el('div','shelf'),[name,about]=SHELF[shelf],back=button('',()=>open(''),{icon:'back'}),air=o.flying()&&!o.heli()
    back.setAttribute('aria-label','Back');back.dataset.verb='Back'
    const say=shelf==='party'?o.games.company?'Pick a game, and everybody in the drive is asked to join in.':'Pick a game. It starts right away.':about
-   top.append(back,el('strong','',shelf==='clocked'&&air?'Ring trials':name),el('span','',say+((shelf==='clocked'||shelf==='offroad')&&o.touch()?' Hold one to only go there.':'')))
+   top.append(back,el('strong','',shelf==='clocked'&&air?'Ring trials':name),el('span','',say+((shelf==='clocked'||shelf==='offroad')&&o.touch()?' Hold one to only go there.':shelf==='dares'&&o.touch()&&o.games.company&&o.games.dare.list.length?' Hold one to dare everybody.':'')))
    const box=el('div','drivePage pane');box.append(top);asked(box);SHOW[shelf](box);pane.append(box)
  }
  function front(pane){
@@ -159,7 +166,7 @@ export function createDrivePage(o){
    if(o.has('clocked'))put('clocked',plane?'blue':'tomato',clocked.filter(best).length+' of '+clocked.length+' driven',{title:plane?'Ring trials':undefined,detail:'Race the clock and your ghost',photo:plane?'rings':'clocked',...clocked.length?{}:{why:'Not with this vehicle',lead:true}})
    if(o.has('offroad'))put('offroad','butter',offroad.filter(e=>gold(o.medal(e,best(e)))).length+' of '+offroad.length+' Gold',{detail:'Climb for a medal',...offroad.length?{}:{why:'You need a truck for these',lead:true}})
    const jobs=o.jobs();if(jobs.length)put('jobs','butter',jobs.filter(j=>games.done(j.id)).length+' of '+jobs.length+' done',{detail:'Pull, push and launch things',...event?{why:busy}:air?land:{}})
-   if(games.dare)put('dares','mint',games.kept.won.dare?games.kept.won.dare+' beaten':'',{detail:'Mark a place, dare the others',...event||live?{why:busy}:air?land:{}})
+   if(games.dare){const all=games.dare.list,n=all.filter(d=>!d.mine).length;put('dares','mint',n?n+' to beat':all.length?'You lead '+(all.length>1?'all '+all.length:'it'):'',{detail:'Beat a time, or set your own',...event||games.inside?{why:busy}:air?land:{}})}
    put('specials','blue',o.specials.lines.filter(l=>l.done).length+' of 3 done',{detail:'Three small goals on the way',...event?{why:busy}:{}})
    const here=o.friends.names.length;if(here)put('friends','mint',here+' in the drive',{detail:'Go to them, and things for two'})
    const grid=section(things,'',cards,'scenes'+(cards.length>6?' seven':''));grid.id='things'

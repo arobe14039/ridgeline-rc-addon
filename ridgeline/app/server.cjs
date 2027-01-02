@@ -115,6 +115,16 @@ const {createMembers}=require('./members.cjs'),{createAccounts}=require('./accou
 const {catalog,itemOf,keyOf}=require('./catalog.js')
 const DATA=process.env.RC_DATA??'/data'
 const times=createTimes(openStore(DATA))
+// Dares outlive a drive, like the best times (darebook.js).
+let saveDares=()=>{}
+const dareBook=require('./darebook.js').createDareBook((()=>{
+ const dir=openStore(DATA,'dares','Dares'),file=dir&&require('node:path').join(dir,'dares.json');let saved=[]
+ if(file&&fs.existsSync(file))try{saved=JSON.parse(fs.readFileSync(file,'utf8'))}catch(e){console.error('The saved dares could not be read: '+e.message);try{fs.renameSync(file,file+'.bad')}catch{}}
+ // At most once in two seconds, and before the server stops.
+ let waiting=null
+ saveDares=()=>{if(!waiting)return;const list=waiting;waiting=null;try{fs.writeFileSync(file+'.new',JSON.stringify(list));fs.renameSync(file+'.new',file)}catch(e){console.error('Dares were not saved: '+e.message)}}
+ return {saved,save(list){if(!file)return;if(!waiting)setTimeout(()=>saveDares(),2000).unref();waiting=list}}
+})())
 const memberStore=openStore(DATA,'members','Accounts')
 // Keys and passwords from the Configuration tab in Home Assistant, readable only
 // before the server gives up root. A server elsewhere sets them in its environment.
@@ -315,7 +325,7 @@ hub.on('connection',(s,r)=>{
  if(room.drivers.size>=seatsOf(room)){s.close(4008,'Room full');return}
  room.shared??=sharedRoom(room)
  room.wire??=createWire()
- room.roam??=createRoam(room,{hire:()=>++id,world:kind=>kitchenWorld(kind)})
+ room.roam??=createRoam(room,{hire:()=>++id,world:kind=>kitchenWorld(kind),book:dareBook})
  s.full=true
  s.on('pong',()=>{s.quiet=0})
  s.page=page
@@ -416,7 +426,7 @@ setInterval(()=>{
    const {drivers,shared}=room
    try{
      room.roam?.tick(.033)
-     for(const told of [room.roam?.text(),room.roam?.progress()])if(told)for(const s of drivers)if(s.readyState===1)s.send(told)
+     for(const told of [room.roam?.text(),room.roam?.progress(),room.roam?.dares()])if(told)for(const s of drivers)if(s.readyState===1)s.send(told)
      const stepStart=profile?performance.now():0
      shared.advance(1/30)
      if(profile)worldMs+=performance.now()-stepStart
@@ -462,6 +472,7 @@ if(members.ok){
 openAdmin({manners,keepOut(print){for(const room of rooms.values())if(room.listed)for(const d of [...room.drivers])if(d.print===print)d.close(REMOVED,'Kept out')},members,payments,mail,times,newTimes,rooms,hub,pictures:name=>assets.get('/'+name),reset:secrets('reset_control_room')==='true'})
 // Update or restart: hang up properly, so browsers reconnect at once.
 for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{
+ saveDares()
  try{members.close()}catch(e){console.error(e)}
  for(const s of hub.clients)s.close(1012,'Restarting')
  server.close(()=>process.exit(0));server.closeIdleConnections?.()

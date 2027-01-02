@@ -14,7 +14,7 @@ const screens=[[1920,1080],[1366,768],[1180,820],[820,1180],[1024,640],[883,412]
    await page.route('**/game.js',async r=>{
      const response=await r.fetch()
      await r.fulfill({response,body:(await response.text()).replaceAll('requestAnimationFrame(frame)','').replaceAll('gl.compileAsync(','Promise.resolve(')
-       .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+'\nwindow.tick=()=>frame(last+1000/60);window.open_=show;window.part_=name=>{part=name;redraw()};window.shelf_=name=>{open_("drive");document.querySelector("#page-"+name).click()};window.land_=index=>choose(index)'})
+       .replace('if(quality.post)trailCamera','if(1);else if(quality.post)trailCamera')+'\nwindow.tick=()=>frame(last+1000/60);window.open_=show;window.part_=name=>{part=name;redraw()};window.shelf_=name=>{open_("drive");if(name==="dares")games.listed({dares:[[9,"Somebody Long"],[id,"Tester"]].flatMap(([best,bestName],i)=>[0,1,2].map(k=>({n:i*3+k+1,by:9,name:"Somebody Long",best,bestName,rig:"whirligust-88",time:83.41,start:[0,0,k*30],end:[-85,-28,102],yaw:0,tries:k})))});document.querySelector("#page-"+name).click()};window.land_=index=>choose(index)'})
    })
    await page.goto(url+path);await page.waitForFunction(()=>window.tick)
    return page
