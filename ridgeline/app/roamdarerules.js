@@ -29,3 +29,5 @@ export const rest=time=>max(20,min(90,time*1.5)),most=time=>max(90,min(600,time*
 // Places at the start, by turn: three beside each other, the next three behind them. Metres ahead and to the right.
 export const lane=turn=>[-5.5*Math.floor(turn/3),[0,-3,3][turn%3]]
 export const hundredths=s=>max(1,round(s*100))/100
+// One driven alone, at any time the browser says: no vehicle is faster than 45 m/s, and nobody takes ten minutes.
+export const tried=(time,start,end)=>Number.isFinite(time)&&time<=600&&time>=max(.5,(apart(start,end)-2*DARE.reach)/45)

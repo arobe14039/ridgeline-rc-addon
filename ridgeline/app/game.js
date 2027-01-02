@@ -19,6 +19,7 @@ import {stations,labHeight,labSlabs,offLab,Recorder} from './lab.js'
 import {createCrane,createChase} from './camera.js'
 import {outline,solids,solidField,border,insideWalls,edges as borders} from './props.js'
 import {offTable,offKitchen,bumpProps,kitchenSlabs} from './tabletop.js'
+import {itemOf} from './catalog.js'
 import {tune,clean,fastTune,EARNED,earned as earnedPaints} from './tuning.js'
 import {createArrival,within,upload,showAll} from './arrival.js'
 import {extent} from './extent.js'
@@ -1079,6 +1080,7 @@ function receive(msg){
  }
  if(msg.said){if(chatty())talk.receive(msg.said,msg.near,uid=>others.get(uid)?.seen);return}
  if(arrival&&!arrival.here){hold(msg);return}
+ if(msg.dares){games.listed(msg);return}
  if(msg.roam||msg.work){if(msg.revision===revision){if(msg.roam)games.receive(msg.roam);if(msg.work)chores.receive(msg.work,!!msg.roam)}return}
  if(msg.props){receiveProps(msg);return}
  if(msg.world){if(msg.revision===revision){trying=msg.trials??[];rescue.receive(msg,id)}return}
@@ -1323,6 +1325,8 @@ const approach=event=>winged()?()=>{const r=nearestRunway(event.gates[0].x,event
 const drives=createDrivePage({act,sure,assign,show:tab=>show(tab),redraw:()=>redraw(),turn:at=>turnPage(at),close:()=>panel.close(),deny:()=>sound.item?.('deny',.5,0),say:text=>games.say(text,'',5),guest,
  flying:()=>winged()||selection===HELI,heli:()=>selection===HELI,touch:()=>byTouch(),trial:()=>trials.active?trials.event:null,again:()=>startTrial(),exit:()=>endTrial(),
  events:()=>events.filter(e=>e.course===course&&eligible(e,sim.model.body)),has:kind=>events.some(e=>e.course===course&&!!e.offroad===(kind==='offroad')),best:event=>trials.best(event,sim.model.id),medal:(event,best)=>best?medalOf(event,best):'',
+ // Of a dare: the vehicle of its best time, and how far it goes.
+ rig:id=>itemOf('vehicle:'+id)?.name,far:({start,end})=>distanceText(Math.hypot(...start.map((n,i)=>n-end[i]))),
  clock:t=>clock(t),lead:event=>times.lead(event),enter:event=>enter(event),go:event=>approach(event)(),
  jobs:()=>jobsHere().map(job=>({...job,go(){if(winged()||selection===HELI)choose(landRig);const spot=freeSpot(job.start);teleport(spot);safe.push(spot)}})),
  quick:as=>[as(button('Recover',act(()=>recover()),{icon:'recover'}),'x','Recover'),

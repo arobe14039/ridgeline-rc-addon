@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.302.0
+
+**All dares in one menu**
+
+- Drive, then Dares, now shows every dare that was set, newest first: who set it, the time to beat, who leads and in which vehicle, on a piece of the map with the start and the mark.
+- Pick one and you stand at its start at once: three, two, one, go. Nobody else is asked, and several players can try different dares at the same time.
+- Beat the time and you lead. Everybody in the drive hears of it.
+- To drive one together, hold it (X on a controller, right mouse button) and everybody is asked, as before.
+- Dares stay when everybody has left. The server keeps 24; when it is full, the one nobody has driven for longest goes.
+- On the ground you see the dare whose start is nearest.
+
 ## 1.301.0
 
 **Checkpoints count between the flags, or when you hit one**
