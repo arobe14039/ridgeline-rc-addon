@@ -26,7 +26,8 @@ window.until=(test,seconds)=>{const f=new Function('s','note','return '+test);fo
 window.pick=i=>{choose(i);tick(1)}
 window.runways=runways;Object.defineProperty(window,'course',{get:()=>course});window.aloft=(x,y,z,a)=>{teleport({x,y,z,a,fly:true});tick(1)}
 window.traffic=()=>trials.ghosts.length
-window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
+window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}
+import {flightPath,navigate} from './rings.js'`
    await r.fulfill({response,body})
  })
  const shot=async name=>{
@@ -37,7 +38,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await page.evaluate(()=>document.getElementById('still').remove())
  }
  const text=id=>page.textContent('#'+id)
- const start=+(process.env.COURSE??1),names=['Canyon Rings','Countertop Rings','Bedroom Rings','Training Rings','Backyard Rings']
+ const start=+(process.env.COURSE??1),names=[,'Countertop Rings',,'Training Rings']
  await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=plane-'+start+'-'+Date.now()+'&course='+start)
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  // A car parked anywhere hands over to a plane waiting on a runway.
@@ -72,8 +73,8 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.keyboard.press('r')
  s=await page.evaluate(()=>tick(5));assert.equal(s.air,false)
  // Ring trial with the demo pilot. A crash resumes at the last ring.
- await page.evaluate(()=>{document.querySelector('#menu').click();document.querySelector('#trialStart').click();tick(2)})
- assert.equal(await text('mode'),'RING TRIAL')
+ await page.evaluate(()=>{document.querySelector('#menu').click();document.querySelector('#page-clocked').click();document.querySelector('[data-trial$=rings]').click();tick(2)})
+ assert.equal(await text('trialNote'),'Take off to start')
  await page.evaluate(()=>fly(true))
  s=await page.evaluate(()=>until('s.flown===4',40));assert.ok(s,'flies three rings')
  await page.evaluate(()=>tick(12));await shot('plane-rings-'+start)
@@ -90,7 +91,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>{document.querySelector('#menu').click();[...document.querySelectorAll('.pane button')].find(b=>b.textContent.includes('Main runway')).click()})
  await page.evaluate(()=>tick(170))
  assert.equal(await page.evaluate(()=>traffic()),1)
- assert.match(await text('challengeBoard'),/^1Tester\d:\d\d\.\d{3}$/)
+ assert.match(await text('challengeDetail'),/Best \d:\d\d\.\d{3}/)
  await shot('plane-ghost-'+start)
  // Fly an approach and land with the flaps out.
  if(start===1){
@@ -108,13 +109,14 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  }
  // Cars are not offered rings, and planes are not offered laps.
  await page.click('#menu')
- assert.ok(await page.getByRole('button',{name:/strip/}).count()>0)
+ assert.match(await text('page-clocked'),/Ring trials/)
  await shot('plane-menu-'+start)
  await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Apex 27/}).click()
  s=await page.evaluate(()=>tick(5))
  await page.click('#menu')
- assert.equal(await page.getByRole('button',{name:/Ring trial/}).count(),0)
+ assert.match(await text('page-clocked'),/Time trials/);await page.click('#page-clocked')
+ assert.ok(await page.locator('#laps .poster').count()>0);assert.equal(await page.locator('#laps [data-trial$=rings]').count(),0)
  assert.deepEqual(errors,[])
  console.log('Plane take-off, stunts, ring trial, recovery and ghost passed')
  }finally{await b.close()}

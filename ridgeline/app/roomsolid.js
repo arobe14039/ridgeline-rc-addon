@@ -10,7 +10,7 @@ export const LARDER={x0:242,x1:353,z0:-185.5,z1:-64.5,top:51,door:-123.18,half:1
 export const inLarder=(x,z)=>x>=LARDER.x0&&x<LARDER.x1&&z>LARDER.z0&&z<LARDER.z1
 export const roomIsOpen=()=>!!S
 export function openSolid(buffer){
- const [x0,z0,step,w,d,n]=new Float32Array(buffer,0,6),most=new Uint8Array(buffer,32,w*d),B=new Uint8Array(buffer,32+w*d+(4-w*d%4)%4),tops=new Int16Array(n),lows=new Int16Array(n),first=new Uint32Array(d*Math.ceil(w/16))
+ const [x0,z0,step,w,d,n]=new Float32Array(buffer,0,6),most=new Uint8Array(buffer,32,w*d).slice(),B=new Uint8Array(buffer,32+w*d+(4-w*d%4)%4),tops=new Int16Array(n),lows=new Int16Array(n),first=new Uint32Array(d*Math.ceil(w/16))
  // Written as differences to the piece at the same place from below in the line before, low bytes first.
  const undo=(A,at)=>{const was=new Int16Array(17);let q=0;for(let k=0;k<w*d;k++)for(let i=most[k]-1;i>=0;i--,q++){const z=B[at+q]|B[at+n+q]<<8;A[q]=was[i]+=(z>>>1)^-(z&1)}}
  undo(tops,0);undo(lows,n*2)

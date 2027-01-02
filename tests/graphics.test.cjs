@@ -10,15 +10,17 @@ const assert=require('node:assert/strict')
    await page.route('**/game.js',async route=>{
      const response=await route.fetch()
      const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','')+`
-      window.graphicsState=()=>[gl.domElement.width,gl.domElement.height,gl.shadowMap.enabled,trailTarget.width]
+      window.graphicsState=()=>[gl.domElement.width,gl.domElement.height,gl.shadowMap.enabled,window.trailTarget?.width??1]
       window.parse=parse;Object.defineProperties(window,{scene:{get:()=>scene},quality:{get:()=>quality}})
       window.sampleRate=fps=>{sampleStart=0;for(let i=0;i<=fps*3;i++)adaptResolution(1000+i*1000/fps)}
       window.draw=()=>{frame(last+16);return [gl.info.render.calls,gl.info.render.triangles]}`
      await route.fulfill({response,body})
    })
+   await page.route('**/render.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('function resize(){','window.trailTarget=target;function resize(){')})})
    await page.addInitScript(()=>{localStorage['ridgeline.level']??='high'})
    const state=()=>page.evaluate(()=>graphicsState())
-   await page.goto(process.env.GAME_URL||'http://localhost:3000')
+   // Epic's 4K picture of the Kitchen takes more memory than a test machine has.
+   await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=graphics&course=3')
    await page.waitForFunction(()=>window.graphicsState!==undefined)
    // The old reduced setting maps to Low, and unknown values to High.
    assert.deepEqual(await page.evaluate(()=>['laptop','ultra','medium',null,'toString'].map(parse)),['low','ultra','medium','high','high'])
@@ -28,14 +30,15 @@ const assert=require('node:assert/strict')
      assert.equal(on,shadows)
    }
    const draws=async()=>assert.ok((await page.evaluate(()=>draw())).every(n=>n>0))
-   const pick=async name=>{await page.click('#homeSettings');await page.click('#panel [data-graphics='+name+']');assert.equal(await page.getAttribute('#panel [data-graphics='+name+']','aria-pressed'),'true');await page.click('#close')}
+   const settings=async()=>{await page.click('#menu');await page.click('[data-tab=settings]');await page.click('[data-part=Picture]')}
+   const pick=async name=>{await settings();await page.click('#panel [data-graphics='+name+']');assert.equal(await page.getAttribute('#panel [data-graphics='+name+']','aria-pressed'),'true');await page.click('#close')}
    await near(3072,1728,true)
    await pick('ultra')
    await near(3840,2160,true)
    // Auto measures the device. This computer draws in software, so Auto is Low.
    await pick('auto')
    await near(960,540,false)
-   await page.click('#homeSettings');assert.match(await page.textContent('#graphicsNote'),/Now on Low/);await page.click('#close')
+   await settings();assert.match(await page.textContent('#graphicsNote'),/Now on Low/);await page.click('#close')
    await pick('low')
    await near(960,540,false)
    await page.evaluate(()=>sampleRate(20))
@@ -44,7 +47,6 @@ const assert=require('node:assert/strict')
    await near(960,540,false)
    await pick('medium')
    await near(1600,900,true)
-   await page.click('#hquick')
    await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('ONLINE'))
    await page.reload()
    await page.waitForFunction(()=>window.graphicsState&&document.querySelector('#players').textContent.includes('ONLINE'))

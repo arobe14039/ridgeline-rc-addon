@@ -21,7 +21,6 @@ window.spot=o=>{const s=sin(o.a),c=cos(o.a);put(o.x+s*o.back,o.z+c*o.back,o.a)}
 window.items=kind=>debris.items.filter(o=>o.spec.kind===kind).map(o=>({i:o.index,x:o.p.x,y:o.p.y,z:o.p.z,moved:o.moved,off:o.home?o.p.distanceTo(o.home.p):0}))
 window.go=c=>socket.send(JSON.stringify({revision,course:c}))
 window.here=()=>course
-window.trunks=()=>fixed.list.filter(o=>o.r>.075&&course===0)
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
      await r.fulfill({response,body})
    })
@@ -37,26 +36,11 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  try{
  const course=+(process.env.COURSE??1),room='props-'+Date.now()
  const page=await open(room,course)
- if(course===0){
-   const [trunk]=await page.evaluate(()=>trunks())
-   assert.ok(trunk)
-   assert.ok((await page.evaluate(()=>items('stone').length))>500)
-   // Hills turn some runs aside, so try a few stones.
-   const near=(await page.evaluate(()=>items('stone').filter(o=>Math.hypot(o.x,o.z)<45))).slice(0,10)
-   for(const o of near){
-     await page.evaluate(o=>spot({x:o.x+.8,z:o.z,a:0,back:1.6}),o);await page.keyboard.down('w')
-     await page.evaluate(()=>tick(70));await page.keyboard.up('w')
-   }
-   const kicked=await page.evaluate(()=>items('stone').filter(o=>o.moved&&o.off>.2).length)
-   console.log('stones kicked',kicked);assert.ok(kicked>0)
-   await shot(page,'stones')
- }
- if([1,2,4].includes(course)){
-   const kinds=course===4?['cone','tin','baseball']:course===1?['cone','placard']:['cone','car','block']
+ if(course===1){
+   const kinds=['cone','placard']
    for(const kind of kinds){
      const list=await page.evaluate(k=>items(k),kind)
-     // In the Backyard, pick ones on level ground.
-     const o=course===4?list[{cone:13,tin:0,baseball:0}[kind]]:kind==='block'?list.find(o=>o.x<-100):kind==='placard'?list[4]:list[kind==='car'?18:3]
+     const o=list[kind==='placard'?4:3]
      await page.evaluate(o=>spot({x:o.x+.15,z:o.z,a:0,back:6}),o);await shot(page,kind+'-before')
      await page.keyboard.down('w')
      await page.evaluate(()=>tick(75));await shot(page,kind+'-hit')

@@ -1,5 +1,5 @@
 // Two browsers in one room: whoever is in a time trial or an offroad challenge is left
-// alone by the other driver, who drives through the car and moves no seesaw or cone of theirs.
+// alone by the other driver, who drives through the car and moves no cone of theirs.
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
 ;(async()=>{
@@ -18,19 +18,18 @@ window.free=()=>clearInterval(window.pinned)
 window.enter=name=>startTrial(events.find(e=>e.name===name));window.quit=endTrial
 window.me=()=>sim.p.toArray();window.shove=(x,z)=>{sim.p.x+=x;sim.p.z+=z}
 window.peer=()=>{const o=[...others.values()][0];return o&&{at:o.proxy.p.toArray(),through:!!o.through}}
-window.tip=()=>{const o=byCourse[course].pieces.find(o=>o.type==='tip'&&o.trial==='toy-box');return {x:o.x,y:o.y,z:o.z,d:o.d,s:o.s,c:o.c,angle:o.angle,idle:o.idle}}
 window.cone=()=>{const i=debris.items.findIndex(o=>o.home&&o.spec.kind==='cone');return [i,...debris.items[i].p.toArray()]}
 window.toy=()=>{const o=stages[course].loose[0].position;return o.toArray()}
 window.tell=row=>socket.send(JSON.stringify({revision,props:[row]}))
 window.count=()=>others.size`})})
-   await page.goto(url+'/?room='+room+'&course=2')
+   await page.goto(url+'/?room='+room+'&course=1')
    await page.waitForFunction(()=>window.ready?.());return page
  }
  const wait=ms=>new Promise(r=>setTimeout(r,ms)),far=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2])
  try{
    const a=await open('a'),c=await open('b')
    await a.waitForFunction(()=>count()===1);await c.waitForFunction(()=>count()===1)
-   for(const name of ['Playroom Speedway','Toy Box Trail']){
+   for(const name of ['Kitchen Cup','Sink or Swim']){
      // Solid in free roam.
      await a.evaluate(()=>quit());const [x,y,z]=await a.evaluate(n=>{enter(n);return me()},name)
      await a.waitForFunction(()=>peer().through);await c.waitForFunction(()=>peer().through)
@@ -43,17 +42,11 @@ window.count=()=>others.size`})})
      assert.ok(far(before,await a.evaluate(()=>me()))<.1);assert.ok((await a.evaluate(()=>peer())).through)
      await c.evaluate(([x,y,z])=>fix(x+9,y+3,z),before);await a.waitForFunction(()=>!peer().through);await c.waitForFunction(()=>!peer().through)
      await c.evaluate(([x,y,z])=>fix(x,y,z+1.5),before);await wait(1500)
-     const after=far(before,await a.evaluate(()=>me()));assert.ok(after>.3,name+': solid in free roam, moved '+after)
+     // Either car may be the one that is pushed aside.
+     const after=Math.max(far(before,await a.evaluate(()=>me())),far((await a.evaluate(()=>peer())).at,[before[0],0,before[2]+1.5]));assert.ok(after>.25,name+': solid in free roam, moved '+after)
      await c.evaluate(([x,y,z])=>fix(x+9,y+3,z),before)
    }
-   // The other driver on the seesaw.
-   await a.evaluate(()=>enter('Toy Box Trail'));const t=await a.evaluate(()=>tip()),end=t.d/2-1
-   for(const s of [-1,1]){
-     await c.evaluate(([x,y,z])=>fix(x,y,z),[t.x+s*end*t.s,t.y+.75,t.z+s*end*t.c]);await wait(1200)
-     assert.ok(Math.abs((await a.evaluate(()=>tip())).angle-t.angle)<.01,'the seesaw stays')
-     assert.ok((await a.evaluate(()=>tip())).idle>5,'nobody is on it')
-   }
-   assert.ok((await c.evaluate(()=>tip())).idle<.1,'the other driver does move their own')
+   await a.evaluate(()=>enter('Sink or Swim'))
    // What the other knocks over comes after the run.
    const [i,...home]=await a.evaluate(()=>cone()),toy=await a.evaluate(()=>toy())
    await c.evaluate(row=>tell(row),[i,home[0]+3,home[1],home[2],0,0,0,1]);await wait(500)

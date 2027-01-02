@@ -16,21 +16,22 @@ window.tick=(n=1)=>{for(let i=0;i<n;i++)frame(last+90)};window.ready=()=>{tick()
  }
  // The second one is a guest, so nobody is sent away.
  const host=await open('Waffle'),guest=await open('Tea')
- await guest.click('#online');const row=guest.locator('#drivers li',{hasText:'Waffle'})
- await row.getByRole('button',{name:'Block or report'}).click()
- assert.equal(await guest.evaluate(()=>document.activeElement.textContent),'Block')
- assert.equal(await row.locator('button').evaluateAll(all=>all.every(e=>e.getBoundingClientRect().height>=44)),true)
- if(shots){await row.scrollIntoViewIfNeeded();await guest.screenshot({path:shots+'/block.png'})}
- await row.getByRole('button',{name:'Cancel'}).click();assert.equal(await row.getByRole('button',{name:'Mute'}).count(),1)
- await row.getByRole('button',{name:'Block or report'}).click();await row.getByRole('button',{name:'Report bad driving'}).click()
- await guest.locator('#blocked li',{hasText:'Waffle'}).waitFor();assert.match(await row.textContent(),/Blocked/)
- if(shots){await guest.locator('#blocked').scrollIntoViewIfNeeded();await guest.screenshot({path:shots+'/blocked.png'})}
+ const row=(page,name)=>page.locator('#drivers .seat',{hasText:name}),tool=(page,name)=>page.locator('#friend').getByRole('button',{name,exact:true})
+ const friends=async page=>{await page.click('#menu');await page.click('#tab-friends')}
+ await friends(guest);await row(guest,'Waffle').click()
+ assert.equal(await guest.evaluate(()=>document.activeElement.dataset.uid!==undefined),true,'the selection stays on the friend')
+ assert.equal(await guest.locator('#friend button').evaluateAll(all=>all.every(e=>e.getBoundingClientRect().height>=44)),true)
+ if(shots){await row(guest,'Waffle').scrollIntoViewIfNeeded();await guest.screenshot({path:shots+'/block.png'})}
+ await tool(guest,'Mute').click();assert.match(await row(guest,'Waffle').textContent(),/muted/)
+ await tool(guest,'Report').click();await tool(guest,'Back').click();assert.equal(await tool(guest,'Block').count(),1)
+ await tool(guest,'Report').click();await tool(guest,'Bad driving').click()
+ await guest.locator('#blocked').waitFor();assert.match(await row(guest,'Waffle').textContent(),/Blocked/)
  assert.equal(await guest.evaluate(()=>JSON.parse(localStorage.blocked).length),1)
- await guest.locator('#blocked button').click();await row.getByRole('button',{name:'Mute'}).waitFor();assert.equal(await guest.locator('#blocked').count(),0)
+ await guest.click('#blocked');await guest.click('#blocked');await guest.locator('#blocked').waitFor({state:'detached'})
  console.log('Block, report and unblock work')
  // The host blocks: the other one is out at once.
- await host.click('#online');const other=host.locator('#drivers li',{hasText:'Tea'})
- await other.getByRole('button',{name:'Block or report'}).click();await other.getByRole('button',{name:'Block',exact:true}).click()
+ await friends(host);await row(host,'Tea').click()
+ await tool(host,'Block').click();await host.locator('#friend').getByRole('button',{name:/Press again/}).click()
  await guest.waitForURL(u=>!u.search.includes(room));console.log('The host keeps a blocked player out')
  assert.deepEqual(errors,[]);await b.close()
 })().catch(e=>{console.error(e);process.exit(1)})

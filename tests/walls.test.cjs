@@ -6,22 +6,23 @@
 // may only get shorter: never add a new object's gap to it.
 const fs=require('fs'),os=require('os'),path=require('path'),{execFile}=require('child_process')
 const file=path.join(__dirname,'walls.json'),known=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{}
-const wanted=process.argv.slice(2),courses=wanted.length?wanted:['0','1','2','3','4','5','6','7','8'],failed=[]
+const wanted=process.argv.slice(2),courses=wanted.length?wanted:['1','3'],failed=[]
 // Smaller gaps, and spots of a few cells, can't be told from the coarseness of
 // the measurement.
-const COUNTS=.5
+// The Kitchen's room is solid on a grid of a quarter unit (tools/kitchen-room/solids.mjs), which adds up to .71.
+const COUNTS={1:.75,3:.5}
 const look=course=>new Promise((done,fail)=>{
  const out=path.join(os.tmpdir(),`walls-${process.pid}-${course}.json`)
  execFile(process.execPath,[path.join(__dirname,'../tools/find-walls.cjs'),course],{env:{...process.env,OUT:out,MOST:'0'},maxBuffer:1e8},(e,said)=>{
    if(e)return fail(e)
    const {walls}=JSON.parse(fs.readFileSync(out,'utf8'));fs.unlinkSync(out)
    if(!/[1-9]\d{3,} square units/.test(said))return fail(Error(`Course ${course} was not driven: ${said}`))
-   done(walls.filter(w=>w.gap>=COUNTS&&w.cells>3).map(w=>[+w.x,+w.z,+w.gap,w.by]))
+   done(walls.filter(w=>w.gap>=COUNTS[course]&&w.cells>3).map(w=>[+w.x,+w.z,+w.gap,w.by]))
  })
 })
 ;(async()=>{
  const queue=[...courses]
- await Promise.all([0,1,2].map(async()=>{
+ await Promise.all([0].map(async()=>{
    for(let c;c=queue.shift();){
      const found=await look(c),old=known[c]??[]
      const fresh=found.filter(([x,z,gap])=>!old.some(o=>Math.hypot(o[0]-x,o[1]-z)<3&&gap<=o[2]+.35))

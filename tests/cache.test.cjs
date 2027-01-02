@@ -27,12 +27,12 @@ async function stop(){
   const first=await version()
   for(const path of ['/','/index.html','/build.json','/physics.js'])
     assert.equal((await fetch(origin+path)).headers.get('cache-control'),'no-store')
-  browser=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']}))
+  browser=require('./driver.cjs')(await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--disk-cache-size=2000000000']}))
   const page=await browser.newPage({viewport:{width:420,height:340}})
   page.setDefaultTimeout(90000)
   const errors=[]
   // Avoid continuous GPU rendering without intercepting HTTP (routing disables cache).
-  await page.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>fn.name==="frame"?0:raf(fn)})
+  await page.addInitScript(()=>{performance.setResourceTimingBufferSize(2000);const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>fn.name==="frame"?0:raf(fn)})
   page.on('pageerror',e=>errors.push(e.message))
   async function verify(build){
    await page.waitForFunction(()=>document.querySelector('#players').textContent.includes('ONLINE'))
@@ -52,7 +52,8 @@ async function stop(){
   const physics='/content/physics.js',jolt='/content/vendor/jolt-1.1.2.js'
   assert.ok(cold[jolt].bytes>0)
   assert.equal(warm[jolt].bytes,0)
-  await page.evaluate(()=>{localStorage.saved='yes';document.querySelector('#garageBtn').click()})
+  // A timed run holds an update back, see occupy() in ghost.js.
+  await page.evaluate(()=>{localStorage.saved='yes';document.getElementById('trial').dataset.busy='1'})
   await stop()
   fs.appendFileSync(dir+'/physics.js','\nglobalThis.newPhysics=true\n')
   await start(port)
@@ -61,8 +62,8 @@ async function stop(){
   assert.equal((await fetch(origin+'/assets/'+first+'/physics.js')).status,404)
   assert.match((await fetch(origin+'/assets/'+next+'/physics.js')).headers.get('cache-control'),/immutable/)
   await page.evaluate(()=>window.checkBuild())
-  assert.ok(await page.isVisible('#builder'))
-  await Promise.all([page.waitForEvent('load'),page.evaluate(()=>document.querySelector('#builder [data-key=back]').click())])
+  assert.equal(await page.evaluate(()=>document.getElementById('trial').dataset.busy),'1','no reload during a run')
+  await Promise.all([page.waitForEvent('load'),page.evaluate(()=>{document.getElementById('trial').dataset.busy='';window.checkBuild()})])
   const updated=await verify(next)
   assert.notEqual(updated[physics].url,cold[physics].url)
   for(const path of [jolt,'/content/kitchen.jpg','/content/packed/oak.ktx2','/content/node_modules/three/build/three.module.js']){
@@ -71,14 +72,14 @@ async function stop(){
   }
   assert.deepEqual(await page.evaluate(()=>[window.newPhysics,localStorage.saved]),[true,'yes'])
   await stop()
-  fs.appendFileSync(dir+'/world.js','\nglobalThis.newWorld=true\n')
+  fs.appendFileSync(dir+'/wings.js','\nglobalThis.newWorld=true\n')
   const loaded=page.waitForEvent('load')
   await start(port)
   await loaded
   await verify(await version())
   assert.ok(await page.evaluate(()=>window.newWorld))
   assert.deepEqual(errors,[])
-  console.log('Warm cache, garage deferral, reconnect, room and browser storage passed')
+  console.log('Warm cache, no reload during a timed run, reconnect, room and browser storage passed')
  }finally{
   await browser?.close()
   if(server)await stop()

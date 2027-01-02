@@ -905,6 +905,8 @@ window.boot=(()=>{
    job.catch(()=>{delete parts[file]})
    return job
  }
+ // Unpacked for good: the download itself is no longer kept.
+ const spent=file=>{parts[file]=Promise.resolve()}
  let choose
  const pictures=new Promise(r=>{choose=r})
  const later=ms=>new Promise(r=>setTimeout(r,ms))
@@ -945,7 +947,7 @@ window.boot=(()=>{
  })
  ready.catch(()=>{})
  retry.onclick=()=>location.reload()
- return {initial,texture,data,load,choose,parcels,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
+ return {initial,texture,data,spent,load,choose,parcels,url:file=>urls[file],sounds:__SOUNDS__,card:id=>urls['card-'+id+'.webp'],ready,done,build:"__BUILD_ID__",
    finish(){panel.remove()},
    fail(error){
      console.error(error)

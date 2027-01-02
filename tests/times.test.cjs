@@ -27,7 +27,7 @@ window.ghosts=()=>trials.ghosts.length
 window.pick=i=>{choose(i);frame(last+20)}
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return true}return false}
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
-     await r.fulfill({response,body})
+     await r.fulfill({response,body:body+"\nimport {raceLine} from './tabletop.js'"})
    })
    await page.goto(url+path)
    await page.waitForFunction(()=>window.tick)
@@ -100,24 +100,22 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await bo.setViewportSize({width:844,height:390});await bo.evaluate(()=>tick(2))
  await shot(bo,'two-ghosts')
  // A new name in Settings reaches the room and the old times.
- await ann.click('#menu');await ann.click('[data-tab=settings]');
+ await ann.click('#menu');await ann.click('[data-tab=settings]');await ann.click('[data-part="Game and controller"]')
  await ann.screenshot({path:(process.env.SHOTS||'/tmp')+'/settings.png'})
- await ann.click('#nameSwitch')
+ await ann.click('#nameRow')
  await ann.fill('#driverName','Annie');await ann.keyboard.press('Enter');await ann.waitForFunction(()=>!document.querySelector('#driver').open)
- assert.equal(await ann.textContent('#nameSwitch b'),'Annie')
+ assert.equal(await ann.textContent('#nameRow b'),'Annie')
  assert.ok(await ann.isVisible('#panel'),'the menu stays open')
- await ann.click('[data-tab=online]')
- assert.match(await ann.textContent('#boards'),/Kitchen Cup1Annie.*Apex 272Bo/)
+ await ann.click('[data-tab=drive]');await ann.click('#page-clocked')
+ assert.match(await ann.textContent('#trialStart'),/Kitchen Cup.*Annie 0:|Kitchen Cup.*You lead/)
  await ann.screenshot({path:(process.env.SHOTS||'/tmp')+'/boards.png'})
- await bo.evaluate(()=>{window.autopilot=false;document.querySelector('#trialExit').click();document.querySelector('#menu').click();document.querySelector('[data-tab=online]').click()})
- await bo.waitForFunction(()=>document.querySelector('#boards').textContent.includes('1Annie'))
- assert.match(await bo.textContent('#drivers'),/Annie/)
+ await bo.evaluate(()=>{window.autopilot=false;document.querySelector('#trialExit').click();document.querySelector('#menu').click();document.querySelector('#page-clocked').click()})
+ await bo.waitForFunction(()=>/Annie 0:|You lead/.test(document.querySelector('#trialStart').textContent))
  await bo.screenshot({path:(process.env.SHOTS||'/tmp')+'/boards-phone.png'})
- await bo.click('[data-tab=drive]')
- assert.match(await bo.textContent('#trialStart'),/best 0:.*record 0:.* by Annie/)
+ await bo.click('[data-tab=friends]');assert.match(await bo.textContent('#drivers'),/Annie/)
  // The name is remembered, and only asked for once.
  await ann.goto(url+'/');await ann.waitForFunction(()=>window.tick)
- assert.equal(await ann.textContent('#homeName span'),'Annie')
+ assert.equal(await ann.evaluate(()=>localStorage.driverName),'Annie')
  await ann.screenshot({path:(process.env.SHOTS||'/tmp')+'/home.png'})
  await ann.click('#hquick');await online(ann)
  assert.deepEqual(errors,[])

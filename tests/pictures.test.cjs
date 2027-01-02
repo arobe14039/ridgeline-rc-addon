@@ -6,7 +6,8 @@ const url=process.env.GAME_URL||'http://localhost:3000'
 const cases=[['medium',true,'compressed'],['medium',false,'plain'],['high',true,'plain']]
 ;(async()=>{
  const b=await chromium.launch({...process.env.CHROMIUM&&{executablePath:process.env.CHROMIUM},args:['--no-sandbox','--enable-unsafe-swiftshader']})
- await Promise.all(cases.map(async ([level,able,wanted])=>{
+ // One after the other: the whole Kitchen three times at once is more than a small computer holds.
+ for(const [level,able,wanted] of cases){
    const page=await (await b.newContext({viewport:{width:320,height:180}})).newPage(),errors=[],asked=[]
    page.setDefaultTimeout(120000)
    page.on('pageerror',e=>errors.push(e.message))
@@ -31,7 +32,7 @@ window.pictures=()=>{const n={compressed:0,plain:0,empty:0};const seen=new Set()
    assert.equal(seen[wanted==='plain'?'compressed':'plain'],0,level+': '+JSON.stringify(seen))
    if(wanted==='plain')assert.equal(packed,0,level+' downloads no copies it cannot use')
    else assert.ok(!asked.some(path=>path.endsWith('/oak.jpg')),'no picture is downloaded twice')
-   console.log(level,able?'':'without compression',JSON.stringify(seen))
- }))
+   console.log(level,able?'':'without compression',JSON.stringify(seen));await page.context().close()
+ }
  await b.close()
 })().catch(e=>{console.error(e);process.exit(1)})

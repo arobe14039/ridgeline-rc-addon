@@ -27,7 +27,7 @@ function forget(key,map){
 }
 // Unpacks the shapes a course needs before it is built, so that they are part
 // of its scenery from the start: simple shading on Low, split where large.
-export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(name=>name==='kitchen-solid.bin'?roomIsOpen()||globalThis.boot.data(name).then(openSolid):/^kitchen-(room|ways|larder)/.test(name)?loadRoom(name):name==='roam-kitchen.bin'?loadJobModels():name.startsWith('roam-')?loadRoamModels():globalThis.boot.data(name)))
+export const scansFor=course=>Promise.allSettled((globalThis.boot.parcels?.[course]??[]).map(name=>name==='kitchen-solid.bin'?roomIsOpen()||globalThis.boot.data(name).then(openSolid).then(()=>globalThis.boot.spent(name)):/^kitchen-(room|ways|larder)/.test(name)?loadRoom(name):name==='roam-kitchen.bin'?loadJobModels():name.startsWith('roam-')?loadRoamModels():globalThis.boot.data(name)))
 function read(buffer){
  const size=new DataView(buffer).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size))),at=4+size
  return {head,at,buffer}

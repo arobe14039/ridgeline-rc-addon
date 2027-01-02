@@ -8,30 +8,26 @@
 // Each x,z,reach draws a map: # stopped far from anything drawn, | stopped at a drawn
 // surface, o drawn but driven through, + drawn, . free, blank not reached.
 const open=require('./course-page.cjs'),fs=require('fs')
-const course=+(process.argv[2]??2),smallest=+(process.env.SMALLEST??.25)
+const course=+(process.argv[2]??3),smallest=+(process.env.SMALLEST??.25)
 const inPage=`
-window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
- const stage=stages[course],scene=stage?.scene??desert,height=stage?stage.solid??stage.height:rockHeight,half=Math.ceil(Math.max(extent+4,edgeOf[course]??0,20))
+window.walls=(smallest,STEP=.1,LOW=.12,TOP=2.2)=>{
+ const stage=stages[course],scene=stage.scene,height=stage.solid??stage.height,[midX,cz,reachOf]=netOf[course],half=Math.ceil(reachOf+4)
  // Longer than wide courses: the drive starts anywhere, so the net covers both.
- const N=Math.round(half*2/STEP),cz=[45,typeof tableCenter==='number'?tableCenter:0][course]??mapZ??0,midX=course>4?0:mapX,X=i=>midX-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
+ const N=Math.round(half*2/STEP),X=i=>midX-half+(i+.5)*STEP,Z=j=>cz-half+(j+.5)*STEP
  const cell=(x,z)=>Math.floor((x-midX+half)/STEP)+Math.floor((z-cz+half)/STEP)*N
  const layers=[0,1].map(()=>({f:new Float32Array(N*N).fill(NaN)})),stops=[]
  // A vehicle reaches as high as TOP: whatever hangs lower stops its roof.
- const RIDE=1,HEAD=1.2,lane=course>4?raceCourses[course].layout:null
+ const RIDE=1,HEAD=1.2
  const stuck=(x,z,f)=>{const near=fixed.near(x,z);if(near)for(const p of near)if((p.x-x)**2+(p.z-z)**2<p.r*p.r&&p.y1>f+.2&&p.y0<f+TOP)return p;return null}
  const queue=[],enter=(k,f)=>{
    for(const l of layers){const g=l.f[k];if(g!==g){l.f[k]=f;queue.push(k,f,l===layers[0]?0:1);return}if(Math.abs(g-f)<1.3)return}
  }
- {const from=lane?lane.beside(20):sim.p,y=lane?lane.level(from.p,0)+.5:sim.p.y;enter(cell(from.x,from.z),height(from.x,from.z,y,HEAD))}
+ enter(cell(sim.p.x,sim.p.z),height(sim.p.x,sim.p.z,sim.p.y,HEAD))
  for(let q=0;q<queue.length;q+=3){
    const k=queue[q],f=queue[q+1],i=k%N,j=(k-i)/N
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
      const I=i+a,J=j+b;if(I<0||J<0||I>=N||J>=N)continue
-     const x=X(I),z=Z(J),on=lane?.near(x,z)
-     // On a race track the barrier ends the drive: nothing beyond it can be touched.
-     if(lane&&(!on||(on.off>0?on.off-on.p.right:-on.off-on.p.left)>0))continue
-     // Past the edge of the desert there is no land, and the game brings you back.
-     if(course===0&&offWorld(x,z))continue
+     const x=X(I),z=Z(J)
      const h=height(x,z,f+RIDE,HEAD)
      if(h<f-25)continue
      const p=stuck(x,z,h)??stuck(x,z,f)
@@ -110,7 +106,8 @@ window.walls=(smallest,STEP=course>4?.16:.1,LOW=.12,TOP=2.2)=>{
  window.shown=(x,z,r,D)=>{let t='';D??=Math.max(.1,r/40);const c=Math.round(D/STEP);for(let j=Math.round((z-r-cz+half)/STEP);j<(z+r-cz+half)/STEP;j+=c){for(let i=Math.round((x-r-midX+half)/STEP);i<(x+r-midX+half)/STEP;i+=c){let s=' ',rank=0;const put=(q,n)=>{if(n>rank){rank=n;s=q}};for(let b=0;b<c;b++)for(let a=0;a<c;a++){const k=(j+b)*N+i+a;if(bad.has(k))put('#',6);else if(through.has(k))put('o',5);else if(good.has(k))put('|',4);else if(drawn[0][k]||drawn[1][k])put('+',3);else if(layers[0].f[k]===layers[0].f[k])put('.',2)}t+=s}t+=String.fromCharCode(10)}return t}
  return {walls,ghosts,reached:Math.round(queue.length/3*STEP*STEP),triangles:count}
 }
-const edgeOf=[,,,,,130,130,130,130]
+// Middle and half width of the net: the Kitchen's tables and the whole Proving Ground. The Kitchen's floor is too large for it.
+const netOf={1:[41,-8,110],3:[84,65,146]}
 `
 ;(async()=>{
  const {browser,page}=await open(course,inPage)

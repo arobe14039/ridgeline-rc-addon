@@ -1,5 +1,5 @@
 // In the real game a truck has its fast gears in free roam, its trail gears in an
-// offroad trial and in 4L, and its race gears in a race.
+// offroad trial and in 4L.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const url=process.env.GAME_URL||'http://localhost:3000'
@@ -25,10 +25,10 @@ window.trial=()=>startTrial(events.find(e=>e.offroad&&e.course===course));window
    const [fast,slow]=await page.evaluate(i=>{pick(i);const fast=pace();gearbox();const slow=pace();gearbox();return [fast,slow]},index)
    assert.ok(fast>stock*1.8,index+' reaches '+fast);assert.ok(slow<4,index+' in 4L '+slow)
  }
- await page.goto(url+'/?room=roamed'+Date.now()+'&course=0')
+ await page.goto(url+'/?room=roamed'+Date.now()+'&course=1')
  await page.waitForFunction(()=>window.ready?.())
  const seen=await page.evaluate(()=>{pick(1);const roam=gears();trial();const inside=gears();leave();return [roam,inside,gears()]})
- assert.deepEqual(seen.map(([high,quick])=>[+high.toFixed(1),quick]),[[15.4,true],[7.7,false],[15.4,true]])
+ assert.deepEqual(seen.map(([high,quick])=>[+high.toFixed(1),quick]),[[27.5,true],[7.7,false],[27.5,true]])
  assert.deepEqual(errors,[])
  console.log('Trucks are fast in free roam only.')
  await b.close()
