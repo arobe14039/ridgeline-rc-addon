@@ -32,7 +32,7 @@ window.slide=(z,way)=>{sim.p.x=way;sim.p.z=z;sim.v.set(10,0,0);sim.omega.set(0,0
  }
  assert.equal(news,'Tandem slide with Badger. That is 1 of 7 moments')
  await soon(two,()=>document.getElementById('cableStatus').textContent.startsWith('Tandem slide with Waffle'))
- await two.tap('#menu');await two.getByRole('tab',{name:'Online'}).tap()
- assert.equal(await two.locator('#moments .done').count(),1);await two.locator('#moments').scrollIntoViewIfNeeded();await shot(two,'moments')
+ await two.tap('#menu');await two.tap('#page-friends')
+ assert.equal(await two.locator('#moments .tile>b',{hasText:'Done'}).count(),1);await two.locator('#moments').scrollIntoViewIfNeeded();await shot(two,'moments')
  assert.deepEqual(errors,[]);await b.close();console.log('Moments pass')
 })().catch(e=>{console.error(e);process.exit(1)})

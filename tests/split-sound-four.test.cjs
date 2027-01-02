@@ -13,6 +13,7 @@ const assert=require('node:assert/strict')
      const map=JSON.parse(document.querySelector('script[type=importmap]').textContent).imports
      const from=name=>import(map[Object.keys(map).find(k=>k.endsWith('/'+name))])
      const [{createSound},{summit}]=await Promise.all([from('audio.js'),from('models.js')])
+     const {choice,toggle}=await from('menu.js');Object.assign(window,{choice,toggle})
      const {tune}=await from('tuning.js'),T=await import('three')
      document.body.replaceChildren();document.body.className=''
      window.made=[]
@@ -35,14 +36,14 @@ const assert=require('node:assert/strict')
      window.drop=()=>{seats.pop().leave();frames4.pop().remove()}
      // Every engine at its own speed, as in a race.
      const cars=[5,6,6.6,7.2].map(sim),state={low:false,course:1,dt:.02,impact:0,hit:0}
-     window.song=window.still=false
-     setInterval(()=>still||seats.forEach((s,i)=>{s.update(cars[i],state,paused[i]);s.music(song,1,false)}),20)
+     window.still=false
+     setInterval(()=>still||seats.forEach((s,i)=>{s.update(cars[i],state,paused[i])}),20)
      // The average and the highest level over a second or so.
      window.level=async(n=4)=>{let sum=0,top=0;for(let i=0;i<n;i++){await new Promise(r=>setTimeout(r,380));const d=new Float32Array(16384);made[0].meter.getFloatTimeDomainData(d);for(const v of d){sum+=v*v;top=Math.max(top,Math.abs(v))}}return {rms:Math.sqrt(sum/n/16384),top}}
      sound.unlock({type:'pad'})
    })
    const level=n=>p.evaluate(n=>level(n),n),settle=ms=>p.waitForTimeout(ms),count=()=>p.evaluate(()=>loops.size)
-   await p.waitForFunction(()=>made.length&&loops.size>4);await settle(1500)
+   await p.waitForFunction(()=>made.length&&loops.size>2);await settle(1500)
    const one=await level(),alone=await count()
    await p.evaluate(()=>add());await settle(1200)
    const two=await level(),pair=await count()
@@ -52,12 +53,11 @@ const assert=require('node:assert/strict')
    assert.ok(four.rms<two.rms*1.2&&four.rms>two.rms*.75,'four are as loud as two')
    assert.ok(four.top<1,'nothing clips')
    assert.ok(all-pair<=2*(pair-alone)+2,'each seat only adds its own vehicle')
-   // The tires crunch now and then, which would count as well.
-   await p.evaluate(()=>{for(const s of seats)s.arm();still=true});await settle(1500)
+   await p.evaluate(()=>{still=true});await settle(1500)
    // The countdown, a blast and a knock reach all four within a moment and sound once.
    const heard=run=>p.evaluate(async run=>{const from=shots;for(const s of seats){eval(run)(s);await new Promise(r=>setTimeout(r,15))}return shots-from},run)
    const solo=run=>p.evaluate(run=>{const from=shots;eval(run)(seats[0]);return shots-from},run)
-   for(const run of ['s=>s.tone(660,.16)','s=>s.tone(1320,.6)','s=>s.item("horn",.8,0)','s=>s.knock("cone",6,3,0)']){
+   for(const run of ['s=>s.tone(660,.16)','s=>s.tone(1320,.6)','s=>s.item("trick",.8,0)','s=>s.knock("cone",6,3,0)']){
      await settle(500)
      const together=await heard(run);await settle(700)
      assert.equal(together,await solo(run),run);assert.ok(together>0,run)
@@ -67,22 +67,14 @@ const assert=require('node:assert/strict')
    // A copy that is much closer is not lost.
    await settle(300);assert.equal(await p.evaluate(()=>{const from=shots;seats[1].item('hit',.1,0);seats[2].item('hit',1,0);return shots-from}),2)
    await p.evaluate(()=>still=false)
-   // One vacuum cleaner behind two players.
-   const before=await count()
-   await p.evaluate(()=>{window.chaser=setInterval(()=>seats.forEach((s,i)=>s.chase([.2,.9,.5,0][i],0)),20)})
-   await p.waitForFunction(n=>loops.size>n,before);await settle(800)
-   const chasing=await count()
-   assert.ok(chasing-before<=2,'one loop, not one for each: '+(chasing-before))
-   await p.evaluate(()=>{clearInterval(chaser);seats.forEach(s=>s.chase(0,0))})
-   // Music and the place play on while player one has a menu open, and stop with everybody.
-   await p.evaluate(()=>{song=true;paused=[true,true,true,false]});await settle(2500)
+   // The place plays on while player one has a menu open, and stops with everybody.
+   await p.evaluate(()=>{paused=[true,true,true,false]});await settle(1500)
    assert.ok((await level()).rms>.005,'the last one still hears it')
-   assert.equal(await p.evaluate(()=>[...loops].filter(l=>l.buffer.duration>40).length),1,'one song')
    await p.evaluate(()=>paused=[true,true,true,true]);await settle(900)
    assert.ok((await level(1)).rms<.0005)
-   await p.evaluate(()=>{song=false;paused=[false,false,false,false]});await settle(1500)
+   await p.evaluate(()=>{paused=[false,false,false,false]});await settle(1500)
    const full=await count()
-   await p.evaluate(()=>{seats[3].menu(frames4[2].contentDocument.body);drop()});await settle(500)
+   await p.evaluate(()=>{seats[3].menu(frames4[2].contentDocument.body,{choice,toggle,friends:{get:()=>true,set(){}}});drop()});await settle(500)
    assert.ok(await count()<full,'the sources of that seat stop')
    assert.ok((await level()).top<1)
    await p.evaluate(()=>{drop();drop()});await settle(1200)

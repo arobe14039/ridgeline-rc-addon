@@ -297,8 +297,10 @@ export function engine(ctx,load,{ready=recordings(ctx,load),quiet=false,out=ctx.
  // With a pitch, the sound is a note and keeps to it.
  const item=(name,power,pan=0,pitch)=>{
    // The games on the Kitchen's floor have a recording of their own, fetched when the first of them sounds.
-   if(floorClips[name]){ready('kitchen');strike('kitchen',floorClips[name],name,power,pitch??1,pan,0,pitch!==undefined);return}
-   ready('items');strike('items',clips[name],name,power,pitch??1,pan,0,pitch!==undefined)}
+   const bank=floorClips[name]?'kitchen':'items',asked=ctx.currentTime
+   const play=()=>strike(bank,floorClips[name]??clips[name],name,power,pitch??1,pan,0,pitch!==undefined)
+   // The first one waits for its recording. One that would come far too late is left out.
+   ready[bank]?play():ready(bank).then(buffer=>{if(buffer&&ctx.currentTime-asked<.8)play()})}
  // ---- Surroundings -----------------------------------------------------------------
  const ambience={}
  let here=-1

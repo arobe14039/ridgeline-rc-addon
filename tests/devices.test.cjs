@@ -16,7 +16,7 @@ const url=process.env.GAME_URL||'http://localhost:3000',only=process.env.ONLY?.s
 window.go=i=>socket.send(JSON.stringify({revision:arrival?.room.revision??revision,course:i}))
 window.pickLevel=setGraphics
 window.vehicleCount=fleet.length;window.drive=i=>{choose(i);return selection}
-window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:stages.map((s,i)=>+(i?!!s:!!rockHeight)).join('').replace(/0+$/,''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
+window.look=()=>({course,busy:!!arrival||joining,preset,choice:picked,built:[1,3].filter(i=>stages[i]).join(''),textures:gl.info.memory.textures,geometries:gl.info.memory.geometries,limit:gl.capabilities.maxTextureSize,note:document.querySelector('#cableStatus').textContent})
 const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()=>loser`})})
    if(route)await route(page)
    await page.goto(url+path)
@@ -28,11 +28,11 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
    async tablet(){
      const page=await open({profile:devices['iPad Mini landscape']})
      assert.equal((await page.evaluate(()=>look())).choice,'auto')
-     const first=await visit(page,2)
-     assert.equal(first.built,'001','only this course is kept')
-     await visit(page,1)
-     const again=await visit(page,2)
-     assert.equal(again.built,'001')
+     const first=await visit(page,1)
+     assert.equal(first.built,'1','only this course is kept')
+     await visit(page,3)
+     const again=await visit(page,1)
+     assert.equal(again.built,'1')
      console.log('tablet',JSON.stringify([first,again]))
      assert.ok(again.textures<=first.textures+6&&again.geometries<=first.geometries+30,'a second visit holds no more than the first')
      await page.context().close()
@@ -55,14 +55,8 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
        P.getParameter=function(n){return n===37446?'NVIDIA GeForce RTX 4070 Ti':get.call(this,n)}
        Object.defineProperty(navigator,'deviceMemory',{get:()=>8});Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})
        localStorage['ridgeline.level']='low'}})
-     await visit(page,2)
-     assert.equal((await visit(page,1)).built,'011','the last course stays for a quick way back')
-     // The desert is one scene for good. It must come back whole.
-     const one=await visit(page,0);assert.equal(one.built,'11')
-     await visit(page,3);await visit(page,2)
-     const two=await visit(page,0)
-     console.log('computer',JSON.stringify([one,two]))
-     assert.equal(two.built,'101')
+     assert.equal((await visit(page,1)).built,'13','the last course stays for a quick way back')
+     const two=await visit(page,3);console.log('computer',JSON.stringify(two));assert.equal(two.built,'13')
      await page.context().close()
    },
    // A device that takes the graphics memory for a while.
@@ -70,7 +64,7 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
      const page=await open()
      await page.evaluate(()=>context().loseContext())
      await page.waitForSelector('#arrival:not([hidden])')
-     assert.match(await page.textContent('#arrival'),/Restoring graphics/)
+     assert.match(await page.textContent('#arrival'),/needed its graphics memory/)
      await page.evaluate(()=>context().restoreContext())
      await page.waitForSelector('#arrival',{state:'hidden'})
      await page.evaluate(()=>context().loseContext())
@@ -106,15 +100,15 @@ const loser=gl.getContext().getExtension('WEBGL_lose_context');window.context=()
    // TVs from 2022 on run Chromium 94 or later, without these.
    async tv(){
      const profile={viewport:{width:960,height:540},userAgent:'Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) 94.0.4606.31/7.0 TV Safari/537.36'}
-     const page=await open({profile,path:'/?room=tv-'+Date.now()+'&course=4',init:()=>{
+     const page=await open({profile,path:'/?room=tv-'+Date.now()+'&course=3',init:()=>{
        for(const name of ['toReversed','toSorted','toSpliced','findLast','findLastIndex','with'])delete Array.prototype[name]
        delete CanvasRenderingContext2D.prototype.roundRect;delete Object.groupBy;delete Map.groupBy;delete AbortSignal.timeout;delete window.structuredClone;delete window.requestIdleCallback;delete Promise.withResolvers
        localStorage.rig='tussock-500'}})
      const s=await page.evaluate(()=>look())
-     assert.deepEqual([s.course,s.preset,s.limit],[4,'low',1024])
+     assert.deepEqual([s.course,s.preset,s.limit],[3,'low',1024])
      // Every vehicle and course can be built with what such a browser has.
-     for(let i=1;i<await page.evaluate(()=>vehicleCount);i++)assert.equal(await page.evaluate(i=>drive(i),i),i)
-     for(const i of [2,0,1])await visit(page,i)
+     for(let i=1;i<await page.evaluate(()=>vehicleCount);i++)if(![9].includes(i))assert.equal(await page.evaluate(i=>drive(i),i),i)
+     for(const i of [1,3])await visit(page,i)
      assert.deepEqual(errors,[])
      await page.context().close()
    }

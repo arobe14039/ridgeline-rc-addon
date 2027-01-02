@@ -28,16 +28,16 @@ window.tick=n=>{for(let i=0;i<n;i++){ahead+=1000/60;frame(last+1000/60)}}
 window.peak=n=>{const {log}=parent.pads[guest?1:0];log.length=0;tick(n);return Math.max(0,...log.filter(Boolean).map(p=>Math.max(p.strongMagnitude,p.weakMagnitude)))}
 window.pick=i=>{choose(i);tick(30)}
 window.bang=()=>{tick(30);const bump=fixed.bump;fixed.bump=()=>6;const p=peak(2);fixed.bump=bump;return p}
-window.settings=()=>{show('settings');tick(1)}`
+window.settings=()=>{part='Game and controller';show('settings');tick(1)}`
    await r.fulfill({response,body})
  })
- await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=rumble-'+Date.now()+'&course=0')
+ await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=rumble-'+Date.now()+'&course=1')
  const ready=p=>p.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  await ready(page)
  await page.evaluate(()=>tick(60))
  // Untouched, then in use.
  assert.equal(await page.evaluate(()=>bang()),0,'an untouched controller stays still')
- for(const vehicle of [1,2,3,4,5,6,7,8,9,10,12,13]){
+ for(const vehicle of [1,2,3,4,5,6,7,8,10,12,13]){
    const [run,hit]=await page.evaluate(i=>{pick(i);pads[0].buttons[7].value=1;const run=peak(90),hit=i===5||i===10||i===12?null:bang();pads[0].buttons[7].value=0;return [run,hit]},vehicle)
    console.log('vehicle',vehicle,'driving',run.toFixed(2),'crash',hit?.toFixed(2)??'(planes: see rumble.test.mjs)')
    assert.ok(run>.03,'vehicle '+vehicle+' driving '+run);assert.ok(hit===null||hit>.7,'vehicle '+vehicle+' crash '+hit)

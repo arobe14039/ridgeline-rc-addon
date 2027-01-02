@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.300.3
+
+- The first short sound of the small games, such as a bubble popping, is heard now. It was silent until its recording had arrived.
+- The Kitchen needs about 35 MB less memory, and with more players on one screen that much less for each of them.
+
 ## 1.300.2
 
 - The Kitchen's picture no longer stops about three seconds after you start on the High and Epic picture levels. Close things now also get their finest shapes there, as intended.

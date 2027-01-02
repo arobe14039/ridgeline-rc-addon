@@ -75,4 +75,5 @@ button.tab{gap:7px}.tab button{display:inline-flex!important;align-items:center;
 .news[data-tone=bad]:before{background:${sign('M5.500 5.500l13 13M18.500 5.500l-13 13')} center 45%/20px no-repeat,${RAYS} center/cover,var(--tomato)}
 .news:is([data-tone=good],[data-tone=bad]):after{content:'';position:absolute;left:38px;top:4px;bottom:6px;width:4px;background:${TEETH}}
 `
-document.head.append(Object.assign(document.createElement('style'),{textContent:CSS}))
+// Tests read this file without a page.
+if(globalThis.document)document.head.append(Object.assign(document.createElement('style'),{textContent:CSS}))

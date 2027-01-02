@@ -22,10 +22,10 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  const open=()=>page.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join())
 
  // Home: back closes the panel and stays in the game.
- await page.tap('#hmenu [data-view=find]')
- assert.ok(await page.evaluate(()=>document.querySelector('#home').matches('.paneled')),'the list of lobbies is open')
+ await page.tap('#hfriends')
+ assert.equal(await open(),'panel','Friends is open')
  await back()
- assert.ok(await page.evaluate(()=>document.body.matches('.home')&&!document.querySelector('#home').matches('.paneled')),'back closes it')
+ assert.ok(await page.evaluate(()=>document.body.matches('.home')));assert.equal(await open(),'','back closes it')
 
  // Driving: back opens the menu, and the link still leads to this room.
  await page.tap('#hquick')
@@ -36,7 +36,7 @@ const url=process.env.GAME_URL||'http://localhost:3000'
  await back()
  assert.equal(await open(),'panel','back opens the menu')
  assert.equal(page.url(),room,'the address stays that of the room')
- await page.tap('#tab-online')
+ await page.tap('#tab-friends')
  await back()
  assert.equal(await open(),'','back closes the menu')
 

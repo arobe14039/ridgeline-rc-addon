@@ -15,8 +15,7 @@ const assert=require('node:assert/strict')
      .replace('const input=run?{}:controller(dt)','const input=window.autopilot?follow():controller(dt)')
      .replace('if(quality.post)trailCamera','if(!window.draw);else if(quality.post)trailCamera')+`
 function follow(){
- if(course===2){const {brake,airPitch,...input}=pilot(sim);input.pitch=airPitch;if(brake)input.brake=true;return input}
- const line=course?raceLine:rallyLine,e=.2,d=line(x,z),gx=(line(x+e,z)-line(x-e,z))/(2*e),gz=(line(x,z+e)-line(x,z-e))/(2*e)
+ const line=raceLine,e=.2,d=line(x,z),gx=(line(x+e,z)-line(x-e,z))/(2*e),gz=(line(x,z+e)-line(x,z-e))/(2*e)
  const pull=max(-1,min(1,d*.35)),turn=atan2(-(gz-pull*gx),gx+pull*gz)-a
  return {gas:window.gas??.5,steering:max(-1,min(1,atan2(sin(turn),cos(turn))*1.6))}
 }
@@ -25,13 +24,14 @@ window.place=(x,z,a)=>{teleport({x,z,a});frame(last+20)}
 window.traffic=()=>trials.ghosts[0]?.toArray()??null
 window.until=(text,seconds)=>{for(let i=0;i<seconds*60;i++){frame(last+1000/60);if($('trialNote').textContent.includes(text))return $('trialNote').textContent}return null}
 window.astray=()=>{
- for(let i=0;i<3000&&!/ [2-9]\\//.test($('trialBest').textContent);i++)tick(1)
- const event=events.find(e=>e.id===1),i=+$('trialBest').textContent.match(/(\\d+)\\/\\d+$/)[1],g=event.gates[i],shown=!$('checkpoint').hidden
+ const at=()=>+$('trialBest').lastChild.textContent.match(/^(\\d+)\\//)?.[1]
+ for(let i=0;i<3000&&!(at()>1);i++)tick(1)
+ const event=events.find(e=>e.id===1),i=at(),g=event.gates[i],shown=!$('checkpoint').hidden
  window.autopilot=false;teleport({x:g.x+12,z:g.z+9,a:1},true);tick(30);recover();tick(2);window.autopilot=true
  return {i,shown,off:Math.hypot(sim.p.x-g.x,sim.p.z-g.z),turn:Math.cos(sim.yaw-Math.atan2(-g.dx,-g.dz)),note:$('trialNote').textContent}
 }
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
-   await r.fulfill({response,body})
+   await r.fulfill({response,body:body+"\nimport {raceLine} from './tabletop.js'"})
  })
  const shot=async name=>{
    if(!process.env.SHOTS)return
@@ -58,7 +58,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.equal(page.frames().length,1)
  assert.equal(await page.isVisible('#challenge'),false)
  assert.equal(await page.isVisible('#trial'),true)
- assert.equal(await text('trialBest'),'NO BEST YET')
+ assert.equal(await text('trialBest'),'No best yet')
  assert.equal(await text('trialNote'),'Cross the line to start')
  await shot('grid')
  await page.evaluate(()=>window.autopilot=true)
@@ -75,7 +75,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  assert.ok(back.shown&&back.off<2.5&&back.turn>.99,JSON.stringify(back))
  assert.equal(back.note,back.i?'Back to checkpoint '+back.i:'Back to the start line')
  await page.click('#menu')
- await page.getByRole('button',{name:'Waffle Run triple'}).click()
+ await page.getByRole('button',{name:'Back to camp'}).click()
  await page.evaluate(()=>tick(1))
  assert.equal(await text('trialTime'),'0:00.000')
  // Retry, chase the ghost and beat it.
@@ -85,7 +85,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>{window.gas=.45;tick(400)})
  await shot('ghost')
  await page.keyboard.press('b')
- await page.evaluate(()=>{window.gas=.6;tick(300)})
+ await page.evaluate(()=>{window.gas=.54;tick(300)})
  assert.match(await page.evaluate(()=>until('−',60)),/^−\d/)
  assert.match(await page.evaluate(()=>until('New best',120)),/New best/)
  await shot('best')
@@ -96,7 +96,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.click('#menu')
  await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Tall Order/}).click()
- assert.equal(await text('trialBest'),'NO BEST YET')
+ assert.equal(await text('trialBest'),'No best yet')
  await page.evaluate(()=>tick(2))
  await page.click('#trialExit')
  assert.equal(await page.isVisible('#trial'),false)
@@ -104,7 +104,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.evaluate(()=>tick(2))
  assert.equal(await page.isVisible('#challenge'),false)
  await page.evaluate(()=>{place(-30,20,Math.PI/2);place(-14,44,-Math.PI/2)})
- assert.match(await text('challengeBoard'),/^1Tester0:\d\d\.\d{3}$/)
+ assert.match(await text('challengeDetail'),/Best 0:\d\d\.\d{3}/)
  // The fastest lap keeps driving in free roam, here in a different vehicle.
  await page.evaluate(()=>{place(-20,44,-Math.PI/2);tick(30)})
  const one=await page.evaluate(()=>traffic())
@@ -123,11 +123,9 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await page.click('[data-tab=vehicle]')
  await page.getByRole('button',{name:/Apex 27/}).click()
  await page.click('#menu')
- assert.match(await text('trialStart'),/best 0:\d\d\.\d{3}/)
- await page.click('[data-tab=course]')
- await page.click('#courses button:nth-of-type(3)')
- await page.waitForFunction(()=>tick(1)[2]===2)
- await page.evaluate(()=>place(-52,-50,-Math.PI/2))
+ await page.click('#page-clocked');assert.match(await text('trialStart'),/0:\d\d\.\d{3}/)
+ await page.keyboard.press('Escape');await page.keyboard.press('Escape')
+ await page.evaluate(()=>{place(-30,20,Math.PI/2);place(-14,44,-Math.PI/2)})
  await page.setViewportSize({width:390,height:780})
  await page.evaluate(()=>tick(2))
  await shot('phone-challenge')
@@ -135,42 +133,13 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  await touch.send('Emulation.setEmulatedMedia',{features:[{name:'pointer',value:'coarse'}]})
  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true})
  await touch.send('Emulation.setDeviceMetricsOverride',{width:390,height:780,deviceScaleFactor:1,mobile:true})
- await page.waitForFunction(()=>document.querySelector('#challengeAccept').innerText==='Tap to accept')
+ await page.waitForFunction(()=>document.querySelector('#challengeAccept').innerText.trim()==='Accept')
  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false})
  await touch.send('Emulation.clearDeviceMetricsOverride')
  await page.click('#challengeAccept')
  await page.setViewportSize({width:1280,height:720})
  assert.equal(await page.isVisible('#trial'),true)
- await shot('playroom-grid')
- await page.evaluate(()=>window.autopilot=true)
- assert.match(await page.evaluate(()=>until('First lap',200)),/First lap/)
- await page.evaluate(()=>window.autopilot=false)
- await page.keyboard.press('b')
- await page.evaluate(()=>{window.autopilot=true;tick(330)})
- await shot('playroom-ghost')
- await page.setViewportSize({width:390,height:780})
- await page.evaluate(()=>tick(60))
  await shot('phone')
- // Red Rock Rally: prompt, lap, saved ghost past the old map edge.
- await page.evaluate(()=>window.autopilot=false)
- await page.setViewportSize({width:1280,height:720})
- await page.click('#menu')
- await page.click('[data-tab=course]')
- await page.click('#courses button:nth-of-type(1)')
- await page.waitForFunction(()=>tick(1)[2]===0)
- await page.evaluate(()=>place(-6,120,-Math.PI/2))
- assert.equal(await text('challengeTitle'),'Red Rock Rally time trial')
- await page.keyboard.press('x')
- assert.equal(await text('trialNote'),'Cross the line to start')
- await shot('rally-grid')
- await page.evaluate(()=>window.autopilot=true)
- assert.match(await page.evaluate(()=>until('First lap',150)),/First lap/)
- assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('trial:0:apex-27')).path.length>1000))
- await page.evaluate(()=>window.autopilot=false)
- await page.keyboard.press('b')
- await page.evaluate(()=>{window.gas=.45;window.autopilot=true;tick(700)})
- await shot('rally-ghost')
- assert.ok(await page.evaluate(()=>traffic()))
  // The helicopter has no lap.
  await page.setViewportSize({width:1280,height:720})
  await page.evaluate(()=>window.autopilot=false)

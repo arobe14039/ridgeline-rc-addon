@@ -45,7 +45,7 @@ for(const event of laps)test(event.name+': a reset keeps the lap and faces the n
    assert.ok(Number.isFinite(spot.x+spot.y+spot.z),'checkpoint '+i)
    // Never past the next one, and never far from the last.
    assert.ok((to.x-spot.x)*to.dx+(to.z-spot.z)*to.dz>1||hypot(to.x-spot.x,(to.y??0)-(spot.y??0),to.z-spot.z)>6,'checkpoint '+i)
-   assert.ok(event.restarts?.[i]||hypot(spot.x-gates[i].x,spot.z-gates[i].z)<2)
+   assert.ok(event.restarts?.[i]||event.spots?.[i]||hypot(spot.x-gates[i].x,spot.z-gates[i].z)<2)
    assert.ok(event.restarts?.[i]||dx*gates[i].dx+dz*gates[i].dz>.999,'faces the way of the lap')
    // Driving on from there never starts the clock again.
    lap.jump()

@@ -1,5 +1,5 @@
-// D-pad layout in every vehicle: left retries and right exits a trial, up opens
-// Rescue, and none of them clash with the winch, magnet or garage. Set SHOTS to
+// D-pad layout in every vehicle: left retries and right exits a trial, up goes
+// back to camp, and none of them clash with the winch or the magnet. Set SHOTS to
 // a folder to keep a screenshot.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -20,7 +20,7 @@ window.log=[]
 rescue.release=()=>log.push('release');rescue.magnet=()=>log.push('magnet')
 const move=rescue.update;rescue.update=(s,m,dt,reel)=>{window.reel=reel;move(s,m,dt,reel)}
 window.tick=n=>{for(let i=0;i<n;i++)frame(last+1000/60)}
-window.press=i=>{log.length=0;pad.buttons[i].pressed=true;tick(1);const held=reel;pad.buttons[i].pressed=false;tick(1);return {log:[...log],reel:held,menu:panel.open,garage:garage.openNow,trial:trials.active,time:$('trialTime').textContent}}
+window.press=i=>{log.length=0;pad.buttons[i].pressed=true;tick(1);const held=reel;pad.buttons[i].pressed=false;tick(1);return {log:[...log],reel:held,menu:panel.open,trial:trials.active,time:$('trialTime').textContent}}
 window.cable=v=>Object.defineProperty(rescue,'attached',{get:()=>v,configurable:true})
 window.pick=i=>{choose(i);tick(2)}
 window.enter=id=>{startTrial(events.find(e=>e.id===id));tick(2);return trials.active}
@@ -32,14 +32,13 @@ window.starts=id=>events.find(e=>e.id===id).start
 window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return gl.domElement.toDataURL('image/jpeg',.9)}`
    await r.fulfill({response,body})
  })
- await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=dpad-'+Date.now()+'&course=0')
+ await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=dpad-'+Date.now()+'&course=1')
  await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
  const press=i=>page.evaluate(i=>press(i),i)
  const [UP,DOWN,LEFT,RIGHT,RB]=[12,13,14,15,5]
  await page.evaluate(()=>tick(2))
  // The finish screen of an offroad trial: retry, then finish again and leave.
- await page.evaluate(()=>{pick(13);enter('prospector')})
- assert.ok(await page.isVisible('#trialRetry + .dpad')&&await page.isVisible('#trialExit + .dpad'))
+ await page.evaluate(()=>{pick(13);enter('babel')})
  await page.evaluate(()=>finish())
  const done=await page.evaluate(()=>[trialNote.textContent,trialTime.textContent])
  console.log('finished:',done)
@@ -50,24 +49,23 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await page.evaluate(()=>document.getElementById('still').remove())
  }
  assert.equal((await press(LEFT)).trial,true)
- const [at,start]=await page.evaluate(()=>[where(),starts('prospector')])
+ const [at,start]=await page.evaluate(()=>[where(),starts('babel')])
  assert.ok(Math.hypot(at.x-start.x,at.z-start.z)<1,'retry goes back to the start')
  await page.evaluate(()=>finish())
  assert.equal((await press(RIGHT)).trial,false)
  assert.equal(await page.isVisible('#trial'),false)
- for(const vehicle of [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]){
+ for(const vehicle of [1,3,4,5,6,7,8,10,11,12,13,14,15,16,17,18]){
    await page.evaluate(i=>{cable(false);pick(i)},vehicle)
    const name='vehicle '+vehicle
    let r=await press(RIGHT)
-   assert.ok(!r.menu&&!r.garage&&!r.log.length,name+': right is only the horn in free roam')
+   assert.ok(!r.menu&&!r.log.length,name+': right is only the horn in free roam')
    // The cross of greetings has the whole D-pad while it is open.
    await press(LEFT)
    assert.ok(await page.isVisible('#talk'),name+': left opens the greetings')
    r=await press(UP)
    assert.ok(!r.menu&&!r.reel&&!await page.isVisible('#talk'),name+': up then says something and opens nothing')
    r=await press(UP)
-   assert.equal(r.menu,vehicle!==5&&vehicle!==10&&vehicle!==12,name+': up opens Rescue, except in the planes')
-   await page.evaluate(()=>{document.querySelector('#panel').close();tick(1)})
+   assert.equal(r.menu,false,name+': up goes back to camp')
    const id=await page.evaluate(()=>first())
    assert.equal(await page.evaluate(id=>enter(id),id),true)
    assert.equal((await press(LEFT)).trial,true,name+': left retries')
@@ -77,7 +75,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
    await page.evaluate(()=>{cable(true);tick(1)})
    r=await press(UP);assert.ok(r.reel===-1&&!r.menu&&!r.log.length,name+': up reels in')
    r=await press(DOWN);assert.ok(r.reel===1&&!r.log.length,name+': down pays out')
-   r=await press(RB);assert.ok(r.log.includes('release')&&!r.garage,name+': RB detaches')
+   r=await press(RB);assert.ok(r.log.includes('release'),name+': RB detaches')
    await page.evaluate(()=>cable(false))
  }
  // The helicopter reels with up and down. Its magnet is on X only.
@@ -100,6 +98,6 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  })
  turned.forEach((angle,i)=>assert.ok(Math.abs(angle-[.08,.08,.16,.16][i])<1e-6,'the camera turned to '+turned))
  assert.deepEqual(errors,[])
- console.log('D-pad: retry, exit, rescue, winch and magnet do not clash in any vehicle')
+ console.log('D-pad: retry, exit, camp, winch and magnet do not clash in any vehicle')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

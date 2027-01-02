@@ -28,10 +28,10 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
  })
  const {writeFileSync}=require('node:fs')
  const shot=async name=>{if(process.env.SHOTS)writeFileSync(process.env.SHOTS+'/'+name+'.jpg',Buffer.from((await page.evaluate(()=>shoot())).split(',')[1],'base64'))}
- for(const course of [0,1,2,3,4]){
+ for(const course of [1,3]){
    await page.goto((process.env.GAME_URL||'http://localhost:3000')+'/?room=look-'+course+'-'+Date.now()+'&course='+course)
    await page.waitForFunction(()=>window.tick&&document.querySelector('#players').textContent.includes('ONLINE'))
-   for(const [name,i] of [['thistlejack',1],['brackenback',11],['racer',3],['crumpet',6],['whirligust',7],['quad',8],['bike',9],['heli',2],['plane',5],['biplane',10],['paperplane',12],['monster',13],['buggy',14],['sprint',15],['bouncer',16],['desert',17],['formula',18]]){
+   for(const [name,i] of [['thistlejack',1],['brackenback',11],['racer',3],['crumpet',6],['whirligust',7],['quad',8],['heli',2],['plane',5],['biplane',10],['paperplane',12],['monster',13],['buggy',14],['sprint',15],['bouncer',16],['desert',17],['formula',18]]){
      await page.evaluate(([i,up])=>pick(i,up),[i,name.endsWith('plane')])
      for(let view=0;view<3;view++){
        const at=name+' course '+course+' view '+view
@@ -49,7 +49,7 @@ window.shoot=()=>{window.draw=true;frame(last+1000/60);window.draw=false;return 
        const low=await page.evaluate(()=>stick(0,-1,180))
        if(view===0)await shot(name+'-'+course+'-low')
        assert.ok(low.ok&&low.angle<=rest.angle+.03,at+' lowers: '+rest.angle+' to '+low.angle)
-       if(course!==2)assert.ok(low.clear>.5,at+' stays above ground')
+       assert.ok(low.clear>.5,at+' stays above ground')
        const again=await page.evaluate(()=>stick(0,1,12))
        assert.ok(again.angle>low.angle,at+' leaves the ground at once')
        // Pressing the stick recentres. Y changes the view.

@@ -38,7 +38,7 @@ window.open_=1`})
  const checks={
    // After the screen lifts, looking all round needs nothing new.
    async ready(graphics,course){
-     const page=await open(id(graphics+course),course===3?0:3,{graphics,width:240,height:150,draw:true})
+     const page=await open(id(graphics+course),course===3?1:3,{graphics,width:240,height:150,draw:true})
      await page.evaluate(c=>go(c),course)
      await page.waitForFunction(()=>look().up)
      const start=await page.evaluate(()=>look())
@@ -54,30 +54,31 @@ window.open_=1`})
      for(const k of after.keys)if(!before.keys.includes(k))console.log('  new shader',k)
      assert.equal(after.programs,before.programs,'no shader is compiled after the screen lifts')
      assert.equal(after.textures,before.textures,'no texture is loaded after the screen lifts')
-     assert.ok(after.geometries-before.geometries<3,'no scenery is loaded after the screen lifts')
+     // The Kitchen's room sends a finer or coarser shape when it is first needed (distance.js).
+     assert.ok(after.geometries-before.geometries<(course===1?100:3),'no scenery is loaded after the screen lifts')
      await page.waitForFunction(()=>!look().up)
      await page.close()
    },
    // Broken and stalled downloads, with a second driver who must not wait.
    async broken(){
-     const room=id('broken'),host=await open(room,3),guest=await open(room,3,{block:{files:'**/scans.bin*'}})
-     await host.evaluate(()=>go(4))
+     const room=id('broken'),host=await open(room,3),guest=await open(room,3,{block:{files:'**/scans-pantry.bin*'}})
+     await host.evaluate(()=>go(1))
      // The message is only up for a few seconds, so look before the host is in.
-     await arrived(guest,4)
+     await arrived(guest,1)
      assert.match(await guest.textContent('#cableStatus'),/Some scenery is still downloading/)
-     await arrived(host,4)
+     await arrived(host,1)
      await Promise.all([host.close(),guest.close()])
    },
    async stalled(){
      const room=id('stalled'),host=await open(room,3),guest=await open(room,3,{block:{files:'**/photo-sky*',hang:true}})
      await guest.evaluate(()=>{window.slow=boot.load;boot.load=(...a)=>slow(...a).then(async r=>{while(!window.release)await new Promise(r=>setTimeout(r,50));return r})})
-     await host.evaluate(()=>go(4))
-     await arrived(host,4)
+     await host.evaluate(()=>go(1))
+     await arrived(host,1)
      await host.waitForTimeout(400)
      assert.equal((await host.evaluate(()=>look())).others,0,'a driver who is still loading is not on the course')
      assert.equal((await guest.evaluate(()=>look())).course,3)
      await guest.evaluate(()=>{window.release=true})
-     await arrived(guest,4)
+     await arrived(guest,1)
      await host.waitForFunction(()=>look().others===1)
      const [p,q]=[await host.evaluate(()=>look()),await guest.evaluate(()=>look())]
      assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>1.5,'the late driver gets a free spot')
@@ -87,16 +88,12 @@ window.open_=1`})
    async changes(){
      const page=await open(id('changes'),3)
      await page.evaluate(()=>{const load=boot.load;boot.load=(...a)=>new Promise(r=>setTimeout(r,400)).then(()=>load(...a))})
-     await page.evaluate(()=>go(2));await page.waitForFunction(()=>look().loading)
-     await page.evaluate(()=>go(0))
-     await page.waitForFunction(()=>look().to===0)
-     await page.evaluate(()=>go(4))
-     await arrived(page,4)
-     await page.evaluate(()=>go(1))
-     await page.waitForFunction(()=>look().loading)
-     await page.evaluate(()=>go(4))
-     await page.waitForFunction(()=>!look().loading)
-     assert.equal((await page.evaluate(()=>look())).course,4)
+     await page.evaluate(()=>go(1));await page.waitForFunction(()=>look().loading)
+     await page.evaluate(()=>go(3))
+     await page.waitForFunction(()=>!look().loading&&look().course===3)
+     await page.evaluate(()=>go(1));await page.waitForFunction(()=>look().to===1)
+     await arrived(page,1)
+     assert.equal((await page.evaluate(()=>look())).course,1)
      await page.waitForFunction(()=>!look().up)
      await page.close()
    },
@@ -104,7 +101,7 @@ window.open_=1`})
    async dropped(){
      const page=await open(id('dropped'),3)
      await page.evaluate(()=>{const load=boot.load;let first=true;boot.load=(...a)=>first?(first=false,new Promise(()=>{})):load(...a)})
-     await page.evaluate(()=>go(2))
+     await page.evaluate(()=>go(1))
      await page.waitForFunction(()=>look().loading)
      await page.keyboard.press('Escape')
      assert.equal(await page.evaluate(()=>document.querySelector('#panel').open),false,'no menu over the loading screen')
@@ -113,16 +110,16 @@ window.open_=1`})
      // The room closed with its only driver, so it starts over on course 3.
      await page.waitForFunction(()=>look().online)
      assert.equal((await page.evaluate(()=>look())).course,3)
-     await page.evaluate(()=>go(2))
-     await arrived(page,2)
+     await page.evaluate(()=>go(1))
+     await arrived(page,1)
      await page.waitForFunction(()=>!look().up)
      await page.close()
    }
  }
  try{
-   const jobs=[['ready','low',4],['ready','high',4],['ready','low',0],['ready','high',1],['ready','high',2],['ready','medium',3],['broken'],['stalled'],['changes'],['dropped']]
+   const jobs=[['ready','low',1],['ready','high',1],['ready','medium',3],['broken'],['stalled'],['changes'],['dropped']]
      .filter(([name])=>!only||only.split(',').includes(name))
-   await Promise.all([0,1,2].map(async()=>{while(jobs.length){
+   await Promise.all([0].map(async()=>{while(jobs.length){
      const [name,...rest]=jobs.shift(),start=Date.now()
      try{await checks[name](...rest)}catch(e){console.error('FAILED',name,...rest,e.message);process.exitCode=1;continue}
      console.log('ok',name,...rest,((Date.now()-start)/1000).toFixed(1)+' s')
