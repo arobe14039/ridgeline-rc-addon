@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.301.1
+## 1.302.0
 
 **All dares in one menu**
 
